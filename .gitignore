@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+.vscode/
+
+# Environments
+env/
+.venv/
+
+# Data & Models
+data/
+models/
+*.pt
+*.pth
+*.ckpt
+
+# OS / Sonstiges
+.DS_Store
+Thumbs.db
