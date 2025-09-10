@@ -23,4 +23,4 @@ plt.title("Setup check – everything works!")
 plt.show()
 
 print("check")
-print("supi")
+
