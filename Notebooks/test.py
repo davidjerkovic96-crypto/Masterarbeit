@@ -24,3 +24,5 @@ plt.show()
 
 print("check")
 
+print("check")
+
