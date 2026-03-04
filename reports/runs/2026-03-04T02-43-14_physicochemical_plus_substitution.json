@@ -1,0 +1,99 @@
+{
+  "run_name": "physicochemical_plus_substitution",
+  "timestamp": "2026-03-04T02-43-14",
+  "config": {
+    "feature_cols": [
+      "delta_hydro",
+      "delta_volume",
+      "delta_charge",
+      "rel_position",
+      "blosum62_score",
+      "window_mean_hydrophobicity",
+      "window_mean_charge",
+      "window_blosum_conservation"
+    ],
+    "model": {
+      "n_estimators": 200,
+      "max_depth": 5,
+      "learning_rate": 0.1
+    },
+    "seed": 42,
+    "n_folds": 5,
+    "test_fold": 5
+  },
+  "cv_metrics": {
+    "per_fold": [
+      {
+        "rmse": 1.1108219693088375,
+        "mae": 0.8393271796946,
+        "r2": 0.11459706839272032,
+        "n": 1816,
+        "fold": 0
+      },
+      {
+        "rmse": 1.1639529748840594,
+        "mae": 0.8589777876102301,
+        "r2": 0.12286071568725931,
+        "n": 1345,
+        "fold": 1
+      },
+      {
+        "rmse": 1.101793548207367,
+        "mae": 0.8331658746074413,
+        "r2": 0.20090460070965344,
+        "n": 1053,
+        "fold": 2
+      },
+      {
+        "rmse": 1.1136256646727267,
+        "mae": 0.8108968614562518,
+        "r2": 0.1776082423315396,
+        "n": 810,
+        "fold": 3
+      },
+      {
+        "rmse": 1.1184864011721825,
+        "mae": 0.8125196354015789,
+        "r2": 0.11959683580684133,
+        "n": 653,
+        "fold": 4
+      }
+    ],
+    "mean": {
+      "rmse": 1.1217361116490348,
+      "mae": 0.8309774677540205,
+      "r2": 0.1471134925856028
+    },
+    "std": {
+      "rmse": 0.024369180584247526,
+      "mae": 0.020015288222591434,
+      "r2": 0.03945280251494523
+    }
+  },
+  "test_metrics": {
+    "rmse": 1.1625505652393493,
+    "mae": 0.8361373409688998,
+    "r2": 0.1748588498437592,
+    "n": 542
+  },
+  "feature_importance": {
+    "delta_hydro": 0.09461993724107742,
+    "delta_volume": 0.10169382393360138,
+    "delta_charge": 0.2144024670124054,
+    "rel_position": 0.11083187162876129,
+    "blosum62_score": 0.1422194093465805,
+    "window_mean_hydrophobicity": 0.10943890362977982,
+    "window_mean_charge": 0.10160902142524719,
+    "window_blosum_conservation": 0.12518446147441864
+  },
+  "per_feature_r2": {
+    "delta_hydro": 0.0005231998673427274,
+    "delta_volume": -0.0012046372569569641,
+    "delta_charge": -0.005744914359781417,
+    "rel_position": -0.0026660338577413345,
+    "blosum62_score": -0.0007873580094910348,
+    "window_mean_hydrophobicity": -0.0015873247768705134,
+    "window_mean_charge": 0.0005421240597974775,
+    "window_blosum_conservation": 0.0002253929960033263
+  }
+}
