@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(mv:*)",
+      "Bash(C:/Users/David/anaconda3/envs/AI/python.exe:*)"
+    ]
+  }
+}
