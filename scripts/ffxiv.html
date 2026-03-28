@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FFXIV Raid Planner</title>
+<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+<style>
+  :root {
+    --gold: #c8a84b; --gold-light: #e8c96a; --gold-dim: #7a6128;
+    --bg-deep: #050810; --bg-panel: #0a0f1e; --bg-card: #0e1628; --bg-hover: #141e35;
+    --border: #1e2d4a; --text: #c8cfe0; --text-dim: #6a7590;
+    --red: #c84b4b; --blue: #4b8ec8; --green: #4bc86a;
+    --mt: #e05050; --ot: #d06060; --m1: #50a0e0; --m2: #6090d0;
+    --r1: #50d080; --r2: #40c070; --h1: #d0a050; --h2: #c09040;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg-deep); color:var(--text); font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; font-size:14px; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(ellipse 60% 40% at 50% 0%, rgba(200,168,75,0.05) 0%, transparent 70%); }
+  .app { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:20px 14px 60px; }
+  header { text-align:center; padding:28px 0 24px; }
+  header::after { content:''; display:block; height:1px; margin-top:18px;
+    background:linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent); }
+  .boss-name { font-size:26px; font-weight:700; color:var(--gold); letter-spacing:0.12em; text-transform:uppercase; text-shadow:0 0 30px rgba(200,168,75,0.25); }
+  .boss-sub { font-size:11px; color:var(--text-dim); letter-spacing:0.35em; text-transform:uppercase; margin-top:5px; }
+
+  /* Room bar */
+  .room-bar { display:flex; align-items:center; gap:10px; margin:0 0 16px;
+    padding:8px 12px; background:var(--bg-panel); border:1px solid var(--border);
+    border-radius:3px; font-size:12px; flex-wrap:wrap; }
+  .room-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; background:var(--text-dim); transition:background 0.3s; }
+  .room-dot.online  { background:var(--green); box-shadow:0 0 6px rgba(75,200,106,0.5); }
+  .room-dot.offline { background:var(--red); }
+  .room-dot.waiting { background:var(--gold); animation:pulse-gold 1.2s ease-in-out infinite; }
+  @keyframes pulse-gold { 0%,100%{opacity:1} 50%{opacity:0.35} }
+  .room-label { color:var(--text-dim); }
+  .room-code { font-weight:700; letter-spacing:0.12em; color:var(--text); font-family:monospace; font-size:13px; }
+  .room-spacer { flex:1; }
+  .room-btn { background:var(--bg-card); border:1px solid var(--border); color:var(--text-dim);
+    padding:4px 11px; font-family:inherit; font-size:11px; font-weight:700; letter-spacing:0.08em;
+    cursor:pointer; border-radius:2px; transition:all 0.15s; text-transform:uppercase; }
+  .room-btn:hover { color:var(--text); border-color:var(--gold-dim); }
+  .room-btn.primary { color:var(--green); border-color:rgba(75,200,106,0.3); }
+  .room-btn.primary:hover { background:rgba(75,200,106,0.08); border-color:var(--green); }
+  .room-btn.share { color:var(--blue); border-color:rgba(75,142,200,0.3); }
+  .room-btn.share:hover { background:rgba(75,142,200,0.08); border-color:var(--blue); }
+  .room-btn.danger { color:var(--red); border-color:rgba(200,75,75,0.3); }
+  .room-btn.danger:hover { background:rgba(200,75,75,0.08); border-color:var(--red); }
+
+  /* Party Bar */
+  .party-bar { display:flex; gap:7px; margin:18px 0; flex-wrap:wrap; justify-content:center; }
+  .pm { display:flex; align-items:center; gap:5px; background:var(--bg-card); border:1px solid var(--border);
+    padding:5px 12px 5px 8px; border-radius:3px; font-size:13px; font-weight:600; letter-spacing:0.04em;
+    cursor:pointer; transition:all 0.15s; position:relative; overflow:hidden; user-select:none; }
+  .pm::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+  .pm:hover { background:var(--bg-hover); }
+  .pm.on { border-color:currentColor; }
+  .pm.off { opacity:0.35; }
+  .role-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .pm-MT { color:var(--mt); } .pm-MT::before { background:var(--mt); }
+  .pm-OT { color:var(--ot); } .pm-OT::before { background:var(--ot); }
+  .pm-M1 { color:var(--m1); } .pm-M1::before { background:var(--m1); }
+  .pm-M2 { color:var(--m2); } .pm-M2::before { background:var(--m2); }
+  .pm-R1 { color:var(--r1); } .pm-R1::before { background:var(--r1); }
+  .pm-R2 { color:var(--r2); } .pm-R2::before { background:var(--r2); }
+  .pm-H1 { color:var(--h1); } .pm-H1::before { background:var(--h1); }
+  .pm-H2 { color:var(--h2); } .pm-H2::before { background:var(--h2); }
+
+  /* Controls */
+  .controls { display:flex; gap:7px; margin-bottom:14px; align-items:center; flex-wrap:wrap; }
+  .fbtn { background:var(--bg-card); border:1px solid var(--border); color:var(--text-dim);
+    padding:5px 13px; font-family:inherit; font-size:12px; font-weight:600;
+    letter-spacing:0.08em; cursor:pointer; border-radius:2px; transition:all 0.15s; text-transform:uppercase; }
+  .fbtn:hover { color:var(--text); border-color:var(--gold-dim); }
+  .fbtn.on { background:rgba(200,168,75,0.08); border-color:var(--gold-dim); color:var(--gold); }
+  .fbtn.add-btn { color:var(--green); border-color:rgba(75,200,106,0.3); }
+  .fbtn.add-btn:hover { background:rgba(75,200,106,0.08); border-color:var(--green); }
+  .spacer { flex:1; }
+  .legend { display:flex; gap:10px; align-items:center; font-size:11px; color:var(--text-dim); }
+  .leg { display:flex; align-items:center; gap:4px; }
+  .leg-dot { width:6px; height:6px; border-radius:50%; }
+
+  /* Table */
+  .table-wrap { border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; }
+  thead tr { background:var(--bg-panel); }
+  thead th { padding:9px 10px; font-size:11px; font-weight:700; letter-spacing:0.1em;
+    text-transform:uppercase; border-bottom:1px solid var(--border); white-space:nowrap; text-align:center; }
+  thead th:first-child { text-align:left; color:var(--gold); border-right:1px solid var(--border); width:68px; }
+  thead th:nth-child(2) { text-align:left; min-width:200px; }
+  .th-tank { color:var(--mt); } .th-melee { color:var(--m1); }
+  .th-ranged { color:var(--r1); } .th-healer { color:var(--h1); }
+  tbody tr { border-bottom:1px solid rgba(30,45,74,0.5); transition:background 0.1s; }
+  tbody tr:hover { background:var(--bg-hover); }
+  td { padding:7px 10px; vertical-align:middle; text-align:center; }
+  td:first-child { font-size:12px; color:var(--text-dim); font-weight:600; border-right:1px solid var(--border);
+    text-align:left; font-variant-numeric:tabular-nums; letter-spacing:0.02em; }
+  td:nth-child(2) { text-align:left; }
+  tr.phase-hdr { cursor:default; }
+  tr.phase-hdr:hover { background:transparent; }
+  tr.phase-hdr td { background:rgba(200,168,75,0.04); font-size:10px; font-weight:700;
+    color:var(--gold-dim); letter-spacing:0.2em; text-transform:uppercase;
+    padding:5px 10px; border-bottom:1px solid var(--border); }
+  .mech-name { font-size:14px; font-weight:600; letter-spacing:0.03em; }
+  .mech-name-wrap { display:flex; align-items:center; gap:6px; }
+  .mtag { display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.08em;
+    text-transform:uppercase; padding:1px 5px; border-radius:2px; vertical-align:middle; }
+  .tt { background:rgba(200,168,75,0.1); color:var(--gold); border:1px solid rgba(200,168,75,0.25); }
+  .tr { background:rgba(200,75,75,0.12); color:var(--red); border:1px solid rgba(200,75,75,0.28); }
+  .tm { background:rgba(75,142,200,0.1); color:var(--blue); border:1px solid rgba(75,142,200,0.2); }
+  .te { background:rgba(200,75,75,0.2); color:#ff5555; border:1px solid rgba(200,75,75,0.5); }
+  tr.enrage-row .mech-name { color:#ff4040; text-shadow:0 0 10px rgba(255,60,60,0.4); }
+  .del-mech { display:none; background:none; border:none; color:var(--red);
+    cursor:pointer; font-size:16px; padding:0 4px; opacity:0.6; transition:opacity 0.15s; line-height:1; margin-left:4px; }
+  .del-mech:hover { opacity:1; }
+  tr.mech-row:hover .del-mech { display:inline; }
+  td.cell-edit { cursor:pointer; }
+  td.cell-edit:hover { background:rgba(200,168,75,0.05); }
+  .mk { display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; font-size:11px; font-weight:700; border:2px solid;
+    cursor:pointer; transition:all 0.15s; flex-shrink:0; }
+  .mk:hover { transform:scale(1.12); }
+  .mk-tb { background:rgba(200,75,75,0.18); border-color:var(--red); color:var(--red);
+    box-shadow:0 0 7px rgba(200,75,75,0.35); animation:pulse 2s ease-in-out infinite; }
+  .mk-st { background:rgba(75,200,106,0.14); border-color:var(--green); color:var(--green); }
+  .mk-rw { background:transparent; border-color:rgba(100,120,160,0.35); color:rgba(150,170,210,0.5); }
+  .mk-spread { background:rgba(200,168,75,0.1); border-color:rgba(200,168,75,0.4); color:var(--gold); }
+  .mk-kb { background:rgba(150,75,200,0.15); border-color:rgba(150,75,200,0.4); color:#a070e0; }
+  .mk-no { background:transparent; border-color:rgba(30,45,74,0.3); color:rgba(30,45,74,0); }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 5px rgba(200,75,75,0.3)} 50%{box-shadow:0 0 13px rgba(200,75,75,0.6)} }
+  .cell-clickable { cursor:pointer; }
+  .cell-clickable:hover { background:rgba(200,168,75,0.05) !important; }
+  .cell-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .cell-cds { display:flex; flex-wrap:wrap; gap:2px; justify-content:center; max-width:90px; }
+  .cd-tag { font-size:9px; font-weight:700; letter-spacing:0.03em; padding:1px 4px; border-radius:2px;
+    background:rgba(75,142,200,0.15); border:1px solid rgba(75,142,200,0.3); color:#7ab0d8;
+    white-space:nowrap; max-width:85px; overflow:hidden; text-overflow:ellipsis; }
+  .tbar { height:3px; background:var(--border); border-radius:1px; margin-bottom:14px; }
+  .tfill { height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); border-radius:1px; width:0; transition:width 0.6s ease; }
+
+  /* Popup */
+  .popup-backdrop { display:none; position:fixed; inset:0; z-index:100; }
+  .popup-backdrop.open { display:block; }
+  .popup { position:fixed; z-index:101; background:var(--bg-card); border:1px solid var(--border);
+    border-radius:5px; box-shadow:0 8px 32px rgba(0,0,0,0.7); padding:16px;
+    min-width:230px; max-width:340px; font-size:13px; display:none; }
+  .popup-title { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  .popup-section { margin-top:10px; }
+  .popup-section-title { font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--text-dim); margin-bottom:6px; }
+  .mark-btns { display:flex; gap:5px; flex-wrap:wrap; }
+  .mark-btn { background:var(--bg-panel); border:1px solid var(--border); color:var(--text-dim);
+    padding:5px 9px; border-radius:3px; font-size:11px; font-weight:700;
+    letter-spacing:0.06em; cursor:pointer; transition:all 0.12s; text-transform:uppercase; }
+  .mark-btn:hover { border-color:var(--gold-dim); color:var(--text); }
+  .mark-btn.active-default { background:var(--bg-panel); border-color:var(--border); color:var(--text-dim); }
+  .mark-btn.active-rw { background:rgba(100,120,160,0.1); border-color:rgba(100,120,160,0.4); color:#8a9fcc; }
+  .mark-btn.active-tb { background:rgba(200,75,75,0.18); border-color:var(--red); color:var(--red); }
+  .mark-btn.active-st { background:rgba(75,200,106,0.14); border-color:var(--green); color:var(--green); }
+  .mark-btn.active-spread { background:rgba(200,168,75,0.1); border-color:rgba(200,168,75,0.4); color:var(--gold); }
+  .mark-btn.active-kb { background:rgba(150,75,200,0.15); border-color:rgba(150,75,200,0.4); color:#a070e0; }
+  .ability-list { display:flex; flex-direction:column; gap:3px; max-height:150px; overflow-y:auto; }
+  .ability-item { display:flex; align-items:center; gap:7px; cursor:pointer;
+    padding:3px 6px; border-radius:2px; transition:background 0.1s; }
+  .ability-item:hover { background:var(--bg-hover); }
+  .ability-item input { cursor:pointer; accent-color:var(--gold); }
+  .ability-item span { cursor:pointer; font-size:12px; color:var(--text); }
+  .popup-form { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .popup-form label { font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); }
+  .popup-form input, .popup-form select, .popup-form textarea {
+    background:var(--bg-panel); border:1px solid var(--border); color:var(--text);
+    padding:5px 8px; border-radius:3px; font-family:inherit; font-size:13px; outline:none; width:100%; }
+  .popup-form input:focus, .popup-form select:focus, .popup-form textarea:focus { border-color:var(--gold-dim); }
+  .popup-form textarea { resize:vertical; min-height:60px; }
+  .popup-actions { display:flex; gap:6px; margin-top:14px; }
+  .popup-ok { background:rgba(200,168,75,0.1); border:1px solid var(--gold-dim); color:var(--gold);
+    padding:6px 16px; border-radius:3px; font-family:inherit; font-size:12px; font-weight:700;
+    letter-spacing:0.08em; cursor:pointer; flex:1; transition:all 0.15s; }
+  .popup-ok:hover { background:rgba(200,168,75,0.2); }
+  .popup-cancel { background:var(--bg-panel); border:1px solid var(--border); color:var(--text-dim);
+    padding:6px 14px; border-radius:3px; font-family:inherit; font-size:12px; font-weight:700;
+    letter-spacing:0.08em; cursor:pointer; transition:all 0.15s; }
+  .popup-cancel:hover { color:var(--text); border-color:var(--text-dim); }
+  .toast { position:fixed; bottom:24px; right:24px; z-index:200;
+    background:var(--bg-card); border:1px solid var(--green); color:var(--green);
+    padding:8px 18px; border-radius:3px; font-size:12px; font-weight:700; letter-spacing:0.08em;
+    opacity:0; transition:opacity 0.3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .footer-notes { margin-top:20px; padding:12px 14px; background:var(--bg-panel);
+    border:1px solid var(--border); border-radius:3px; font-size:12px; color:var(--text-dim); line-height:1.9; }
+  .footer-notes strong { color:var(--gold); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; }
+  @media(max-width:640px) {
+    .boss-name{font-size:19px;} td,th{padding:5px 6px;} .mtag{display:none;}
+    .mk{width:20px;height:20px;font-size:9px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="boss-sub">FFXIV Savage &middot; Raid Planner</div>
+  <div class="boss-name">The Slaughter</div>
+  <div class="boss-sub" style="margin-top:8px">7:08 Enrage &middot; Mechanic Timeline</div>
+</header>
+
+<!-- Live Room Bar -->
+<div class="room-bar" id="roomBar">
+  <div class="room-dot" id="roomDot"></div>
+  <span class="room-label" id="roomLabel">Kein Live-Raum</span>
+  <div class="room-spacer"></div>
+  <button class="room-btn primary" id="roomCreateBtn">+ Raum erstellen</button>
+  <button class="room-btn" id="roomJoinBtn">Beitreten</button>
+</div>
+
+<div class="party-bar" id="partyBar"></div>
+<div class="controls" id="controls"></div>
+<div class="tbar"><div class="tfill" id="tfill"></div></div>
+<div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+
+<div class="footer-notes">
+  <strong>Hinweise</strong><br>
+  Klick auf Spieler-Chip: ein/ausblenden &bull; Doppelklick: Name &amp; Job bearbeiten<br>
+  Klick auf Zelle: Markierung &amp; Abilities zuweisen &bull; Doppelklick auf Zeit/Name: bearbeiten<br>
+  Hover auf Zeile zeigt Loeschen-Button &bull; &quot;+ Mechanik&quot; fuegt neue Zeile ein
+</div>
+</div>
+
+<div class="popup-backdrop" id="popupBackdrop"></div>
+<div class="popup" id="popup"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ================================================================
+   CONSTANTS
+   ================================================================ */
+var ROLES = ['MT','OT','M1','M2','R1','R2','H1','H2'];
+var ROLE_COLORS = { MT:'--mt', OT:'--ot', M1:'--m1', M2:'--m2', R1:'--r1', R2:'--r2', H1:'--h1', H2:'--h2' };
+var PHASE_LABELS = { P1:'Phase 1 - Grotesquerie', P2:'Phase 2 - Splattershed', P3:'Phase 3 - Uebergang', P4:'Finale - Slaughtershed' };
+var TYPE_LABEL = { tankbuster:'Tankbuster', raidwide:'Raidwide', mechanic:'Mechanik', enrage:'ENRAGE' };
+var TYPE_CSS   = { tankbuster:'tt', raidwide:'tr', mechanic:'tm', enrage:'te' };
+var MARKS = ['-','rw','tb','st','spread','kb'];
+var JOBS = {
+  PLD:{ role:'tank',   abilities:['Rampart','Sentinel','Reprisal',"Arm's Length",'Divine Veil','Passage of Arms'] },
+  WAR:{ role:'tank',   abilities:['Rampart','Vengeance','Reprisal',"Arm's Length",'Shake It Off','Damnation'] },
+  DRK:{ role:'tank',   abilities:['Rampart','Shadow Wall','Reprisal',"Arm's Length",'Dark Missionary','TBN'] },
+  GNB:{ role:'tank',   abilities:['Rampart','Nebula','Reprisal',"Arm's Length",'Heart of Light','Superbolide'] },
+  WHM:{ role:'healer', abilities:['Temperance','Liturgy of the Bell','Aquaveil','Surecast','Medica II'] },
+  SCH:{ role:'healer', abilities:['Sacred Soil','Expedient','Fey Illumination','Surecast','Recitation'] },
+  AST:{ role:'healer', abilities:['Collective Unconscious','Macrocosmos','Neutral Sect','Surecast','Lady of Crowns'] },
+  SGE:{ role:'healer', abilities:['Holos','Panhaima','Kerachole','Surecast','Physis II'] },
+  MNK:{ role:'melee',  abilities:['Feint','Mantra','Bloodbath','Riddle of Earth'] },
+  DRG:{ role:'melee',  abilities:['Feint','Battle Litany','Dragon Sight'] },
+  NIN:{ role:'melee',  abilities:['Feint','Trick Attack','Shadewalker'] },
+  SAM:{ role:'melee',  abilities:['Feint','Third Eye'] },
+  RPR:{ role:'melee',  abilities:['Feint','Arcane Circle'] },
+  VPR:{ role:'melee',  abilities:['Feint','Reawaken'] },
+  BRD:{ role:'ranged', abilities:['Troubadour','Battle Voice','Radiant Finale','Repelling Shot'] },
+  MCH:{ role:'ranged', abilities:['Tactician','Dismantle'] },
+  DNC:{ role:'ranged', abilities:['Shield Samba','Improvisation','Devilment','Curing Waltz'] },
+  BLM:{ role:'caster', abilities:['Addle','Manaward','Swiftcast'] },
+  SMN:{ role:'caster', abilities:['Addle','Searing Light','Radiant Aegis','Swiftcast'] },
+  RDM:{ role:'caster', abilities:['Addle','Magick Barrier','Vercure','Swiftcast'] },
+  PCT:{ role:'caster', abilities:['Addle','Tempera Coat','Swiftcast'] }
+};
+var ABBR = {
+  'Rampart':'Ramp','Sentinel':'Sent','Vengeance':'Veng','Shadow Wall':'SW','Nebula':'Neb',
+  'Reprisal':'Repr',"Arm's Length":'AL','Divine Veil':'DV','Passage of Arms':'PoA',
+  'Shake It Off':'SIO','Damnation':'Damn','Dark Missionary':'DM','TBN':'TBN',
+  'Heart of Light':'HoL','Superbolide':'SB','Temperance':'Temp','Liturgy of the Bell':'Bell',
+  'Aquaveil':'Aqua','Surecast':'Sure','Medica II':'Med2','Sacred Soil':'SS','Expedient':'Exp',
+  'Fey Illumination':'FI','Recitation':'Reci','Collective Unconscious':'CU','Macrocosmos':'Macro',
+  'Neutral Sect':'NS','Lady of Crowns':'LoC','Holos':'Holos','Panhaima':'Panh',
+  'Kerachole':'Kera','Physis II':'Ph2','Feint':'Feint','Mantra':'Mant','Bloodbath':'BB',
+  'Riddle of Earth':'RoE','Battle Litany':'BL','Dragon Sight':'DS','Trick Attack':'TA',
+  'Shadewalker':'SW2','Third Eye':'TE','Arcane Circle':'AC','Reawaken':'Reaw',
+  'Troubadour':'Troub','Battle Voice':'BV','Radiant Finale':'RF','Repelling Shot':'RS',
+  'Tactician':'Tact','Dismantle':'Dism','Shield Samba':'Samb','Improvisation':'Impro',
+  'Devilment':'Devil','Curing Waltz':'CW','Addle':'Addle','Manaward':'MW','Swiftcast':'Swift',
+  'Searing Light':'SL','Radiant Aegis':'RA','Magick Barrier':'MB','Vercure':'VC','Tempera Coat':'TC'
+};
+
+var DEFAULT_PLAYERS = {
+  MT:{ name:'MT',    job:'PLD' }, OT:{ name:'OT',    job:'WAR' },
+  M1:{ name:'M1',    job:'DRG' }, M2:{ name:'M2',    job:'NIN' },
+  R1:{ name:'R1',    job:'BRD' }, R2:{ name:'R2',    job:'DNC' },
+  H1:{ name:'Vongo', job:'WHM' }, H2:{ name:'Zumie', job:'AST' }
+};
+
+function makeAssignments() {
+  var a = {}; ROLES.forEach(function(r){ a[r]={ mark:'-', cds:[] }; }); return a;
+}
+function makeRWAssignments() {
+  var a = {}; ROLES.forEach(function(r){ a[r]={ mark:'rw', cds:[] }; }); return a;
+}
+
+var INITIAL_MECHANICS = [
+  { id:1,  phase:'P1', time:'00:10', name:'The Fixer',             type:'tankbuster', note:'Raidwide + MT-Tankbuster.',
+    assignments:(function(){ var a=makeRWAssignments(); a.MT.mark='tb'; return a; })() },
+  { id:2,  phase:'P1', time:'00:28', name:'Mortal Slayer',         type:'mechanic',   note:'Slides 1-5: Doom-Debuffs werden verteilt.', assignments:makeAssignments() },
+  { id:3,  phase:'P1', time:'01:07', name:'Grotesquerie: Akt 1',   type:'mechanic',   note:'Slides 6-10. Komplexe Mechanikreihe.', assignments:makeAssignments() },
+  { id:4,  phase:'P1', time:'01:32', name:'The Fixer',             type:'tankbuster', note:'TB wechselt zum OT. Invuln oder CD einsetzen.',
+    assignments:(function(){ var a=makeRWAssignments(); a.OT.mark='tb'; return a; })() },
+  { id:5,  phase:'P1', time:'01:56', name:'Grotesquerie: Akt 2',   type:'mechanic',   note:'Slides 11-21. Spreads + Stacks.', assignments:makeAssignments() },
+  { id:6,  phase:'P2', time:'03:02', name:'Splattershed',          type:'raidwide',   note:'Raidwide - alle mitigieren.', assignments:makeRWAssignments() },
+  { id:7,  phase:'P2', time:'03:22', name:'Grotesquerie: Akt 3',   type:'mechanic',   note:'Slides 22-28. Stack-Variante.', assignments:makeAssignments() },
+  { id:8,  phase:'P2', time:'03:56', name:'The Fixer',             type:'tankbuster', note:'TB-Ziel rotiert. Invuln koordinieren.',
+    assignments:(function(){ var a=makeAssignments(); a.MT.mark='tb'; a.OT.mark='tb'; return a; })() },
+  { id:9,  phase:'P2', time:'04:10', name:'Grotesquerie: Curtain Call', type:'mechanic', note:'Slides 29-35.', assignments:makeAssignments() },
+  { id:10, phase:'P3', time:'04:44', name:'Splattershed',          type:'raidwide',   note:'Raidwide + Stack auf H2 (Zumie).',
+    assignments:(function(){ var a=makeRWAssignments(); a.H2.mark='st'; return a; })() },
+  { id:11, phase:'P3', time:'05:03', name:'Mortal Slayer',         type:'mechanic',   note:'Zweiter Mortal Slayer.', assignments:makeAssignments() },
+  { id:12, phase:'P4', time:'05:37', name:'Slaughtershed 1',       type:'mechanic',   note:'Slides 36-39. Erste Wiederholung.', assignments:makeAssignments() },
+  { id:13, phase:'P4', time:'06:06', name:'Slaughtershed 2',       type:'mechanic',   note:'Zweite Wiederholung.', assignments:makeAssignments() },
+  { id:14, phase:'P4', time:'06:35', name:'Slaughtershed 3',       type:'mechanic',   note:'Dritte Wiederholung vor Enrage.', assignments:makeAssignments() },
+  { id:15, phase:'P4', time:'07:08', name:'Refreshing Overkill',   type:'enrage',     note:'ENRAGE. Boss wird unbesiegbar.', assignments:makeRWAssignments() }
+];
+
+/* ================================================================
+   STATE
+   ================================================================ */
+var STATE = {
+  players:     JSON.parse(JSON.stringify(DEFAULT_PLAYERS)),
+  mechanics:   JSON.parse(JSON.stringify(INITIAL_MECHANICS)),
+  activeRoles: { MT:true, OT:true, M1:true, M2:true, R1:true, R2:true, H1:true, H2:true },
+  activePhase: 'all',
+  nextId:      100
+};
+
+var STORAGE_KEY = 'ffxiv_plan_v2';
+
+function loadLocalState() {
+  try {
+    var stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) applyState(JSON.parse(stored));
+  } catch(e) {}
+}
+
+function applyState(s) {
+  if (s.players)     STATE.players     = s.players;
+  if (s.mechanics)   STATE.mechanics   = s.mechanics;
+  if (s.activeRoles) STATE.activeRoles = s.activeRoles;
+  if (s.activePhase) STATE.activePhase = s.activePhase;
+  if (s.nextId)      STATE.nextId      = s.nextId;
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch(e) {}
+  // Push to Gun if in a room (and not currently applying a remote update)
+  if (roomNode && !applyingRemote) gunPush();
+}
+
+/* ================================================================
+   GUN.JS LIVE SYNC
+   ================================================================ */
+var gun        = null;
+var roomNode   = null;
+var currentRoom = null;
+var applyingRemote = false;
+var gunPushTimer   = null;
+var lastPushedJson = '';
+
+// Relay servers — Gun tries them in order, uses whichever connects
+var GUN_PEERS = [
+  'https://gun-manhattan.herokuapp.com/gun',
+  'https://peer.wallie.io/gun'
+];
+
+function initGun() {
+  gun = Gun({ peers: GUN_PEERS, localStorage: false });
+}
+
+function joinRoom(roomId) {
+  if (!gun) initGun();
+  currentRoom = roomId;
+  roomNode = gun.get('ffxiv-raid-' + roomId);
+
+  setRoomUI('waiting', 'Verbinde...');
+
+  // Subscribe — fires immediately with stored value, then on every update
+  roomNode.on(function(data) {
+    if (!data || !data.payload) return;
+    try {
+      var incoming = JSON.parse(atob(data.payload));
+      // Ignore if it's the state we just pushed ourselves
+      var incomingJson = JSON.stringify(incoming);
+      if (incomingJson === lastPushedJson) return;
+
+      applyingRemote = true;
+      applyState(incoming);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch(e) {}
+      renderAll();
+      applyingRemote = false;
+      setRoomUI('online', 'Raum: ' + roomId);
+    } catch(e) {}
+  });
+
+  // Monitor connection state via Gun's internal mesh
+  // Simple heuristic: mark online after first successful push
+  setRoomUI('waiting', 'Verbinde \u2014 Raum: ' + roomId);
+  updateURL(roomId);
+  renderRoomBar();
+
+  // Push current state so others can see it immediately
+  gunPush();
+}
+
+function leaveRoom() {
+  if (roomNode) { try { roomNode.off(); } catch(e) {} }
+  roomNode    = null;
+  currentRoom = null;
+  updateURL(null);
+  setRoomUI('none', 'Kein Live-Raum');
+  renderRoomBar();
+}
+
+function gunPush() {
+  clearTimeout(gunPushTimer);
+  gunPushTimer = setTimeout(function() {
+    if (!roomNode) return;
+    var json = JSON.stringify(STATE);
+    lastPushedJson = json;
+    roomNode.put({ payload: btoa(json), ts: Date.now() }, function(ack) {
+      if (!ack.err) setRoomUI('online', 'Raum: ' + currentRoom);
+      else          setRoomUI('offline', 'Fehler \u2014 Raum: ' + currentRoom);
+    });
+  }, 350); // debounce: wait 350ms after last change
+}
+
+function setRoomUI(status, label) {
+  var dot   = document.getElementById('roomDot');
+  var lbl   = document.getElementById('roomLabel');
+  if (!dot || !lbl) return;
+  dot.className = 'room-dot ' + (status === 'none' ? '' : status);
+  lbl.textContent = label;
+}
+
+function updateURL(roomId) {
+  var base = window.location.href.split('?')[0].split('#')[0];
+  var newURL = roomId ? base + '?room=' + roomId : base;
+  window.history.replaceState(null, '', newURL);
+}
+
+function getRoomFromURL() {
+  var m = window.location.search.match(/[?&]room=([a-zA-Z0-9]+)/);
+  return m ? m[1] : null;
+}
+
+function generateRoomId() {
+  var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  var id = '';
+  for (var i = 0; i < 6; i++) id += chars[Math.floor(Math.random() * chars.length)];
+  return id;
+}
+
+/* ================================================================
+   ROOM BAR UI
+   ================================================================ */
+function renderRoomBar() {
+  var bar = document.getElementById('roomBar');
+  bar.innerHTML = '';
+
+  var dot = document.createElement('div');
+  dot.id = 'roomDot';
+  dot.className = 'room-dot' + (currentRoom ? ' waiting' : '');
+  bar.appendChild(dot);
+
+  var lbl = document.createElement('span');
+  lbl.id = 'roomLabel';
+  lbl.className = 'room-label';
+  bar.appendChild(lbl);
+
+  var spacer = document.createElement('div');
+  spacer.className = 'room-spacer';
+  bar.appendChild(spacer);
+
+  if (!currentRoom) {
+    lbl.textContent = 'Kein Live-Raum \u2014 Aenderungen nur lokal';
+
+    var createBtn = document.createElement('button');
+    createBtn.className = 'room-btn primary';
+    createBtn.textContent = '+ Raum erstellen';
+    createBtn.addEventListener('click', function() {
+      var id = generateRoomId();
+      joinRoom(id);
+    });
+    bar.appendChild(createBtn);
+
+    var joinBtn = document.createElement('button');
+    joinBtn.className = 'room-btn';
+    joinBtn.textContent = 'Beitreten';
+    joinBtn.addEventListener('click', function() {
+      var id = prompt('Raum-Code eingeben:');
+      if (id && id.trim()) joinRoom(id.trim().toLowerCase());
+    });
+    bar.appendChild(joinBtn);
+
+  } else {
+    lbl.innerHTML = 'Raum: <span class="room-code">' + esc(currentRoom) + '</span>';
+    setRoomUI('waiting', '');  // dot state set by gunPush callback
+
+    var shareBtn = document.createElement('button');
+    shareBtn.className = 'room-btn share';
+    shareBtn.textContent = 'Link kopieren';
+    shareBtn.addEventListener('click', function() {
+      var url = window.location.href.split('?')[0].split('#')[0] + '?room=' + currentRoom;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function() { showToast('Link kopiert!'); })
+          .catch(function() { prompt('Link:', url); });
+      } else {
+        prompt('Link:', url);
+      }
+    });
+    bar.appendChild(shareBtn);
+
+    var leaveBtn = document.createElement('button');
+    leaveBtn.className = 'room-btn danger';
+    leaveBtn.textContent = 'Verlassen';
+    leaveBtn.addEventListener('click', leaveRoom);
+    bar.appendChild(leaveBtn);
+
+    // Re-set dot/label properly
+    var dotEl = document.getElementById('roomDot');
+    var lblEl = document.getElementById('roomLabel');
+    if (dotEl) dotEl.className = 'room-dot waiting';
+    if (lblEl) lblEl.innerHTML = 'Raum: <span class="room-code">' + esc(currentRoom) + '</span>';
+  }
+}
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function abbr(name) { return ABBR[name] || (name.length > 7 ? name.slice(0,6)+'.' : name); }
+function findMech(id) {
+  for (var i = 0; i < STATE.mechanics.length; i++) if (STATE.mechanics[i].id === id) return STATE.mechanics[i];
+  return null;
+}
+
+/* ================================================================
+   MARK RENDERING
+   ================================================================ */
+function mkClass(mark) {
+  return { tb:'mk-tb', st:'mk-st', rw:'mk-rw', spread:'mk-spread', kb:'mk-kb' }[mark] || 'mk-no';
+}
+function mkSymbol(mark) {
+  return { tb:'&#9876;', st:'&#9689;', spread:'&#10022;', kb:'&#8599;' }[mark] || '&middot;';
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function renderAll() {
+  renderPartyBar();
+  renderControls();
+  renderHeader();
+  renderTable();
+}
+
+function renderPartyBar() {
+  var bar = document.getElementById('partyBar');
+  bar.innerHTML = '';
+  ROLES.forEach(function(r) {
+    var p = STATE.players[r];
+    var el = document.createElement('div');
+    el.className = 'pm pm-' + r + (STATE.activeRoles[r] ? ' on' : ' off');
+    el.title = 'Klick: ein/ausblenden | Doppelklick: bearbeiten';
+    var label = p ? esc(p.name) : r;
+    var jobStr = (p && p.job) ? ' <span style="font-size:10px;opacity:0.5">[' + p.job + ']</span>' : '';
+    el.innerHTML = '<div class="role-dot" style="background:var(' + ROLE_COLORS[r] + ')"></div>' + label + jobStr;
+    var clickTimer = null;
+    el.addEventListener('click', function() {
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; openPlayerPopup(r, el); }
+      else { clickTimer = setTimeout(function() { clickTimer = null; toggleRole(r); }, 220); }
+    });
+    bar.appendChild(el);
+  });
+}
+
+function toggleRole(r) {
+  var on = STATE.activeRoles[r];
+  var onCount = 0; ROLES.forEach(function(k){ if (STATE.activeRoles[k]) onCount++; });
+  if (on && onCount <= 1) return;
+  STATE.activeRoles[r] = !on;
+  saveState(); renderAll();
+}
+
+function renderControls() {
+  var ctrl = document.getElementById('controls');
+  ctrl.innerHTML = '';
+  ['all','P1','P2','P3','P4'].forEach(function(p) {
+    var btn = document.createElement('button');
+    btn.className = 'fbtn' + (p === STATE.activePhase ? ' on' : '');
+    btn.textContent = { all:'Alle', P1:'Phase 1', P2:'Phase 2', P3:'Phase 3', P4:'Finale' }[p];
+    btn.addEventListener('click', function() {
+      STATE.activePhase = p; saveState(); renderControls(); renderTable();
+    });
+    ctrl.appendChild(btn);
+  });
+  var sp = document.createElement('div'); sp.className = 'spacer'; ctrl.appendChild(sp);
+  var addBtn = document.createElement('button');
+  addBtn.className = 'fbtn add-btn'; addBtn.textContent = '+ Mechanik';
+  addBtn.addEventListener('click', addMechanic); ctrl.appendChild(addBtn);
+  var leg = document.createElement('div'); leg.className = 'legend';
+  leg.innerHTML =
+    '<div class="leg"><div class="leg-dot" style="background:var(--red)"></div>TB</div>' +
+    '<div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Stack</div>' +
+    '<div class="leg"><div class="leg-dot" style="background:var(--gold)"></div>Spread</div>' +
+    '<div class="leg"><div class="leg-dot" style="background:#a070e0"></div>KB</div>';
+  ctrl.appendChild(leg);
+}
+
+function renderHeader() {
+  var html = '<tr><th>Zeit</th><th>Mechanik</th>';
+  ROLES.forEach(function(r) {
+    if (!STATE.activeRoles[r]) return;
+    var cls = (r==='MT'||r==='OT') ? 'th-tank' : (r==='M1'||r==='M2') ? 'th-melee' : (r==='R1'||r==='R2') ? 'th-ranged' : 'th-healer';
+    var p = STATE.players[r];
+    var name = p ? esc(p.name) : r;
+    var jobStr = (p && p.job) ? '<br><span style="font-size:9px;opacity:0.45">' + p.job + '</span>' : '';
+    html += '<th class="' + cls + '">' + name + jobStr + '</th>';
+  });
+  document.getElementById('thead').innerHTML = html + '</tr>';
+}
+
+function renderTable() {
+  var html = ''; var lastPhase = '';
+  STATE.mechanics.forEach(function(d) {
+    if (STATE.activePhase !== 'all' && d.phase !== STATE.activePhase) return;
+    if (d.phase !== lastPhase) {
+      html += '<tr class="phase-hdr"><td colspan="20">' + esc(PHASE_LABELS[d.phase]||d.phase) + '</td></tr>';
+      lastPhase = d.phase;
+    }
+    var rowCls = d.type === 'enrage' ? ' enrage-row' : '';
+    html += '<tr class="mech-row' + rowCls + '" data-id="' + d.id + '">';
+    html += '<td class="cell-edit" data-edit-id="' + d.id + '" title="Doppelklick: bearbeiten">' + esc(d.time) + '</td>';
+    html += '<td class="cell-edit" data-edit-id="' + d.id + '" title="Doppelklick: bearbeiten">' +
+      '<div class="mech-name-wrap"><span class="mech-name">' + esc(d.name) + '</span>' +
+      '<span class="mtag ' + (TYPE_CSS[d.type]||'tm') + '">' + esc(TYPE_LABEL[d.type]||d.type) + '</span>' +
+      '<button class="del-mech" data-del-id="' + d.id + '">&#215;</button></div></td>';
+    ROLES.forEach(function(r) {
+      if (!STATE.activeRoles[r]) return;
+      var asgn = d.assignments[r] || { mark:'-', cds:[] };
+      var mark = asgn.mark || '-'; var cds = asgn.cds || [];
+      var cdsHtml = '';
+      if (cds.length) {
+        cdsHtml = '<div class="cell-cds">';
+        cds.forEach(function(cd){ cdsHtml += '<span class="cd-tag" title="' + esc(cd) + '">' + esc(abbr(cd)) + '</span>'; });
+        cdsHtml += '</div>';
+      }
+      html += '<td class="cell-clickable" data-cell-id="' + d.id + '" data-cell-role="' + r + '">' +
+        '<div class="cell-wrap"><span class="mk ' + mkClass(mark) + '">' + mkSymbol(mark) + '</span>' + cdsHtml + '</div></td>';
+    });
+    html += '</tr>';
+  });
+  var tbody = document.getElementById('tbody');
+  tbody.innerHTML = html;
+  tbody.querySelectorAll('td.cell-clickable').forEach(function(td) {
+    td.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openCellPopup(parseInt(td.getAttribute('data-cell-id')), td.getAttribute('data-cell-role'), td);
+    });
+  });
+  tbody.querySelectorAll('td.cell-edit').forEach(function(td) {
+    td.addEventListener('dblclick', function(e) {
+      e.stopPropagation();
+      var mech = findMech(parseInt(td.getAttribute('data-edit-id')));
+      if (mech) openMechPopup(mech, td);
+    });
+  });
+  tbody.querySelectorAll('.del-mech').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var id = parseInt(btn.getAttribute('data-del-id'));
+      var mech = findMech(id);
+      if (mech && confirm('Mechanik "' + mech.name + '" loeschen?')) {
+        STATE.mechanics = STATE.mechanics.filter(function(m){ return m.id !== id; });
+        saveState(); renderTable();
+      }
+    });
+  });
+}
+
+/* ================================================================
+   POPUP SYSTEM
+   ================================================================ */
+function openPopup(html, anchor) {
+  var popup = document.getElementById('popup');
+  var backdrop = document.getElementById('popupBackdrop');
+  popup.innerHTML = html; popup.style.display = 'block'; backdrop.classList.add('open');
+  if (anchor) {
+    var rect = anchor.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight, pw = 310, ph = 380;
+    var left = rect.left, top = rect.bottom + 8;
+    if (left + pw > vw - 10) left = vw - pw - 10;
+    if (left < 5) left = 5;
+    if (top + ph > vh - 10) top = Math.max(5, rect.top - ph - 8);
+    popup.style.cssText = 'display:block;left:' + left + 'px;top:' + top + 'px;transform:none';
+  } else {
+    popup.style.cssText = 'display:block;top:80px;left:50%;transform:translateX(-50%)';
+  }
+  backdrop.onclick = function(e) { if (!popup.contains(e.target)) closePopup(); };
+}
+function closePopup() {
+  document.getElementById('popup').style.display = 'none';
+  document.getElementById('popupBackdrop').classList.remove('open');
+}
+
+/* ================================================================
+   CELL POPUP
+   ================================================================ */
+function openCellPopup(mechId, role, anchor) {
+  var mech = findMech(mechId); if (!mech) return;
+  var asgn = mech.assignments[role] || { mark:'-', cds:[] };
+  var curMark = asgn.mark || '-'; var curCds = asgn.cds || [];
+  var p = STATE.players[role]; var job = p ? p.job : null;
+  var abilities = (job && JOBS[job]) ? JOBS[job].abilities : [];
+  var markLabels = { '-':'-', rw:'rw', tb:'tb', st:'st', spread:'spr', kb:'kb' };
+  var markHtml = '<div class="mark-btns">';
+  MARKS.forEach(function(m) {
+    var ac = curMark === m ? ' active-' + (m==='-'?'default':m) : '';
+    markHtml += '<button class="mark-btn' + ac + '" data-m="' + m + '">' + markLabels[m] + '</button>';
+  });
+  markHtml += '</div>';
+  var abilHtml = '<div class="popup-section"><div class="popup-section-title">Abilities' + (job ? ' ('+job+')' : '') + '</div>';
+  if (abilities.length) {
+    abilHtml += '<div class="ability-list">';
+    abilities.forEach(function(ab) {
+      var chk = curCds.indexOf(ab) >= 0 ? ' checked' : '';
+      abilHtml += '<label class="ability-item"><input type="checkbox" value="' + esc(ab) + '"' + chk + '><span>' + esc(ab) + '</span></label>';
+    });
+    abilHtml += '</div>';
+  } else {
+    abilHtml += '<div style="font-size:11px;color:var(--text-dim)">Kein Job zugewiesen</div>';
+  }
+  abilHtml += '</div>';
+  var html = '<div class="popup-title">' + esc((p?p.name:role) + '  \u2014  ' + mech.name) + '</div>' +
+    '<div class="popup-section"><div class="popup-section-title">Markierung</div>' + markHtml + '</div>' +
+    abilHtml +
+    '<div class="popup-actions"><button class="popup-ok" id="pOk">OK</button><button class="popup-cancel" id="pCancel">Abbrechen</button></div>';
+  openPopup(html, anchor);
+  var popup = document.getElementById('popup');
+  popup.querySelectorAll('.mark-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      popup.querySelectorAll('.mark-btn').forEach(function(b){ b.className='mark-btn'; });
+      btn.className = 'mark-btn active-' + (btn.getAttribute('data-m')==='--'?'default':btn.getAttribute('data-m')=='-'?'default':btn.getAttribute('data-m'));
+    });
+  });
+  document.getElementById('pOk').addEventListener('click', function() {
+    var ab = popup.querySelector('.mark-btn[class*="active-"]');
+    var newMark = ab ? ab.getAttribute('data-m') : curMark;
+    var newCds = []; popup.querySelectorAll('.ability-list input:checked').forEach(function(cb){ newCds.push(cb.value); });
+    if (!mech.assignments[role]) mech.assignments[role] = { mark:'-', cds:[] };
+    mech.assignments[role].mark = newMark; mech.assignments[role].cds = newCds;
+    saveState(); closePopup(); renderTable(); renderHeader();
+  });
+  document.getElementById('pCancel').addEventListener('click', closePopup);
+}
+
+/* ================================================================
+   PLAYER POPUP
+   ================================================================ */
+function openPlayerPopup(role, anchor) {
+  var p = STATE.players[role] || { name:role, job:'PLD' };
+  var jobOpts = Object.keys(JOBS).map(function(j) {
+    return '<option value="' + j + '"' + (j===p.job?' selected':'') + '>' + j + '</option>';
+  }).join('');
+  var html = '<div class="popup-title">Spieler: ' + esc(role) + '</div>' +
+    '<div class="popup-form"><label>Name</label><input type="text" id="pName" value="' + esc(p.name) + '" maxlength="20">' +
+    '<label>Job</label><select id="pJob">' + jobOpts + '</select></div>' +
+    '<div class="popup-actions"><button class="popup-ok" id="pOk">OK</button><button class="popup-cancel" id="pCancel">Abbrechen</button></div>';
+  openPopup(html, anchor);
+  var inp = document.getElementById('pName'); inp.focus(); inp.select();
+  document.getElementById('pOk').addEventListener('click', function() {
+    STATE.players[role] = { name: document.getElementById('pName').value.trim()||role, job: document.getElementById('pJob').value };
+    saveState(); closePopup(); renderAll();
+  });
+  document.getElementById('pCancel').addEventListener('click', closePopup);
+  inp.addEventListener('keydown', function(e) {
+    if (e.key==='Enter') document.getElementById('pOk').click();
+    if (e.key==='Escape') closePopup();
+  });
+}
+
+/* ================================================================
+   MECHANIC EDIT POPUP
+   ================================================================ */
+function openMechPopup(mech, anchor) {
+  var phaseOpts = ['P1','P2','P3','P4'].map(function(p) {
+    return '<option value="'+p+'"'+(mech.phase===p?' selected':'')+'>'+esc(PHASE_LABELS[p]||p)+'</option>';
+  }).join('');
+  var typeOpts = Object.keys(TYPE_LABEL).map(function(t) {
+    return '<option value="'+t+'"'+(mech.type===t?' selected':'')+'>'+TYPE_LABEL[t]+'</option>';
+  }).join('');
+  var html = '<div class="popup-title">Mechanik bearbeiten</div>' +
+    '<div class="popup-form">' +
+    '<label>Zeit (MM:SS)</label><input type="text" id="mTime" value="' + esc(mech.time) + '" maxlength="10">' +
+    '<label>Name</label><input type="text" id="mName" value="' + esc(mech.name) + '" maxlength="80">' +
+    '<label>Phase</label><select id="mPhase">' + phaseOpts + '</select>' +
+    '<label>Typ</label><select id="mType">' + typeOpts + '</select>' +
+    '<label>Notiz</label><textarea id="mNote">' + esc(mech.note) + '</textarea></div>' +
+    '<div class="popup-actions"><button class="popup-ok" id="pOk">Speichern</button><button class="popup-cancel" id="pCancel">Abbrechen</button></div>';
+  openPopup(html, anchor);
+  document.getElementById('mName').focus();
+  document.getElementById('pOk').addEventListener('click', function() {
+    mech.time  = document.getElementById('mTime').value.trim()  || mech.time;
+    mech.name  = document.getElementById('mName').value.trim()  || mech.name;
+    mech.phase = document.getElementById('mPhase').value;
+    mech.type  = document.getElementById('mType').value;
+    mech.note  = document.getElementById('mNote').value;
+    saveState(); closePopup(); renderTable();
+  });
+  document.getElementById('pCancel').addEventListener('click', closePopup);
+}
+
+/* ================================================================
+   ADD MECHANIC
+   ================================================================ */
+function addMechanic() {
+  var id = STATE.nextId++;
+  var phase = STATE.activePhase !== 'all' ? STATE.activePhase : 'P1';
+  var mech = { id:id, phase:phase, time:'00:00', name:'Neue Mechanik', type:'mechanic', note:'', assignments:makeAssignments() };
+  STATE.mechanics.push(mech);
+  saveState(); renderTable();
+  setTimeout(function() {
+    var row = document.querySelector('tr.mech-row[data-id="'+id+'"]');
+    if (row) {
+      row.scrollIntoView({ behavior:'smooth', block:'center' });
+      setTimeout(function() { openMechPopup(mech, row.querySelector('td.cell-edit')); }, 250);
+    }
+  }, 50);
+}
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2500);
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+function animBar() {
+  var fill = document.getElementById('tfill'); var w = 0;
+  var iv = setInterval(function(){ w+=2; fill.style.width=Math.min(w,100)+'%'; if(w>=100) clearInterval(iv); }, 10);
+}
+
+// Boot sequence
+loadLocalState();
+renderRoomBar();
+renderAll();
+animBar();
+
+// Auto-join room from URL
+var urlRoom = getRoomFromURL();
+if (urlRoom) joinRoom(urlRoom);
+
+})();
+</script>
+</body>
+</html>

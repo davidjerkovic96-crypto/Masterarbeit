@@ -1,0 +1,96 @@
+{
+  "run_name": "physchem_tuned",
+  "timestamp": "2026-03-25T02-39-38",
+  "config": {
+    "feature_cols": [
+      "window_blosum_conservation",
+      "rel_position",
+      "window_mean_charge",
+      "blosum62_score"
+    ],
+    "model": {
+      "n_estimators": 332,
+      "max_depth": 3,
+      "min_child_weight": 5,
+      "learning_rate": 0.011341857437539198,
+      "subsample": 0.9314600780518484,
+      "colsample_bytree": 0.8126202190766411,
+      "colsample_bylevel": 0.583071457069605,
+      "reg_alpha": 0.0005244288506917558,
+      "reg_lambda": 0.010722746835355446,
+      "gamma": 0.14649733372896587
+    },
+    "seed": 42,
+    "n_folds": 5,
+    "test_fold": 5,
+    "include_mut_mut": true,
+    "split_strategy": "protein_level"
+  },
+  "cv_metrics": {
+    "per_fold": [
+      {
+        "rmse": 1.3672226047837928,
+        "mae": 0.948928210964715,
+        "r2": 0.06697751240616145,
+        "n": 3539,
+        "fold": 0
+      },
+      {
+        "rmse": 1.021613003182068,
+        "mae": 0.7097670272658898,
+        "r2": 0.09915624129007627,
+        "n": 5467,
+        "fold": 1
+      },
+      {
+        "rmse": 1.1303786538963143,
+        "mae": 0.7913333392001897,
+        "r2": 0.0701819522365914,
+        "n": 4153,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0935580956969972,
+        "mae": 0.7495160517246501,
+        "r2": 0.08011119288087476,
+        "n": 4098,
+        "fold": 3
+      },
+      {
+        "rmse": 1.4193645506679997,
+        "mae": 0.9925078280920544,
+        "r2": 0.05522544435494514,
+        "n": 5650,
+        "fold": 4
+      }
+    ],
+    "mean": {
+      "rmse": 1.2064273816454345,
+      "mae": 0.8384104914494998,
+      "r2": 0.0743304686337298
+    },
+    "std": {
+      "rmse": 0.1759805251476916,
+      "mae": 0.12512771080203616,
+      "r2": 0.016477362251593422
+    }
+  },
+  "test_metrics": {
+    "rmse": 1.5015217464749049,
+    "mae": 1.125024642921939,
+    "r2": 0.054092676544614804,
+    "n": 6786
+  },
+  "feature_importance": {
+    "window_blosum_conservation": 0.7712880373001099,
+    "rel_position": 0.09239346534013748,
+    "window_mean_charge": 0.050320520997047424,
+    "blosum62_score": 0.08599793910980225
+  },
+  "per_feature_r2": {
+    "window_blosum_conservation": 0.04716236200457735,
+    "rel_position": 0.0044539820356401805,
+    "window_mean_charge": 0.004267163343689595,
+    "blosum62_score": -0.003145106067884651
+  }
+}

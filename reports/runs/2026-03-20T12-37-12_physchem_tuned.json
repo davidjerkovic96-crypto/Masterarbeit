@@ -1,0 +1,107 @@
+{
+  "run_name": "physchem_tuned",
+  "timestamp": "2026-03-20T12-37-12",
+  "config": {
+    "feature_cols": [
+      "delta_hydro",
+      "delta_volume",
+      "delta_charge",
+      "rel_position",
+      "blosum62_score",
+      "window_mean_hydrophobicity",
+      "window_mean_charge",
+      "window_blosum_conservation"
+    ],
+    "model": {
+      "n_estimators": 471,
+      "max_depth": 10,
+      "min_child_weight": 3,
+      "learning_rate": 0.02548169734822612,
+      "subsample": 0.6855537861538565,
+      "colsample_bytree": 0.9236114600546813,
+      "colsample_bylevel": 0.7928322354255194,
+      "reg_alpha": 0.4096182146281661,
+      "reg_lambda": 3.4811071073838386e-05,
+      "gamma": 0.36112649050412854
+    },
+    "seed": 42,
+    "n_folds": 5,
+    "test_fold": 5,
+    "include_mut_mut": true
+  },
+  "cv_metrics": {
+    "per_fold": [
+      {
+        "rmse": 1.1093472694578754,
+        "mae": 0.788145623971931,
+        "r2": 0.3013339172876418,
+        "n": 5585,
+        "fold": 0
+      },
+      {
+        "rmse": 1.1068658928370902,
+        "mae": 0.7843782558101516,
+        "r2": 0.32387235954751326,
+        "n": 5150,
+        "fold": 1
+      },
+      {
+        "rmse": 1.1093074720924403,
+        "mae": 0.7857004866107479,
+        "r2": 0.3106798063310505,
+        "n": 5150,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0671026339207819,
+        "mae": 0.7587421811870193,
+        "r2": 0.32304566551566305,
+        "n": 4711,
+        "fold": 3
+      },
+      {
+        "rmse": 1.0547480663623592,
+        "mae": 0.7444775520686618,
+        "r2": 0.3735263495194304,
+        "n": 4547,
+        "fold": 4
+      }
+    ],
+    "mean": {
+      "rmse": 1.0894742669341093,
+      "mae": 0.7722888199297023,
+      "r2": 0.32649161964025974
+    },
+    "std": {
+      "rmse": 0.026444091388927133,
+      "mae": 0.019585986947100127,
+      "r2": 0.027901274011490205
+    }
+  },
+  "test_metrics": {
+    "rmse": 1.0907595953743376,
+    "mae": 0.7691020005955271,
+    "r2": 0.3531266941471066,
+    "n": 4547
+  },
+  "feature_importance": {
+    "delta_hydro": 0.10642717033624649,
+    "delta_volume": 0.09847362339496613,
+    "delta_charge": 0.1263546645641327,
+    "rel_position": 0.1375204473733902,
+    "blosum62_score": 0.09683499485254288,
+    "window_mean_hydrophobicity": 0.13413986563682556,
+    "window_mean_charge": 0.11911477893590927,
+    "window_blosum_conservation": 0.1811344474554062
+  },
+  "per_feature_r2": {
+    "delta_hydro": 0.004199462192097769,
+    "delta_volume": -0.0004110322027259805,
+    "delta_charge": -0.0023609054850490807,
+    "rel_position": 0.003279636546408504,
+    "blosum62_score": 0.004935341851101338,
+    "window_mean_hydrophobicity": -0.0024532023546042225,
+    "window_mean_charge": 0.0014455999350913018,
+    "window_blosum_conservation": 0.06848928396910903
+  }
+}

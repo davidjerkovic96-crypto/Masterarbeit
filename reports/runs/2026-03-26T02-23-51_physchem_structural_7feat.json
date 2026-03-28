@@ -1,0 +1,97 @@
+{
+  "run_name": "physchem_structural_7feat",
+  "timestamp": "2026-03-26T02-23-51",
+  "config": {
+    "feature_cols": [
+      "window_blosum_conservation",
+      "rel_position",
+      "window_mean_charge",
+      "blosum62_score",
+      "sasa_at_pos",
+      "sasa_window_mean",
+      "ss_helix"
+    ],
+    "model": {
+      "n_estimators": 111,
+      "max_depth": 3,
+      "min_child_weight": 2,
+      "learning_rate": 0.028201170043573694,
+      "subsample": 0.8102222452263889,
+      "colsample_bytree": 0.7161487779268797,
+      "colsample_bylevel": 0.574293008240156,
+      "reg_alpha": 0.15010371795322308,
+      "reg_lambda": 0.4498379745026999,
+      "gamma": 0.19449877434394108
+    },
+    "seed": 42,
+    "n_folds": 5,
+    "test_fold": 5,
+    "include_mut_mut": true,
+    "split_strategy": "protein_level"
+  },
+  "cv_metrics": {
+    "per_fold": [
+      {
+        "rmse": 1.3680614216846725,
+        "mae": 0.9579176057020826,
+        "r2": 0.06583230736135737,
+        "n": 3539,
+        "fold": 0
+      },
+      {
+        "rmse": 1.0168243996763644,
+        "mae": 0.7021491939831538,
+        "r2": 0.10758149346551038,
+        "n": 5467,
+        "fold": 1
+      },
+      {
+        "rmse": 1.133902695026615,
+        "mae": 0.797376845597334,
+        "r2": 0.06437535859724175,
+        "n": 4153,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0893727005046416,
+        "mae": 0.7495114202048261,
+        "r2": 0.08713913301467036,
+        "n": 4098,
+        "fold": 3
+      },
+      {
+        "rmse": 1.4146909363376785,
+        "mae": 0.9868149399732358,
+        "r2": 0.06143701601784035,
+        "n": 5650,
+        "fold": 4
+      }
+    ],
+    "mean": {
+      "rmse": 1.2045704306459943,
+      "mae": 0.8387540010921264,
+      "r2": 0.07727306169132404
+    },
+    "std": {
+      "rmse": 0.1763469230629485,
+      "mae": 0.12694406923084253,
+      "r2": 0.019773481909379775
+    }
+  },
+  "test_metrics": {
+    "rmse": 1.4862921879676905,
+    "mae": 1.1150675691913157,
+    "r2": 0.07318356750135424,
+    "n": 6786
+  },
+  "feature_importance": {
+    "window_blosum_conservation": 0.5069749355316162,
+    "rel_position": 0.07764828950166702,
+    "window_mean_charge": 0.07207342237234116,
+    "blosum62_score": 0.07621455937623978,
+    "sasa_at_pos": 0.12326592206954956,
+    "sasa_window_mean": 0.10776856541633606,
+    "ss_helix": 0.03605426102876663
+  },
+  "per_feature_r2": {}
+}

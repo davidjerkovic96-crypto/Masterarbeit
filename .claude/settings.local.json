@@ -3,7 +3,25 @@
     "allow": [
       "Bash(python:*)",
       "Bash(mv:*)",
-      "Bash(C:/Users/David/anaconda3/envs/AI/python.exe:*)"
+      "Bash(C:/Users/David/anaconda3/envs/AI/python.exe:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d, indent=2\\)\\)\")",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -c \"import esm; print\\(''fair-esm OK:'', esm.__version__\\)\")",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -m pip install fair-esm)",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe scripts/precompute_esm.py --model models/esm2_t33_650M_UR50D.pt)",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -c \"import optuna; print\\(''optuna'', optuna.__version__\\)\")",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -m pip install optuna optuna-integration)",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -m pip install torch==2.3.0 torchvision==0.18.0 --index-url https://download.pytorch.org/whl/cu121)",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe scripts/tune_hyperparams.py --feature-set physchem --trials 50 2>&1)",
+      "Bash(cmd //c \"wmic process where \"\"name=''''python.exe''''\"\" get processid,commandline 2>&1\")",
+      "Bash(cmd //c \"wmic process where \\\\\"name='python.exe'\\\\\" get processid 2>&1\")",
+      "Bash(cmd //c \"tasklist | findstr python\")",
+      "Bash(cmd //c \"del /F /Q E:\\\\Masterarbeit\\\\models\\\\study_physchem.db\")",
+      "Bash(/c/Users/David/anaconda3/envs/AI/python.exe -c \"\nimport sys\nsys.path.insert\\(0, '.'\\)\nfrom scripts.generate_report import generate_html_report\ngenerate_html_report\\(\\)\n\" 2>&1)",
+      "Bash(cmd //c \"taskkill /PID 16292 /F & taskkill /PID 23556 /F\")",
+      "Bash(grep -v \"^$\")",
+      "Bash(C:/Users/David/anaconda3/envs/AI/python.exe -c \":*)",
+      "Bash(cmd //c \"taskkill /F /IM python.exe\")",
+      "Bash(E:/Masterarbeit/experiments/log.md:*)"
     ]
   }
 }

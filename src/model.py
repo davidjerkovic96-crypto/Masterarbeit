@@ -1,8 +1,38 @@
+import json
+import pathlib
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import root_mean_squared_error, mean_absolute_error, r2_score
 from xgboost import XGBRegressor
+
+_ROOT = pathlib.Path(__file__).parent.parent
+
+
+def load_best_params(feature_set: str, config: dict) -> dict:
+    """Load tuned hyperparameters for a feature set if available, else fall back to config.
+
+    Args:
+        feature_set: one of 'physchem', 'esm', 'combined'
+        config: the base CONFIG dict (used as fallback)
+
+    Returns:
+        A config dict with config["model"] replaced by tuned params if found.
+    """
+    params_path = _ROOT / f"models/best_params_{feature_set}.json"
+    if params_path.exists():
+        with open(params_path) as f:
+            tuned = json.load(f)
+        print(f"Loaded tuned params for '{feature_set}' from {params_path}")
+        print(f"  Best CV RMSE: {tuned['best_cv_rmse']:.4f}  ({tuned['n_trials']} trials)")
+        merged = dict(config)
+        merged["model"] = tuned["params"]
+        return merged
+    else:
+        print(f"No tuned params found for '{feature_set}' — using config defaults")
+        print(f"  Run: python scripts/tune_hyperparams.py --feature-set {feature_set}")
+        return config
 
 
 def evaluate_model(y_true, y_pred) -> dict:
@@ -15,14 +45,18 @@ def evaluate_model(y_true, y_pred) -> dict:
     }
 
 
-def _make_model(config: dict) -> XGBRegressor:
-    return XGBRegressor(
-        n_estimators=config["model"]["n_estimators"],
-        max_depth=config["model"]["max_depth"],
-        learning_rate=config["model"]["learning_rate"],
-        random_state=config["seed"],
-        verbosity=0,
-    )
+def _make_model(config: dict, early_stopping: bool = False) -> XGBRegressor:
+    """Build XGBRegressor from config.
+
+    Supports both the minimal config format (model.n_estimators/max_depth/learning_rate)
+    and the full tuned-params format produced by scripts/tune_hyperparams.py.
+    Any key present in config["model"] is passed through to XGBRegressor.
+    """
+    model_params = dict(config["model"])
+    kwargs = dict(**model_params, random_state=config["seed"], verbosity=0, n_jobs=-1)
+    if early_stopping:
+        kwargs["early_stopping_rounds"] = 50
+    return XGBRegressor(**kwargs)
 
 
 def train_cv(pairs_df: pd.DataFrame, config: dict) -> list[dict]:
@@ -44,8 +78,12 @@ def train_cv(pairs_df: pd.DataFrame, config: dict) -> list[dict]:
         X_val = train_val[train_val["fold"] == val_fold][feature_cols]
         y_val = train_val[train_val["fold"] == val_fold]["delta_log10kcat"]
 
-        model = _make_model(config)
-        model.fit(X_train, y_train)
+        model = _make_model(config, early_stopping=True)
+        model.fit(
+            X_train, y_train,
+            eval_set=[(X_val, y_val)],
+            verbose=False,
+        )
         preds = model.predict(X_val)
 
         metrics = evaluate_model(y_val, preds)

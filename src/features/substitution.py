@@ -148,6 +148,7 @@ def add_substitution_features(pairs_df: pd.DataFrame) -> pd.DataFrame:
         ),
         axis=1,
     )
+    pairs_df["abs_blosum62"] = pairs_df["blosum62_score"].abs()
 
     window_cols = pairs_df.apply(_window_features, axis=1)
     return pd.concat([pairs_df, window_cols], axis=1)
