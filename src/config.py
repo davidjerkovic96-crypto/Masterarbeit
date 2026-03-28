@@ -4,9 +4,16 @@ CONFIG = {
     "n_folds": 5,
     "test_fold": 5,
     "feature_cols": [
-        "delta_hydro", "delta_volume", "delta_charge", "rel_position",
+        # Evolutionary conservation (strongest feature)
+        "window_blosum_conservation",
+        # Sequence-level
+        "rel_position",
+        "window_mean_charge",
         "blosum62_score",
-        "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation",
+        # Structural (AlphaFold2)
+        "sasa_at_pos",
+        "sasa_window_mean",
+        "ss_helix",
     ],
     "model": {
         "n_estimators": 200,
@@ -14,5 +21,6 @@ CONFIG = {
         "learning_rate": 0.1,
     },
     "include_mut_mut": True,
-    "run_name": "wt_mut_and_mut_mut_single_point",
+    "split_strategy": "protein_level",  # UniprotID-level: all reactions of a protein stay in one split
+    "run_name": "physchem_structural_7feat",
 }

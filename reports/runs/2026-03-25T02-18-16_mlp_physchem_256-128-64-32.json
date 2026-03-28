@@ -1,0 +1,96 @@
+{
+  "run_name": "mlp_physchem_256-128-64-32",
+  "timestamp": "2026-03-25T02-18-16",
+  "config": {
+    "feature_cols": [
+      "delta_hydro",
+      "delta_volume",
+      "delta_charge",
+      "rel_position",
+      "blosum62_score",
+      "window_mean_hydrophobicity",
+      "window_mean_charge",
+      "window_blosum_conservation",
+      "delta_polarity",
+      "delta_pI",
+      "involves_gly_pro",
+      "abs_blosum62"
+    ],
+    "model": {
+      "type": "MLP",
+      "hidden_dims": [
+        256,
+        128,
+        64,
+        32
+      ],
+      "dropout": 0.3,
+      "lr": 0.001,
+      "batch_size": 256,
+      "max_epochs": 300,
+      "patience": 30
+    },
+    "seed": 42,
+    "n_folds": 5,
+    "test_fold": 5,
+    "include_mut_mut": true,
+    "split_strategy": "protein_level"
+  },
+  "cv_metrics": {
+    "per_fold": [
+      {
+        "rmse": 1.3544976711273193,
+        "mae": 0.9454424977302551,
+        "r2": 0.08426421880722046,
+        "n": 3539,
+        "fold": 0
+      },
+      {
+        "rmse": 1.008357286453247,
+        "mae": 0.7057114243507385,
+        "r2": 0.12238210439682007,
+        "n": 5467,
+        "fold": 1
+      },
+      {
+        "rmse": 1.1174622774124146,
+        "mae": 0.7965023517608643,
+        "r2": 0.09130972623825073,
+        "n": 4153,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0972861051559448,
+        "mae": 0.769099771976471,
+        "r2": 0.07424002885818481,
+        "n": 4095,
+        "fold": 3
+      },
+      {
+        "rmse": 1.3990987539291382,
+        "mae": 0.9876585006713867,
+        "r2": 0.08201199769973755,
+        "n": 5650,
+        "fold": 4
+      }
+    ],
+    "mean": {
+      "rmse": 1.1953404188156127,
+      "mae": 0.8408829092979431,
+      "r2": 0.09084161520004272
+    },
+    "std": {
+      "rmse": 0.17138468077352698,
+      "mae": 0.12028046889458635,
+      "r2": 0.018653810229362595
+    }
+  },
+  "test_metrics": {
+    "rmse": 1.5235897302627563,
+    "mae": 1.1522897481918335,
+    "r2": 0.026084303855895996,
+    "n": 6786
+  },
+  "feature_importance": {},
+  "per_feature_r2": {}
+}

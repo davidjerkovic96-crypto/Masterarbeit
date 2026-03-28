@@ -2,28 +2,33 @@ import numpy as np
 import pandas as pd
 
 # Kyte & Doolittle (1982), J. Mol. Biol. 157:105
+# Polarity: Grantham (1974), Science 185:862
+# pI: standard isoelectric points at pH 7 (Lehninger)
 AA_PROPS = {
-    "A": {"hydro": 1.8,  "volume": 88.6,  "charge": 0},
-    "C": {"hydro": 2.5,  "volume": 108.5, "charge": 0},
-    "D": {"hydro": -3.5, "volume": 111.1, "charge": -1},
-    "E": {"hydro": -3.5, "volume": 138.4, "charge": -1},
-    "F": {"hydro": 2.8,  "volume": 189.9, "charge": 0},
-    "G": {"hydro": -0.4, "volume": 60.1,  "charge": 0},
-    "H": {"hydro": -3.2, "volume": 153.2, "charge": 0.1},
-    "I": {"hydro": 4.5,  "volume": 166.7, "charge": 0},
-    "K": {"hydro": -3.9, "volume": 168.6, "charge": +1},
-    "L": {"hydro": 3.8,  "volume": 166.7, "charge": 0},
-    "M": {"hydro": 1.9,  "volume": 162.9, "charge": 0},
-    "N": {"hydro": -3.5, "volume": 114.1, "charge": 0},
-    "P": {"hydro": -1.6, "volume": 112.7, "charge": 0},
-    "Q": {"hydro": -3.5, "volume": 143.8, "charge": 0},
-    "R": {"hydro": -4.5, "volume": 173.4, "charge": +1},
-    "S": {"hydro": -0.8, "volume": 89.0,  "charge": 0},
-    "T": {"hydro": -0.7, "volume": 116.1, "charge": 0},
-    "V": {"hydro": 4.2,  "volume": 140.0, "charge": 0},
-    "W": {"hydro": -0.9, "volume": 227.8, "charge": 0},
-    "Y": {"hydro": -1.3, "volume": 193.6, "charge": 0},
+    "A": {"hydro": 1.8,  "volume": 88.6,  "charge": 0,    "polarity": 8.1,  "pI": 6.00},
+    "C": {"hydro": 2.5,  "volume": 108.5, "charge": 0,    "polarity": 5.5,  "pI": 5.07},
+    "D": {"hydro": -3.5, "volume": 111.1, "charge": -1,   "polarity": 13.0, "pI": 2.77},
+    "E": {"hydro": -3.5, "volume": 138.4, "charge": -1,   "polarity": 12.3, "pI": 3.22},
+    "F": {"hydro": 2.8,  "volume": 189.9, "charge": 0,    "polarity": 5.2,  "pI": 5.48},
+    "G": {"hydro": -0.4, "volume": 60.1,  "charge": 0,    "polarity": 9.0,  "pI": 5.97},
+    "H": {"hydro": -3.2, "volume": 153.2, "charge": 0.1,  "polarity": 10.4, "pI": 7.59},
+    "I": {"hydro": 4.5,  "volume": 166.7, "charge": 0,    "polarity": 5.2,  "pI": 6.02},
+    "K": {"hydro": -3.9, "volume": 168.6, "charge": +1,   "polarity": 11.3, "pI": 9.74},
+    "L": {"hydro": 3.8,  "volume": 166.7, "charge": 0,    "polarity": 4.9,  "pI": 5.98},
+    "M": {"hydro": 1.9,  "volume": 162.9, "charge": 0,    "polarity": 5.7,  "pI": 5.74},
+    "N": {"hydro": -3.5, "volume": 114.1, "charge": 0,    "polarity": 11.6, "pI": 5.41},
+    "P": {"hydro": -1.6, "volume": 112.7, "charge": 0,    "polarity": 8.0,  "pI": 6.30},
+    "Q": {"hydro": -3.5, "volume": 143.8, "charge": 0,    "polarity": 10.5, "pI": 5.65},
+    "R": {"hydro": -4.5, "volume": 173.4, "charge": +1,   "polarity": 10.5, "pI": 10.76},
+    "S": {"hydro": -0.8, "volume": 89.0,  "charge": 0,    "polarity": 9.2,  "pI": 5.68},
+    "T": {"hydro": -0.7, "volume": 116.1, "charge": 0,    "polarity": 8.6,  "pI": 5.60},
+    "V": {"hydro": 4.2,  "volume": 140.0, "charge": 0,    "polarity": 5.9,  "pI": 5.96},
+    "W": {"hydro": -0.9, "volume": 227.8, "charge": 0,    "polarity": 5.4,  "pI": 5.89},
+    "Y": {"hydro": -1.3, "volume": 193.6, "charge": 0,    "polarity": 6.2,  "pI": 5.66},
 }
+
+# Glycine and proline are structural disruptors (helix-breakers / over-flexible)
+GLY_PRO = frozenset({"G", "P"})
 
 
 def _build_wt_mut_pairs(df: pd.DataFrame) -> list:
@@ -171,14 +176,27 @@ def compute_delta_features(pairs_df: pd.DataFrame) -> pd.DataFrame:
 
     def _delta_row(row):
         pt = row.get("pair_type", "wt_mut")
+        wt, mu = row["wt_aa"], row["mut_aa"]
         out = {}
-        for p in ["hydro", "volume", "charge"]:
+
+        # Continuous delta features (same delta-of-delta logic for mut_mut)
+        for p in ["hydro", "volume", "charge", "polarity", "pI"]:
             if pt == "wt_mut":
-                out[f"delta_{p}"] = _prop_delta(row["wt_aa"], row["mut_aa"], p)
+                out[f"delta_{p}"] = _prop_delta(wt, mu, p)
             else:
-                dA = _prop_delta(row["wt_aa"], row["mut_aa"], p)
+                dA = _prop_delta(wt, mu, p)
                 dB = _prop_delta(row["b_wt_aa"], row["b_mut_aa"], p)
                 out[f"delta_{p}"] = dB - dA
+
+        # Gly/Pro involvement: 1 if any residue in the substitution is G or P
+        if pt == "wt_mut":
+            out["involves_gly_pro"] = int(wt in GLY_PRO or mu in GLY_PRO)
+        else:
+            out["involves_gly_pro"] = int(
+                wt in GLY_PRO or mu in GLY_PRO
+                or row["b_wt_aa"] in GLY_PRO or row["b_mut_aa"] in GLY_PRO
+            )
+
         return pd.Series(out)
 
     delta_features = pairs_df.apply(_delta_row, axis=1)
