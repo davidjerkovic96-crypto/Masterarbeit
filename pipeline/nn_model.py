@@ -1,3 +1,4 @@
+# Pipeline Step 5: Neural Network (MLP) Training & Evaluation
 """
 nn_model.py — Simple MLP regressor for kcat prediction.
 

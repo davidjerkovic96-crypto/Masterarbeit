@@ -1,3 +1,4 @@
+# Pipeline Step 2b: Structural Features (SASA, pLDDT, Secondary Structure)
 """
 Structural features derived from AlphaFold2 structures.
 

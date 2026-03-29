@@ -1,3 +1,4 @@
+# Pipeline Step 2c: ESM-2 Embedding Features
 """
 ESM-2 embedding features for kcat pair prediction.
 
