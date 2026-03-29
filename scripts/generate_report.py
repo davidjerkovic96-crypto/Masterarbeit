@@ -425,6 +425,54 @@ def _group_tab_content(group_name: str, runs: list[dict]) -> str:
     return items
 
 
+def _build_group_tabs_html(runs: list[dict]) -> str:
+    """Build group-tab bar + panes (one tab per feature-set) for the overview tab."""
+    from collections import defaultdict
+    groups: dict[str, list] = defaultdict(list)
+    for r in runs:
+        fs = r.get("feature_set") or _infer_feature_set(
+            r.get("config", {}).get("feature_cols", [])
+        )
+        groups[fs].append(r)
+
+    group_order = ["physchem", "esm", "combined"] + [
+        k for k in groups if k not in ("physchem", "esm", "combined")
+    ]
+
+    tab_buttons = ""
+    tab_panels  = ""
+    first = True
+    for fs in group_order:
+        if fs not in groups:
+            continue
+        gid     = f"group_{fs}"
+        n       = len(groups[fs])
+        active  = "active" if first else ""
+        label   = fs.capitalize()
+        tab_buttons += (
+            f'<button class="group-tab-btn {active}" '
+            f'onclick="showGroupTab(\'{gid}\')">'
+            f'{label} <small style="opacity:.6">({n})</small>'
+            f'</button>\n'
+        )
+        tab_panels += (
+            f'<div id="{gid}" class="group-tab-pane {active}">\n'
+            f'{_group_tab_content(fs, groups[fs])}\n'
+            f'</div>\n'
+        )
+        first = False
+
+    if not tab_buttons:
+        return ""
+
+    heading = _bi("Runs nach Feature-Set", "Runs by Feature Set")
+    return (
+        f'<h3>{heading}</h3>\n'
+        f'<div class="group-tab-bar">{tab_buttons}</div>\n'
+        f'{tab_panels}'
+    )
+
+
 # Run JSON speichern
 # ---------------------------------------------------------------------------
 
@@ -1218,20 +1266,10 @@ def generate_html_report(output_path: str | Path = REPORT_PATH) -> Path:
     <span class="en"><strong>Dataset:</strong> 8,312 entries from BRENDA/KEGG, 1,366 usable (enzyme, reaction) pairs.
     After pairing: 5,437 WT&rarr;mutant pairs + 24,256 mutant&rarr;mutant pairs = 29,693 training pairs.</span>
   </p>
-</div>
-"""
 
-    # Run-Tabs
-    for i, run in enumerate(runs):
-        tab_id   = f"run-{i}"
-        run_name = run.get("run_name", f"Run {i}")
-        t_rmse   = run.get("test_metrics", {}).get("rmse", float("nan"))
-        n_feat   = len(run.get("config", {}).get("feature_cols", []))
-        rmse_str = f"{t_rmse:.3f}" if not np.isnan(t_rmse) else "n/a"
-        tab_buttons  += f'<button class="tab-btn" onclick="showTab(\'{tab_id}\')">Run: {run_name} &nbsp;<small style="opacity:.7">{rmse_str} | {n_feat}f</small></button>\n'
-        tab_contents += f"""
-<div id="tab-{tab_id}" class="tab-content">
-  {_run_tab_content(run)}
+  <hr style="margin:1.5rem 0">
+  {_summary_table_html(runs)}
+  {_build_group_tabs_html(runs)}
 </div>
 """
 
@@ -1417,6 +1455,14 @@ function showTab(id) {{
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   event.target.classList.add('active');
+}}
+
+function showGroupTab(id) {{
+  document.querySelectorAll('.group-tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.group-tab-btn').forEach(b => b.classList.remove('active'));
+  const pane = document.getElementById(id);
+  if (pane) pane.classList.add('active');
+  event.currentTarget.classList.add('active');
 }}
 
 function toggleLang() {{
