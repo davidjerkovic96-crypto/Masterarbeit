@@ -1361,6 +1361,35 @@ def generate_html_report(output_path: str | Path = REPORT_PATH) -> Path:
     box-shadow: 0 1px 3px rgba(0,0,0,.1); }}
   p {{ line-height: 1.65; color: #495057; }}
   code {{ background: #e9ecef; padding: 2px 5px; border-radius: 3px; font-size: 0.88em; }}
+
+  /* Summary overview box */
+  .summary-box {{ background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px;
+    padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; }}
+  .summary-table td, .summary-table th {{ padding: 0.4rem 0.8rem; }}
+
+  /* Group tabs (feature-set level) */
+  .group-tab-bar {{ display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0;
+    border-bottom: 2px solid #dee2e6; padding-bottom: 0; }}
+  .group-tab-btn {{ padding: 0.5rem 1.2rem; border: 1px solid #dee2e6; border-bottom: none;
+    border-radius: 6px 6px 0 0; background: #f8f9fa; cursor: pointer; font-weight: 500;
+    font-size: 0.95rem; color: #495057; transition: background 0.15s; }}
+  .group-tab-btn:hover {{ background: #e9ecef; }}
+  .group-tab-btn.active {{ background: #fff; color: #2c7be5;
+    border-bottom: 2px solid #fff; margin-bottom: -2px; }}
+  .group-tab-pane {{ display: none; padding: 1rem 0; }}
+  .group-tab-pane.active {{ display: block; }}
+
+  /* Collapsible run entries */
+  .run-collapsible {{ border: 1px solid #dee2e6; border-radius: 6px;
+    margin-bottom: 0.6rem; overflow: hidden; }}
+  .run-summary {{ display: flex; justify-content: space-between; align-items: center;
+    padding: 0.65rem 1rem; background: #f8f9fa; cursor: pointer;
+    user-select: none; list-style: none; }}
+  .run-summary::-webkit-details-marker {{ display: none; }}
+  details[open] .run-summary {{ background: #e8f0fe; }}
+  .run-summary-name {{ font-weight: 600; font-size: 0.95rem; }}
+  .run-summary-meta {{ font-size: 0.82rem; color: #6c757d; }}
+  .run-collapsible-body {{ padding: 1rem 1.2rem; border-top: 1px solid #dee2e6; }}
 </style>
 </head>
 <body class="lang-de">
