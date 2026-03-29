@@ -333,6 +333,69 @@ def _infer_feature_set(feature_cols: list[str]) -> str:
     return "physchem"
 
 
+def _summary_table_html(runs: list[dict]) -> str:
+    """Build a summary table showing the best run per feature-set group."""
+    groups: dict[str, dict] = {}
+    for run in runs:
+        fs = run.get("feature_set") or _infer_feature_set(
+            run.get("config", {}).get("feature_cols", [])
+        )
+        test_rmse = run.get("test_metrics", {}).get("rmse", float("inf"))
+        prev_best = groups.get(fs, {}).get("test_metrics", {}).get("rmse", float("inf"))
+        if test_rmse < prev_best:
+            groups[fs] = run
+
+    baseline_rmse = 1.28
+
+    rows = ""
+    for fs in ["physchem", "esm", "combined"] + [
+        k for k in groups if k not in ("physchem", "esm", "combined")
+    ]:
+        if fs not in groups:
+            continue
+        r = groups[fs]
+        test_rmse = r.get("test_metrics", {}).get("rmse", float("nan"))
+        test_r2   = r.get("test_metrics", {}).get("r2",   float("nan"))
+        n_feat    = len(r.get("config", {}).get("feature_cols", []))
+        ts        = r.get("timestamp", "")[:10]
+        try:
+            vs_base = f"{((test_rmse - baseline_rmse) / baseline_rmse * 100):+.1f}%"
+        except Exception:
+            vs_base = "—"
+        rows += (
+            f"<tr>"
+            f"<td><strong>{fs}</strong></td>"
+            f"<td>{r.get('run_name','?')}</td>"
+            f"<td>{n_feat}</td>"
+            f"<td><strong>{test_rmse:.4f}</strong></td>"
+            f"<td>{test_r2:.4f}</td>"
+            f"<td>{vs_base}</td>"
+            f"<td>{ts}</td>"
+            f"</tr>\n"
+        )
+
+    return f"""
+<div class="summary-box">
+  <h3 style="margin-top:0">{_bi('Bestes Modell je Feature-Set', 'Best Model per Feature Set')}</h3>
+  <table class="mini-table summary-table">
+    <thead><tr>
+      <th>{_bi('Feature-Set','Feature Set')}</th>
+      <th>Run</th>
+      <th>{_bi('Features','Features')}</th>
+      <th>Test RMSE</th>
+      <th>Test R\u00b2</th>
+      <th>{_bi('vs. Baseline','vs. Baseline')}</th>
+      <th>Datum</th>
+    </tr></thead>
+    <tbody>{rows}</tbody>
+  </table>
+  <p style="font-size:0.8rem;color:#888;margin-bottom:0">
+    {_bi('Baseline (predict mean): RMSE = 1.280', 'Baseline (predict mean): RMSE = 1.280')}
+  </p>
+</div>
+"""
+
+
 # Run JSON speichern
 # ---------------------------------------------------------------------------
 
