@@ -3,7 +3,7 @@ One-time script: extract ESM-2 embeddings for all unique sequences in the datase
 
 Run from the repo root (E:/Masterarbeit):
     conda activate AI
-    python scripts/precompute_esm.py --model models/esm2_t33_650M_UR50D.pt
+    python scripts/precompute_esm.py --model models/weights/esm2_t33_650M_UR50D.pt
 
 Output:
     data/esm_embeddings/{label}.pt   -- per-sequence .pt files
@@ -30,8 +30,8 @@ import pandas as pd
 import torch
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
-from src.data import load_dataset, parse_and_validate_kcat
-from src.features.classification import classify_entries
+from pipeline.data import load_dataset, parse_and_validate_kcat
+from pipeline.features.classification import classify_entries
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ def main():
     parser.add_argument(
         "--model",
         type=pathlib.Path,
-        default=pathlib.Path("models/esm2_t33_650M_UR50D.pt"),
+        default=pathlib.Path("models/weights/esm2_t33_650M_UR50D.pt"),
         help="Path to local ESM-2 .pt model file",
     )
     parser.add_argument(

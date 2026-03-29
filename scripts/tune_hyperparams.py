@@ -37,13 +37,13 @@ from sklearn.metrics import root_mean_squared_error
 optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
-from src.config import CONFIG
-from src.data import load_dataset, parse_and_validate_kcat
-from src.features.classification import classify_entries
-from src.features.physicochemical import build_pairs, compute_delta_features
-from src.features.substitution import add_substitution_features
-from src.features.structural import compute_structural_features
-from src.splitting import build_within_group_cv_folds
+from pipeline.config import CONFIG
+from pipeline.data import load_dataset, parse_and_validate_kcat
+from pipeline.features.classification import classify_entries
+from pipeline.features.physicochemical import build_pairs, compute_delta_features
+from pipeline.features.substitution import add_substitution_features
+from pipeline.features.structural import compute_structural_features
+from pipeline.splitting import build_within_group_cv_folds
 
 ROOT = pathlib.Path(__file__).parent.parent
 
@@ -57,7 +57,7 @@ def build_physchem(pairs_df: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
 
 def build_esm(pairs_df: pd.DataFrame, pca_dims: int = 50) -> tuple[pd.DataFrame, list[str]]:
     """Return (pairs_df, feature_cols) with PCA-reduced ESM features."""
-    from src.features.esm import compute_esm_features
+    from pipeline.features.esm import compute_esm_features
 
     emb_dir = ROOT / "data/esm_embeddings"
     if not emb_dir.exists():

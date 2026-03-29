@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 
-RUNS_DIR    = Path(__file__).parent.parent / "reports" / "runs"
+RUNS_DIR    = Path(__file__).parent.parent / "experiments" / "runs"
 MODELS_DIR  = Path(__file__).parent.parent / "models"
 REPORT_PATH = Path(__file__).parent.parent / "reports" / "report.html"
 

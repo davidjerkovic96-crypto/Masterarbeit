@@ -18,13 +18,13 @@ import torch
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.config import CONFIG
-from src.data import load_dataset, parse_and_validate_kcat
-from src.features.classification import classify_entries
-from src.features.physicochemical import build_pairs, compute_delta_features
-from src.features.substitution import add_substitution_features
-from src.splitting import build_protein_level_cv_folds
-from src.nn_model import train_cv_mlp, train_final_mlp
+from pipeline.config import CONFIG
+from pipeline.data import load_dataset, parse_and_validate_kcat
+from pipeline.features.classification import classify_entries
+from pipeline.features.physicochemical import build_pairs, compute_delta_features
+from pipeline.features.substitution import add_substitution_features
+from pipeline.splitting import build_protein_level_cv_folds
+from pipeline.nn_model import train_cv_mlp, train_final_mlp
 from scripts.generate_report import save_run_json, generate_html_report
 
 
