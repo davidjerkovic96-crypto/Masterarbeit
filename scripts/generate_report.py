@@ -396,6 +396,35 @@ def _summary_table_html(runs: list[dict]) -> str:
 """
 
 
+def _group_tab_content(group_name: str, runs: list[dict]) -> str:
+    """Build tab content for one feature-set group: runs as collapsible details."""
+    if not runs:
+        return f"<p>{_bi('Keine Runs vorhanden.', 'No runs available.')}</p>"
+
+    items = ""
+    for run in runs:
+        ts        = run.get("timestamp", "")[:10]
+        run_name  = run.get("run_name", "?")
+        test_rmse = run.get("test_metrics", {}).get("rmse", float("nan"))
+        test_r2   = run.get("test_metrics", {}).get("r2",   float("nan"))
+        n_feat    = len(run.get("config", {}).get("feature_cols", []))
+        rmse_str  = f"{test_rmse:.4f}" if test_rmse == test_rmse else "—"
+        r2_str    = f"{test_r2:.4f}"  if test_r2   == test_r2   else "—"
+        inner     = _run_tab_content(run)
+        items += f"""
+<details class="run-collapsible">
+  <summary class="run-summary">
+    <span class="run-summary-name">{run_name}</span>
+    <span class="run-summary-meta">{ts} &nbsp;|&nbsp; {n_feat}f &nbsp;|&nbsp; RMSE {rmse_str} &nbsp;|&nbsp; R\u00b2 {r2_str}</span>
+  </summary>
+  <div class="run-collapsible-body">
+    {inner}
+  </div>
+</details>
+"""
+    return items
+
+
 # Run JSON speichern
 # ---------------------------------------------------------------------------
 
