@@ -1483,3 +1483,7 @@ function toggleLang() {{
     output_path.write_text(html, encoding="utf-8")
     print(f"Bericht geschrieben -> {output_path}")
     return output_path
+
+
+if __name__ == "__main__":
+    generate_html_report()
