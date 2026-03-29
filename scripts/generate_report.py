@@ -322,6 +322,17 @@ FEATURE_DESCRIPTIONS: dict[str, dict] = {
 
 
 # ---------------------------------------------------------------------------
+def _infer_feature_set(feature_cols: list[str]) -> str:
+    """Infer feature set group from column names."""
+    has_esm = any(c.startswith("esm_") for c in feature_cols)
+    has_physchem = any(not c.startswith("esm_") for c in feature_cols)
+    if has_esm and has_physchem:
+        return "combined"
+    if has_esm:
+        return "esm"
+    return "physchem"
+
+
 # Run JSON speichern
 # ---------------------------------------------------------------------------
 
@@ -350,6 +361,7 @@ def save_run_json(config: dict, cv_results: list, test_metrics: dict,
     payload = {
         "run_name":          run_name,
         "timestamp":         timestamp,
+        "feature_set":       _infer_feature_set(config.get("feature_cols", [])),
         "config": {
             "feature_cols":    config.get("feature_cols", []),
             "model":           config.get("model", {}),
