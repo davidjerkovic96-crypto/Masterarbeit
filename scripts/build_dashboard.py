@@ -32,6 +32,7 @@ LOG_ONLY_RUNS = [
         "test": {"rmse": 1.4493, "r2": 0.1187},
         "source": "log",
         "note": "Mittelwert der Vorhersagen von Physchem- und ESM-Modell",
+        "note_en": "Average of the physchem and ESM model predictions",
     },
 ]
 

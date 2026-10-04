@@ -185,27 +185,38 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
   .hbar-row, .hbar-axis { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); gap: 8px; }
   .big .v { font-size: 1.9rem; }
 }
+
+/* Sprachumschalter */
+.lang { margin-left: auto; display: flex; align-items: center; gap: 2px; padding-left: 12px; flex: none; }
+.lang button { font: inherit; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--axis); background: var(--surface); }
 </style>
 
-<nav class="nav" aria-label="Abschnitte">
+<nav class="nav" aria-label="Sections">
   <div class="nav-inner">
-    <a href="#ueberblick">Überblick</a>
-    <a href="#vergleich">Modellvergleich</a>
-    <a href="#verlauf">Verlauf</a>
-    <a href="#ablation">ESM-Ablation</a>
-    <a href="#leakage">Leakage-Check</a>
-    <a href="#details">Run-Details</a>
-    <a href="#offen">Offene Punkte</a>
-    <a href="#abbildungen">Abbildungen</a>
+    <a href="#ueberblick" data-i18n="nav.overview"></a>
+    <a href="#vergleich" data-i18n="nav.compare"></a>
+    <a href="#verlauf" data-i18n="nav.timeline"></a>
+    <a href="#ablation" data-i18n="nav.ablation"></a>
+    <a href="#leakage" data-i18n="nav.leakage"></a>
+    <a href="#details" data-i18n="nav.details"></a>
+    <a href="#offen" data-i18n="nav.todos"></a>
+    <a href="#abbildungen" data-i18n="nav.figures"></a>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" id="lang-de" data-lang="de">DE</button>
+      <button type="button" id="lang-en" data-lang="en">EN</button>
+    </div>
   </div>
 </nav>
 
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow">Masterarbeit · Ergebnis-Dashboard</div>
-    <h1>kcat-Mutationsvorhersage</h1>
-    <p class="lede">Wie stark verändert eine einzelne Punktmutation (z.&nbsp;B. <code>R276A</code>) die Umsatzrate eines Enzyms? Das Modell sagt die Änderung auf logarithmischer Skala vorher.</p>
-    <div class="formula">Ziel: <b>Δlog₁₀ kcat</b> = log₁₀ kcat<sub>Mutante</sub> − log₁₀ kcat<sub>Wildtyp</sub></div>
+    <div class="eyebrow" data-i18n="head.eyebrow"></div>
+    <h1 data-i18n="head.title"></h1>
+    <p class="lede" data-i18n="head.lede"></p>
+    <div class="formula"><span data-i18n="head.target"></span> <b>Δlog₁₀ kcat</b> = log₁₀ kcat<sub data-i18n="head.mut"></sub> − log₁₀ kcat<sub data-i18n="head.wt"></sub></div>
     <div class="chips" id="facts"></div>
   </header>
 
@@ -213,7 +224,7 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
     <div class="hero">
       <div class="panel best" id="best"></div>
       <div class="panel">
-        <h3 style="margin-bottom:12px">Kernaussagen</h3>
+        <h3 style="margin-bottom:12px" data-i18n="over.keyTitle"></h3>
         <ul class="takeaways" id="takeaways"></ul>
       </div>
     </div>
@@ -221,22 +232,22 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
 
   <section id="vergleich">
     <div class="section-head">
-      <h2>Modellvergleich</h2>
-      <p class="lede">Alle Runs mit protein-level Split, also auf Proteinen getestet, die das Modell nie gesehen hat. Sortiert nach Test-R². Ein Klick auf eine Zeile öffnet die Details.</p>
+      <h2 data-i18n="cmp.title"></h2>
+      <p class="lede" data-i18n="cmp.lede"></p>
     </div>
     <div class="panel" style="display:grid;gap:16px">
       <div class="legend" id="legend-sets"></div>
       <div id="cmp-chart"></div>
     </div>
     <div class="panel table-wrap">
-      <table id="cmp-table" aria-label="Vergleich aller protein-level Runs"></table>
+      <table id="cmp-table"></table>
     </div>
   </section>
 
   <section id="verlauf">
     <div class="section-head">
-      <h2>Verlauf aller Runs</h2>
-      <p class="lede">Test-R² in zeitlicher Reihenfolge. Die frühen Runs (grau) nutzten einen within-group Split. Dabei landeten Mutanten desselben Proteins in Training und Test, deshalb wirken sie besser, als sie sind.</p>
+      <h2 data-i18n="tl.title"></h2>
+      <p class="lede" data-i18n="tl.lede"></p>
     </div>
     <div class="panel" style="display:grid;gap:12px">
       <div class="legend" id="legend-timeline"></div>
@@ -246,36 +257,31 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
 
   <section id="ablation">
     <div class="section-head">
-      <h2>ESM-Ablation</h2>
+      <h2 data-i18n="abl.title"></h2>
       <p class="lede" id="abl-lede"></p>
     </div>
     <div class="grid-2">
       <div class="panel" style="display:grid;gap:14px">
-        <h3>Test-R² je Variante</h3>
+        <h3 data-i18n="abl.chartTitle"></h3>
         <div id="abl-chart"></div>
       </div>
       <div class="panel" style="display:grid;gap:12px">
-        <h3>Ergebnis</h3>
-        <ul class="takeaways">
-          <li><span class="n">→</span><span><b>Mean-Pooling + PCA-50 bleibt die beste Wahl.</b> Keine Variante schlägt sie.</span></li>
-          <li><span class="n">→</span><span><b>Max-Pooling schadet</b> vor allem dem ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal steckt im Durchschnitt aller Token.</span></li>
-          <li><span class="n">→</span><span><b>PCA-100 bringt nichts.</b> Die zusätzlichen Komponenten erklären mehr Varianz, aber kein zusätzliches Mutationssignal.</span></li>
-          <li><span class="n">→</span><span><b>Combined schlägt ESM-only</b> in allen drei Varianten.</span></li>
-        </ul>
-        <p class="note">Alle Varianten mit denselben Hyperparametern (<code>best_params_combined.json</code>), damit nur die Embedding-Änderung wirkt.</p>
+        <h3 data-i18n="abl.resultTitle"></h3>
+        <ul class="takeaways" id="abl-takeaways"></ul>
+        <p class="note" data-i18n="abl.note"></p>
       </div>
     </div>
   </section>
 
   <section id="leakage">
     <div class="section-head">
-      <h2>Leakage-Check</h2>
-      <p class="lede">Ähneln Test-Proteine heimlich den Trainings-Proteinen? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen berechnet.</p>
+      <h2 data-i18n="leak.title"></h2>
+      <p class="lede" data-i18n="leak.lede"></p>
     </div>
     <div class="panel" style="display:grid;gap:18px">
       <div class="stat-row" id="leak-stats"></div>
       <div style="display:grid;gap:8px">
-        <h3>Test-Proteine nach Ähnlichkeit zum Trainingsset</h3>
+        <h3 data-i18n="leak.distTitle"></h3>
         <div class="stack" id="leak-stack" role="img"></div>
         <div class="legend" id="leak-legend"></div>
       </div>
@@ -285,8 +291,8 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
 
   <section id="details">
     <div class="section-head">
-      <h2>Run-Details</h2>
-      <p class="lede">Einzelner Run mit CV-Folds, Feature-Wichtigkeit und Hyperparametern.</p>
+      <h2 data-i18n="det.title"></h2>
+      <p class="lede" data-i18n="det.lede"></p>
     </div>
     <div class="panel" style="display:grid;gap:20px">
       <div class="detail-head">
@@ -299,47 +305,178 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
 
   <section id="offen">
     <div class="section-head">
-      <h2>Offene Punkte</h2>
-      <p class="lede">Alle nicht abgehakten Next Steps aus <code>experiments/log.md</code>.</p>
+      <h2 data-i18n="todo.title"></h2>
+      <p class="lede" data-i18n="todo.lede"></p>
     </div>
     <div class="panel"><ul class="todos" id="todos"></ul></div>
   </section>
 
   <section id="abbildungen">
     <div class="section-head">
-      <h2>Abbildungen</h2>
-      <p class="lede">Plots aus <code>reports/figures/</code>. Zum Vergrößern anklicken.</p>
+      <h2 data-i18n="fig.title"></h2>
+      <p class="lede" data-i18n="fig.lede"></p>
     </div>
     <div class="figs" id="figs"></div>
   </section>
 
-  <footer>Erzeugt mit <code>python scripts/build_dashboard.py</code> aus <code>experiments/runs/*.json</code> und <code>experiments/log.md</code>.</footer>
+  <footer data-i18n="footer"></footer>
 </div>
 <div id="tip" hidden></div>
 
 <script>
 const DATA = /*__DATA__*/null;
 
-const SET = {
-  physchem: { label: "Physchem", color: "var(--s-physchem)", desc: "handgemachte Features (BLOSUM, Ladung, SASA …)" },
-  esm:      { label: "ESM-2",    color: "var(--s-esm)",      desc: "Protein-Sprachmodell-Embeddings" },
-  combined: { label: "Combined", color: "var(--s-combined)", desc: "Physchem + ESM-2" },
+/* ---------- Texte ---------- */
+const I18N = {
+  de: {
+    "nav.overview": "Überblick", "nav.compare": "Modellvergleich", "nav.timeline": "Verlauf", "nav.ablation": "ESM-Ablation",
+    "nav.leakage": "Leakage-Check", "nav.details": "Run-Details", "nav.todos": "Offene Punkte", "nav.figures": "Abbildungen",
+    "head.eyebrow": "Masterarbeit · Ergebnis-Dashboard",
+    "head.title": "kcat-Mutationsvorhersage",
+    "head.lede": "Wie stark verändert eine einzelne Punktmutation (z.&nbsp;B. <code>R276A</code>) die Umsatzrate eines Enzyms? Das Modell sagt die Änderung auf logarithmischer Skala vorher.",
+    "head.target": "Ziel:", "head.mut": "Mutante", "head.wt": "Wildtyp",
+    "facts": ["WT–Mutante-Paare", "Enzym-Reaktions-Gruppen", "Proteine", "CV-Folds + Test-Fold", "Runs"],
+    "over.keyTitle": "Kernaussagen",
+    "over.eyebrow": "Bestes Modell (protein-level Split)",
+    "over.r2": "Test R²", "over.rmse": "Test RMSE", "over.cv": "CV RMSE",
+    "over.explR2": (r2, pct) => `<strong>R² ${r2}</strong> heißt: Das Modell erklärt rund ${pct} % der Streuung der kcat-Änderungen auf ungesehenen Proteinen. R² = 0 entspräche „immer den Mittelwert vorhersagen“.`,
+    "over.explRmse": (rmse, f) => `<strong>RMSE ${rmse}</strong> ist in log₁₀-Einheiten. Ein typischer Fehler liegt also etwa bei Faktor ${f} in kcat.`,
+    "over.runNote": (name, date, n, p, e) => `Run <code>${name}</code> vom ${date} · ${n} Features (${p} Physchem + ${e} ESM)`,
+    "over.tk": (p, e, b, esm, old, med, sd) => [
+      `<b>Combined gewinnt.</b> Physchem allein erreicht R² ${p}, ESM-2 allein ${e}, beide zusammen ${b}.`,
+      `<b>ESM-2 trägt den Großteil des Signals.</b> Im Combined-Modell entfallen ${esm} % der Feature-Wichtigkeit auf ESM-Komponenten.`,
+      `<b>Der alte Split war geschönt.</b> Mit within-group Split lag R² bei ${old}. Auf ungesehenen Proteinen fiel er auf etwa 0.`,
+      `<b>Kein verstecktes Leakage.</b> Median-Ähnlichkeit Test → Train: ${med} (5-mer Jaccard).`,
+      `<b>Große Streuung zwischen Folds</b> (CV-RMSE ± ${sd}). Wie gut das Modell ist, hängt stark davon ab, welche Proteine im Test landen.`],
+    "set.physchem": "handgemachte Features (BLOSUM, Ladung, SASA …)", "set.esm": "Protein-Sprachmodell-Embeddings", "set.combined": "Physchem + ESM-2",
+    "legend.old": "within-group Split (Leakage)",
+    "cmp.title": "Modellvergleich",
+    "cmp.lede": "Alle Runs mit protein-level Split, also auf Proteinen getestet, die das Modell nie gesehen hat. Sortiert nach Test-R². Ein Klick auf eine Zeile öffnet die Details.",
+    "cmp.fromLog": "aus log.md",
+    "cmp.cols": ["Modell", "Typ", "Datum", "CV RMSE", "Test RMSE", "Test R²", "Test MAE"],
+    "tl.title": "Verlauf aller Runs",
+    "tl.lede": "Test-R² in zeitlicher Reihenfolge. Die frühen Runs (grau) nutzten einen within-group Split. Dabei landeten Mutanten desselben Proteins in Training und Test, deshalb wirken sie besser, als sie sind.",
+    "tl.switch": "Umstellung auf protein-level Split", "tl.within": "within-group", "tl.best": "bestes", "tl.leak": "Leakage",
+    "tip.split": s => s === "protein" ? "protein-level Split" : "within-group Split",
+    "abl.title": "ESM-Ablation",
+    "abl.lede": d => `Getestet am ${d}: Bringt Max-Pooling statt Mean-Pooling oder PCA-100 statt PCA-50 mehr Signal aus den ESM-2-Embeddings?`,
+    "abl.chartTitle": "Test-R² je Variante", "abl.resultTitle": "Ergebnis", "abl.ref": "Referenz",
+    "abl.tk": [
+      "<b>Mean-Pooling + PCA-50 bleibt die beste Wahl.</b> Keine Variante schlägt sie.",
+      "<b>Max-Pooling schadet</b> vor allem dem ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal steckt im Durchschnitt aller Token.",
+      "<b>PCA-100 bringt nichts.</b> Die zusätzlichen Komponenten erklären mehr Varianz, aber kein zusätzliches Mutationssignal.",
+      "<b>Combined schlägt ESM-only</b> in allen drei Varianten."],
+    "abl.note": "Alle Varianten mit denselben Hyperparametern (<code>best_params_combined.json</code>), damit nur die Embedding-Änderung wirkt.",
+    "leak.title": "Leakage-Check",
+    "leak.lede": "Ähneln Test-Proteine heimlich den Trainings-Proteinen? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen berechnet.",
+    "leak.stats": ["gemeinsame Proteine Train ∩ Test", "Median max. Jaccard", "Test-Proteine klar entfernt (< 0.3)", "Proteine Train / Test"],
+    "leak.distTitle": "Test-Proteine nach Ähnlichkeit zum Trainingsset",
+    "leak.bins": ["< 0.3 · entfernt", "0.3–0.5 · moderat", "≥ 0.5 · evtl. homolog"],
+    "leak.binTip": (n, total, pct) => `${n} von ${total} Test-Proteinen (${pct} %)`,
+    "leak.callout": (n, v) => `Der Split ist sauber: Kein Protein liegt in Train und Test zugleich. Die ${n} ähnlicheren Test-Proteine (davon ${v} mit Jaccard &gt; 0.8) sind wahrscheinlich Homologe aus anderen Organismen und kein Fehler im Split.`,
+    "det.title": "Run-Details", "det.lede": "Einzelner Run mit CV-Folds, Feature-Wichtigkeit und Hyperparametern.",
+    "det.groups": ["Protein-level Split", "Within-group Split (alt)"],
+    "det.mutmut": "inkl. Mut→Mut-Paare", "det.testPairs": "Test-Paare", "det.pairs": "Paare",
+    "det.oldWarn": "Alter Split mit Protein-Leakage. Die Zahlen sind nicht mit den aktuellen Runs vergleichbar.",
+    "det.logOnly": "Für diesen Run gibt es nur die Kennzahlen aus <code>experiments/log.md</code>, kein Run-JSON.",
+    "det.folds": "RMSE je CV-Fold", "det.foldsNote": "Die Folds enthalten unterschiedliche Proteine, daher die Streuung.",
+    "det.imp": n => `Feature-Wichtigkeit (Top ${n})`, "det.espShare": p => `ESM gesamt: ${p} %`, "det.esmComp": "ESM-Komponente",
+    "det.physFeat": "Physchem-Features", "det.feat": "Features", "det.esmCols": n => `${n} ESM-Spalten`, "det.esmColsPca": n => `${n} ESM-Spalten (PCA)`,
+    "det.params": "Hyperparameter", "det.testFold": "Test-Fold", "det.share": "Anteil", "det.impTip": p => `${p} % der Gesamt-Wichtigkeit`,
+    "todo.title": "Offene Punkte", "todo.lede": "Alle nicht abgehakten Next Steps aus <code>experiments/log.md</code>.", "todo.none": "Keine offenen Punkte im Log.",
+    "fig.title": "Abbildungen", "fig.lede": "Plots aus <code>reports/figures/</code>. Zum Vergrößern anklicken.",
+    "fig.cap": {
+      "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE und R² im Vergleich",
+      "esm_pred_vs_actual.png": "Vorhersage gegen gemessenen Wert (Test-Set)",
+      "esm_ablation.png": "ESM-Ablation: Pooling und PCA-Dimension",
+      "sequence_similarity_leakage_check.png": "Sequenzähnlichkeit Test → Train (5-mer Jaccard)",
+      "tuning_physchem.png": "Optuna-Tuning: Physchem", "tuning_esm.png": "Optuna-Tuning: ESM-2", "tuning_combined.png": "Optuna-Tuning: Combined"},
+    "footer": "Erzeugt mit <code>python scripts/build_dashboard.py</code> aus <code>experiments/runs/*.json</code> und <code>experiments/log.md</code>.",
+  },
+  en: {
+    "nav.overview": "Overview", "nav.compare": "Model comparison", "nav.timeline": "Timeline", "nav.ablation": "ESM ablation",
+    "nav.leakage": "Leakage check", "nav.details": "Run details", "nav.todos": "Open items", "nav.figures": "Figures",
+    "head.eyebrow": "Master's thesis · Results dashboard",
+    "head.title": "kcat Mutation Prediction",
+    "head.lede": "How much does a single point mutation (e.g. <code>R276A</code>) change an enzyme's turnover rate? The model predicts that change on a log scale.",
+    "head.target": "Target:", "head.mut": "mutant", "head.wt": "wild type",
+    "facts": ["WT–mutant pairs", "enzyme–reaction groups", "proteins", "CV folds + test fold", "runs"],
+    "over.keyTitle": "Key findings",
+    "over.eyebrow": "Best model (protein-level split)",
+    "over.r2": "Test R²", "over.rmse": "Test RMSE", "over.cv": "CV RMSE",
+    "over.explR2": (r2, pct) => `<strong>R² ${r2}</strong> means the model explains about ${pct} % of the variance in kcat changes on unseen proteins. R² = 0 would equal "always predict the mean".`,
+    "over.explRmse": (rmse, f) => `<strong>RMSE ${rmse}</strong> is in log₁₀ units, so a typical error is roughly a factor of ${f} in kcat.`,
+    "over.runNote": (name, date, n, p, e) => `Run <code>${name}</code> from ${date} · ${n} features (${p} physchem + ${e} ESM)`,
+    "over.tk": (p, e, b, esm, old, med, sd) => [
+      `<b>Combined wins.</b> Physchem alone reaches R² ${p}, ESM-2 alone ${e}, both together ${b}.`,
+      `<b>ESM-2 carries most of the signal.</b> In the combined model, ${esm} % of feature importance goes to ESM components.`,
+      `<b>The old split was inflated.</b> With the within-group split R² was ${old}. On unseen proteins it dropped to about 0.`,
+      `<b>No hidden leakage.</b> Median similarity test → train: ${med} (5-mer Jaccard).`,
+      `<b>Large spread between folds</b> (CV RMSE ± ${sd}). Performance depends heavily on which proteins end up in the test set.`],
+    "set.physchem": "hand-crafted features (BLOSUM, charge, SASA …)", "set.esm": "protein language model embeddings", "set.combined": "Physchem + ESM-2",
+    "legend.old": "within-group split (leakage)",
+    "cmp.title": "Model comparison",
+    "cmp.lede": "All runs with the protein-level split, i.e. tested on proteins the model has never seen. Sorted by test R². Click a row to open its details.",
+    "cmp.fromLog": "from log.md",
+    "cmp.cols": ["Model", "Type", "Date", "CV RMSE", "Test RMSE", "Test R²", "Test MAE"],
+    "tl.title": "All runs over time",
+    "tl.lede": "Test R² in chronological order. The early runs (grey) used a within-group split, which put mutants of the same protein into both training and test. That is why they look better than they are.",
+    "tl.switch": "Switch to protein-level split", "tl.within": "within-group", "tl.best": "best", "tl.leak": "leakage",
+    "tip.split": s => s === "protein" ? "protein-level split" : "within-group split",
+    "abl.title": "ESM ablation",
+    "abl.lede": d => `Tested on ${d}: does max pooling instead of mean pooling, or PCA-100 instead of PCA-50, extract more signal from the ESM-2 embeddings?`,
+    "abl.chartTitle": "Test R² per variant", "abl.resultTitle": "Result", "abl.ref": "reference",
+    "abl.tk": [
+      "<b>Mean pooling + PCA-50 remains the best choice.</b> No variant beats it.",
+      "<b>Max pooling hurts</b>, mainly the ESM-only model (R² 0.120 → 0.102). The mutation signal lives in the average over all tokens.",
+      "<b>PCA-100 adds nothing.</b> The extra components explain more variance but no additional mutation signal.",
+      "<b>Combined beats ESM-only</b> in all three variants."],
+    "abl.note": "All variants use the same hyperparameters (<code>best_params_combined.json</code>) so that only the embedding change has an effect.",
+    "leak.title": "Leakage check",
+    "leak.lede": "Are test proteins secretly similar to training proteins? For each test protein, the highest 5-mer Jaccard similarity to any training protein is computed.",
+    "leak.stats": ["shared proteins train ∩ test", "median max. Jaccard", "test proteins clearly distant (< 0.3)", "proteins train / test"],
+    "leak.distTitle": "Test proteins by similarity to the training set",
+    "leak.bins": ["< 0.3 · distant", "0.3–0.5 · moderate", "≥ 0.5 · possibly homologous"],
+    "leak.binTip": (n, total, pct) => `${n} of ${total} test proteins (${pct} %)`,
+    "leak.callout": (n, v) => `The split is clean: no protein appears in both train and test. The ${n} more similar test proteins (${v} of them with Jaccard &gt; 0.8) are most likely homologs from other organisms, not a split error.`,
+    "det.title": "Run details", "det.lede": "A single run with CV folds, feature importance and hyperparameters.",
+    "det.groups": ["Protein-level split", "Within-group split (old)"],
+    "det.mutmut": "incl. mut→mut pairs", "det.testPairs": "test pairs", "det.pairs": "pairs",
+    "det.oldWarn": "Old split with protein leakage. These numbers are not comparable to the current runs.",
+    "det.logOnly": "Only the metrics from <code>experiments/log.md</code> exist for this run, no run JSON.",
+    "det.folds": "RMSE per CV fold", "det.foldsNote": "Each fold holds different proteins, hence the spread.",
+    "det.imp": n => `Feature importance (top ${n})`, "det.espShare": p => `ESM total: ${p} %`, "det.esmComp": "ESM component",
+    "det.physFeat": "Physchem features", "det.feat": "Features", "det.esmCols": n => `${n} ESM columns`, "det.esmColsPca": n => `${n} ESM columns (PCA)`,
+    "det.params": "Hyperparameters", "det.testFold": "Test fold", "det.share": "Share", "det.impTip": p => `${p} % of total importance`,
+    "todo.title": "Open items", "todo.lede": "All unchecked next steps from <code>experiments/log.md</code> (in the language they were written in).", "todo.none": "No open items in the log.",
+    "fig.title": "Figures", "fig.lede": "Plots from <code>reports/figures/</code>. Click to enlarge.",
+    "fig.cap": {
+      "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE and R² compared",
+      "esm_pred_vs_actual.png": "Predicted vs. measured (test set)",
+      "esm_ablation.png": "ESM ablation: pooling and PCA dimension",
+      "sequence_similarity_leakage_check.png": "Sequence similarity test → train (5-mer Jaccard)",
+      "tuning_physchem.png": "Optuna tuning: Physchem", "tuning_esm.png": "Optuna tuning: ESM-2", "tuning_combined.png": "Optuna tuning: Combined"},
+    "footer": "Generated with <code>python scripts/build_dashboard.py</code> from <code>experiments/runs/*.json</code> and <code>experiments/log.md</code>.",
+  },
 };
-const FIG_CAPTIONS = {
-  "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE und R² im Vergleich",
-  "esm_pred_vs_actual.png": "Vorhersage gegen gemessenen Wert (Test-Set)",
-  "esm_ablation.png": "ESM-Ablation: Pooling und PCA-Dimension",
-  "sequence_similarity_leakage_check.png": "Sequenzähnlichkeit Test → Train (5-mer Jaccard)",
-  "tuning_physchem.png": "Optuna-Tuning: Physchem",
-  "tuning_esm.png": "Optuna-Tuning: ESM-2",
-  "tuning_combined.png": "Optuna-Tuning: Combined",
+let lang = "de";
+try { const s = localStorage.getItem("kcat-dash-lang"); if (s === "de" || s === "en") lang = s; } catch (e) {}
+const t = k => I18N[lang][k];
+
+const SET = {
+  physchem: { label: "Physchem", color: "var(--s-physchem)" },
+  esm:      { label: "ESM-2",    color: "var(--s-esm)" },
+  combined: { label: "Combined", color: "var(--s-combined)" },
 };
 
 const f3 = v => v == null ? "–" : v.toFixed(3);
 const f2 = v => v == null ? "–" : v.toFixed(2);
-const fmtDate = s => { const [y, m, d] = s.split("-"); return `${d}.${m}.${y.slice(2)}`; };
+const fmtDate = s => { const [y, m, d] = s.split("-"); return lang === "de" ? `${d}.${m}.${y.slice(2)}` : `${y}-${m}-${d}`; };
+const shortDate = s => { const [, m, d] = s.split("-"); return lang === "de" ? `${d}.${m}.` : `${m}/${d}`; };
+const num = n => n.toLocaleString(lang === "de" ? "de-DE" : "en-US");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = id => document.getElementById(id);
+const runNote = r => (lang === "en" && r.note_en) ? r.note_en : (r.note || "");
 
 const runs = DATA.runs.slice().sort((a, b) => (a.timestamp || a.date).localeCompare(b.timestamp || b.date));
 runs.forEach((r, i) => r.idx = i);
@@ -349,7 +486,7 @@ const best = protein.slice().sort(byR2)[0];
 const bestOf = set => protein.filter(r => r.feature_set === set && r.model === "XGBoost").sort(byR2)[0];
 const oldBest = runs.filter(r => r.split === "within").sort(byR2)[0];
 
-/* Tooltip */
+/* ---------- Tooltip ---------- */
 const tip = $("tip");
 function showTip(html, ev) {
   tip.innerHTML = html; tip.hidden = false;
@@ -361,75 +498,28 @@ function showTip(html, ev) {
 }
 const hideTip = () => { tip.hidden = true; };
 function bindTip(el, html) {
-  el.addEventListener("mousemove", e => showTip(html, e));
+  el.addEventListener("mousemove", e => showTip(typeof html === "function" ? html() : html, e));
   el.addEventListener("mouseleave", hideTip);
 }
-function runTip(r) {
-  return `<b>${esc(r.label)}</b><br><span class="t-k">${esc(r.model)} · ${fmtDate(r.date)} · ${r.split === "protein" ? "protein-level" : "within-group"} Split</span><br>
+const runTip = r => `<b>${esc(r.label)}</b><br><span class="t-k">${esc(r.model)} · ${fmtDate(r.date)} · ${t("tip.split")(r.split)}</span><br>
     Test R² <b>${f3(r.test.r2)}</b> · Test RMSE <b>${f3(r.test.rmse)}</b><br>
     CV RMSE ${f3(r.cv.rmse)} <span class="t-k">± ${f3(r.cv.rmse_sd)}</span><br><span class="t-k mono">${esc(r.run_name)}</span>`;
-}
 
-/* Kopf-Fakten */
-(function facts() {
-  const L = DATA.leakage;
-  const items = [
-    ["6 221", "WT–Mutante-Paare"],
-    ["1 366", "Enzym-Reaktions-Gruppen"],
-    [String(L.train_proteins + L.test_proteins), "Proteine"],
-    ["5 + 1", "CV-Folds + Test-Fold"],
-    [String(runs.length), "Runs"],
-  ];
-  $("facts").innerHTML = items.map(([v, k]) => `<span class="chip"><b>${v}</b> ${k}</span>`).join("");
-})();
-
-/* Bestes Modell */
-(function hero() {
-  const factor = Math.pow(10, best.test.rmse);
-  const p = bestOf("physchem"), e = bestOf("esm");
-  $("best").innerHTML = `
-    <div class="eyebrow">Bestes Modell (protein-level Split)</div>
-    <div class="best-name"><span class="dot" style="background:${SET[best.feature_set].color}"></span><h2>${esc(best.label)}</h2><span class="tag">${esc(best.model)}</span></div>
-    <div class="big">
-      <div><div class="v">${f3(best.test.r2)}</div><div class="k">Test R²</div></div>
-      <div><div class="v">${f3(best.test.rmse)}</div><div class="k">Test RMSE</div></div>
-      <div><div class="v">${f3(best.cv.rmse)} <span class="sd">± ${f3(best.cv.rmse_sd)}</span></div><div class="k">CV RMSE</div></div>
-    </div>
-    <div class="explain">
-      <p><strong>R² ${f3(best.test.r2)}</strong> heißt: Das Modell erklärt rund ${Math.round(best.test.r2 * 100)} % der Streuung der kcat-Änderungen auf ungesehenen Proteinen. R² = 0 entspräche „immer den Mittelwert vorhersagen“.</p>
-      <p><strong>RMSE ${f2(best.test.rmse)}</strong> ist in log₁₀-Einheiten. Ein typischer Fehler liegt also etwa bei Faktor ${Math.round(factor)} in kcat.</p>
-    </div>
-    <p class="note">Run <code>${esc(best.run_name)}</code> vom ${fmtDate(best.date)} · ${best.n_features} Features (${best.n_features - best.n_esm} Physchem + ${best.n_esm} ESM)</p>`;
-  const tk = [
-    `<b>Combined gewinnt.</b> Physchem allein erreicht R² ${f3(p.test.r2)}, ESM-2 allein ${f3(e.test.r2)}, beide zusammen ${f3(best.test.r2)}.`,
-    `<b>ESM-2 trägt den Großteil des Signals.</b> Im Combined-Modell entfallen ${Math.round((best.esm_share || 0) * 100)} % der Feature-Wichtigkeit auf ESM-Komponenten.`,
-    `<b>Der alte Split war geschönt.</b> Mit within-group Split lag R² bei ${f3(oldBest.test.r2)}. Auf ungesehenen Proteinen fiel er auf etwa 0.`,
-    `<b>Kein verstecktes Leakage.</b> Median-Ähnlichkeit Test → Train: ${DATA.leakage.median_jaccard} (5-mer Jaccard).`,
-    `<b>Große Streuung zwischen Folds</b> (CV-RMSE ± ${f2(best.cv.rmse_sd)}). Wie gut das Modell ist, hängt stark davon ab, welche Proteine im Test landen.`,
-  ];
-  $("takeaways").innerHTML = tk.map((t, i) => `<li><span class="n">${i + 1}</span><span>${t}</span></li>`).join("");
-})();
-
-/* Legenden */
-$("legend-sets").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label} <span class="note">· ${s.desc}</span></span>`).join("");
-$("legend-timeline").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label}</span>`).join("")
-  + `<span><span class="hollow"></span>within-group Split (Leakage)</span>`;
-
-/* Generisches Balkendiagramm */
+/* ---------- Balkendiagramm ---------- */
 function hbar(el, rows, opt) {
   const [lo, hi] = opt.domain, pct = v => (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * 100;
   const z = pct(Math.max(lo, 0));
-  const grid = opt.ticks.map(t => `<div class="${t === 0 ? "zero" : "grid-l"}" style="left:${pct(t)}%"></div>`).join("");
+  const grid = opt.ticks.map(tk => `<div class="${tk === 0 ? "zero" : "grid-l"}" style="left:${pct(tk)}%"></div>`).join("");
   el.innerHTML = `<div class="hbar">${rows.map((r, i) => {
     const p = pct(r.value), left = Math.min(z, p), w = Math.max(Math.abs(p - z), 0.4);
     const neg = r.value < 0, radius = neg ? "4px 0 0 4px" : "0 4px 4px 0";
     const valPos = neg ? `right:calc(${100 - left}% + 6px)` : `left:calc(${left + w}% + 6px)`;
     return `<div class="hbar-row${r.onClick ? " clickable" : ""}" data-i="${i}" ${r.onClick ? 'tabindex="0" role="button"' : ""}>
-      <div class="hbar-label${r.hl ? " hl" : ""}">${esc(r.label)}${r.sub ? `<span class="sub">${esc(r.sub)}</span>` : ""}</div>
+      <div class="hbar-label${r.hl ? " hl" : ""}${opt.mono ? " mono" : ""}">${esc(r.label)}${r.sub ? `<span class="sub">${esc(r.sub)}</span>` : ""}</div>
       <div class="track">${grid}<div class="bar" style="left:${left}%;width:${w}%;background:${r.color};border-radius:${radius}"></div>
         <span class="bar-val" style="${valPos}">${opt.fmt(r.value)}</span></div></div>`;
   }).join("")}
-  <div class="hbar-axis"><div class="axis-title">${esc(opt.axis || "")}</div><div class="ticks">${opt.ticks.map(t => `<span style="left:${pct(t)}%">${opt.tickFmt ? opt.tickFmt(t) : t}</span>`).join("")}</div></div></div>`;
+  <div class="hbar-axis"><div class="axis-title">${esc(opt.axis || "")}</div><div class="ticks">${opt.ticks.map(tk => `<span style="left:${pct(tk)}%">${opt.tickFmt ? opt.tickFmt(tk) : tk}</span>`).join("")}</div></div></div>`;
   el.querySelectorAll(".hbar-row").forEach(row => {
     const r = rows[+row.dataset.i];
     if (r.tip) bindTip(row, r.tip);
@@ -440,132 +530,167 @@ function hbar(el, rows, opt) {
   });
 }
 
-/* Modellvergleich */
 function openRun(id) { $("run-select").value = id; renderDetail(id); $("details").scrollIntoView(); }
-(function compare() {
+
+/* ---------- Abschnitte ---------- */
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+}
+
+function renderFacts() {
+  const L = DATA.leakage, labels = t("facts");
+  const vals = [num(6221), num(1366), String(L.train_proteins + L.test_proteins), "5 + 1", String(runs.length)];
+  $("facts").innerHTML = vals.map((v, i) => `<span class="chip"><b>${v}</b> ${labels[i]}</span>`).join("");
+}
+
+function renderHero() {
+  const p = bestOf("physchem"), e = bestOf("esm");
+  $("best").innerHTML = `
+    <div class="eyebrow">${t("over.eyebrow")}</div>
+    <div class="best-name"><span class="dot" style="background:${SET[best.feature_set].color}"></span><h2>${esc(best.label)}</h2><span class="tag">${esc(best.model)}</span></div>
+    <div class="big">
+      <div><div class="v">${f3(best.test.r2)}</div><div class="k">${t("over.r2")}</div></div>
+      <div><div class="v">${f3(best.test.rmse)}</div><div class="k">${t("over.rmse")}</div></div>
+      <div><div class="v">${f3(best.cv.rmse)} <span class="sd">± ${f3(best.cv.rmse_sd)}</span></div><div class="k">${t("over.cv")}</div></div>
+    </div>
+    <div class="explain">
+      <p>${t("over.explR2")(f3(best.test.r2), Math.round(best.test.r2 * 100))}</p>
+      <p>${t("over.explRmse")(f2(best.test.rmse), Math.round(Math.pow(10, best.test.rmse)))}</p>
+    </div>
+    <p class="note">${t("over.runNote")(esc(best.run_name), fmtDate(best.date), best.n_features, best.n_features - best.n_esm, best.n_esm)}</p>`;
+  const tk = t("over.tk")(f3(p.test.r2), f3(e.test.r2), f3(best.test.r2), Math.round((best.esm_share || 0) * 100), f3(oldBest.test.r2), DATA.leakage.median_jaccard, f2(best.cv.rmse_sd));
+  $("takeaways").innerHTML = tk.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x}</span></li>`).join("");
+}
+
+function renderLegends() {
+  $("legend-sets").innerHTML = Object.entries(SET).map(([k, s]) => `<span><span class="dot" style="background:${s.color}"></span>${s.label} <span class="note">· ${t("set." + k)}</span></span>`).join("");
+  $("legend-timeline").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label}</span>`).join("")
+    + `<span><span class="hollow"></span>${t("legend.old")}</span>`;
+}
+
+function renderCompare() {
   const rows = protein.slice().sort(byR2).map(r => ({
-    label: r.label, sub: `${r.model} · ${fmtDate(r.date)}${r.source === "log" ? " · aus log.md" : ""}`,
-    value: r.test.r2, color: SET[r.feature_set].color, hl: r === best, tip: runTip(r), onClick: () => openRun(r.id),
+    label: r.label, sub: `${r.model} · ${fmtDate(r.date)}${r.source === "log" ? " · " + t("cmp.fromLog") : ""}`,
+    value: r.test.r2, color: SET[r.feature_set].color, hl: r === best, tip: () => runTip(r), onClick: () => openRun(r.id),
   }));
-  hbar($("cmp-chart"), rows, { domain: [-0.05, 0.2], ticks: [-0.05, 0, 0.05, 0.1, 0.15, 0.2], fmt: f3, tickFmt: t => t.toFixed(2), axis: "Test R²" });
+  hbar($("cmp-chart"), rows, { domain: [-0.05, 0.2], ticks: [-0.05, 0, 0.05, 0.1, 0.15, 0.2], fmt: f3, tickFmt: v => v.toFixed(2), axis: "Test R²" });
+  renderTable();
+}
 
-  const cols = [
-    { k: "label", t: "Modell", v: r => r.label, html: r => `<span class="dot" style="background:${SET[r.feature_set].color};margin-right:8px"></span>${esc(r.label)}` },
-    { k: "model", t: "Typ", v: r => r.model },
-    { k: "date", t: "Datum", v: r => r.timestamp || r.date, html: r => fmtDate(r.date) },
-    { k: "cv", t: "CV RMSE", num: 1, v: r => r.cv.rmse, html: r => `${f3(r.cv.rmse)} <span class="pm">± ${f3(r.cv.rmse_sd)}</span>` },
-    { k: "trmse", t: "Test RMSE", num: 1, v: r => r.test.rmse, html: r => f3(r.test.rmse) },
-    { k: "tr2", t: "Test R²", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
-    { k: "mae", t: "Test MAE", num: 1, v: r => r.test.mae ?? -1, html: r => f3(r.test.mae) },
-  ];
-  let sortK = "tr2", dir = -1;
-  const table = $("cmp-table");
-  function render() {
-    const c = cols.find(c => c.k === sortK);
-    const data = protein.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
-    table.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} tabindex="0">${c.t}</th>`).join("")}</tr></thead>
-      <tbody>${data.map(r => `<tr data-id="${r.id}" class="${r === best ? "is-best" : ""}" tabindex="0">${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
-    table.querySelectorAll("th").forEach(th => {
-      const go = () => { if (sortK === th.dataset.k) dir = -dir; else { sortK = th.dataset.k; dir = cols.find(c => c.k === sortK).num ? -1 : 1; } render(); };
-      th.addEventListener("click", go);
-      th.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-    });
-    table.querySelectorAll("tbody tr").forEach(tr => {
-      tr.addEventListener("click", () => openRun(tr.dataset.id));
-      tr.addEventListener("keydown", e => { if (e.key === "Enter") openRun(tr.dataset.id); });
-    });
-  }
-  render();
-})();
+const COLS = [
+  { k: "label", v: r => r.label, html: r => `<span class="dot" style="background:${SET[r.feature_set].color};margin-right:8px"></span>${esc(r.label)}` },
+  { k: "model", v: r => r.model },
+  { k: "date", v: r => r.timestamp || r.date, html: r => fmtDate(r.date) },
+  { k: "cv", num: 1, v: r => r.cv.rmse, html: r => `${f3(r.cv.rmse)} <span class="pm">± ${f3(r.cv.rmse_sd)}</span>` },
+  { k: "trmse", num: 1, v: r => r.test.rmse, html: r => f3(r.test.rmse) },
+  { k: "tr2", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
+  { k: "mae", num: 1, v: r => r.test.mae ?? -1, html: r => f3(r.test.mae) },
+];
+let sortK = "tr2", dir = -1;
+function renderTable() {
+  const table = $("cmp-table"), names = t("cmp.cols"), c = COLS.find(c => c.k === sortK);
+  const data = protein.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  table.innerHTML = `<thead><tr>${COLS.map((c, i) => `<th class="${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} tabindex="0">${names[i]}</th>`).join("")}</tr></thead>
+    <tbody>${data.map(r => `<tr data-id="${r.id}" class="${r === best ? "is-best" : ""}" tabindex="0">${COLS.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  table.querySelectorAll("th").forEach(th => {
+    const go = () => { if (sortK === th.dataset.k) dir = -dir; else { sortK = th.dataset.k; dir = COLS.find(c => c.k === sortK).num ? -1 : 1; } renderTable(); };
+    th.addEventListener("click", go);
+    th.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  });
+  table.querySelectorAll("tbody tr").forEach(tr => {
+    tr.addEventListener("click", () => openRun(tr.dataset.id));
+    tr.addEventListener("keydown", e => { if (e.key === "Enter") openRun(tr.dataset.id); });
+  });
+}
 
-/* Verlauf (SVG) */
-function timeline() {
+function renderTimeline() {
   const el = $("timeline"), W = Math.max(320, el.clientWidth), H = W < 520 ? 260 : 300;
   const m = { l: 44, r: 16, t: 24, b: 40 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const lo = -0.05, hi = 0.4;
   const x = i => m.l + (runs.length === 1 ? iw / 2 : (i / (runs.length - 1)) * iw);
   const y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
-  const ticks = [0, 0.1, 0.2, 0.3, 0.4];
   const firstProt = runs.findIndex(r => r.split === "protein");
   const sepX = firstProt > 0 ? (x(firstProt - 1) + x(firstProt)) / 2 : null;
-  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Test-R² aller Runs über die Zeit">`;
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Test R²">`;
   if (sepX) s += `<rect x="${m.l}" y="${m.t}" width="${sepX - m.l}" height="${ih}" fill="var(--bg)"/>`;
-  ticks.forEach(t => {
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? "var(--axis)" : "var(--line)"}" stroke-width="1"/>`;
-    s += `<text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t.toFixed(1)}</text>`;
+  [0, 0.1, 0.2, 0.3, 0.4].forEach(v => {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "var(--axis)" : "var(--line)"}" stroke-width="1"/>`;
+    s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v.toFixed(1)}</text>`;
   });
   s += `<text x="${m.l}" y="12" font-size="11" fill="var(--muted)">Test R²</text>`;
   if (sepX) {
     s += `<line x1="${sepX}" x2="${sepX}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-width="1"/>`;
-    s += `<text x="${sepX + 6}" y="${m.t + 12}" font-size="11" fill="var(--ink-2)">Umstellung auf protein-level Split</text>`;
-    s += `<text x="${m.l + 6}" y="${m.t + 12}" font-size="11" fill="var(--muted)">within-group</text>`;
+    s += `<text x="${sepX + 6}" y="${m.t + 12}" font-size="11" fill="var(--ink-2)">${t("tl.switch")}</text>`;
+    s += `<text x="${m.l + 6}" y="${m.t + 12}" font-size="11" fill="var(--muted)">${t("tl.within")}</text>`;
   }
   let lastDate = "";
   runs.forEach((r, i) => {
     if (r.date !== lastDate) {
-      s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${fmtDate(r.date).slice(0, 5)}</text>`;
+      s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${shortDate(r.date)}</text>`;
       lastDate = r.date;
     }
   });
   runs.forEach(r => {
-    const cx = x(r.idx), cy = y(r.test.r2), old = r.split === "within";
-    s += old
+    const cx = x(r.idx), cy = y(r.test.r2);
+    s += r.split === "within"
       ? `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--surface)" stroke="var(--old)" stroke-width="2"/>`
       : `<circle cx="${cx}" cy="${cy}" r="${r === best ? 7 : 5.5}" fill="${SET[r.feature_set].color}" stroke="var(--surface)" stroke-width="2"/>`;
     s += `<circle cx="${cx}" cy="${cy}" r="14" fill="transparent" data-id="${r.id}" style="cursor:pointer"/>`;
   });
-  const lbl = (r, txt, below) => {
+  const lbl = (r, txt) => {
     const cx = x(r.idx), anchor = cx > W - 140 ? "end" : cx < m.l + 80 ? "start" : "middle";
-    return `<text x="${cx}" y="${y(r.test.r2) + (below ? 22 : -12)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${txt}</text>`;
+    return `<text x="${cx}" y="${y(r.test.r2) - 12}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${txt}</text>`;
   };
-  if (oldBest) s += lbl(oldBest, `${f3(oldBest.test.r2)} (Leakage)`);
-  s += lbl(best, `${f3(best.test.r2)} bestes`);
-  s += `</svg>`;
-  el.innerHTML = s;
+  if (oldBest) s += lbl(oldBest, `${f3(oldBest.test.r2)} (${t("tl.leak")})`);
+  s += lbl(best, `${f3(best.test.r2)} ${t("tl.best")}`);
+  el.innerHTML = s + `</svg>`;
   el.querySelectorAll("circle[data-id]").forEach(c => {
     const r = runs.find(r => r.id === c.dataset.id);
-    bindTip(c, runTip(r));
+    bindTip(c, () => runTip(r));
     c.addEventListener("click", () => openRun(r.id));
   });
 }
-timeline();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(timeline, 120); });
 
-/* Ablation */
-(function ablation() {
+function renderAblation() {
   const A = DATA.ablation;
-  $("abl-lede").textContent = `Getestet am ${fmtDate(A.date)}: Bringt Max-Pooling statt Mean-Pooling oder PCA-100 statt PCA-50 mehr Signal aus den ESM-2-Embeddings?`;
+  $("abl-lede").textContent = t("abl.lede")(fmtDate(A.date));
   hbar($("abl-chart"), A.rows.map(r => ({
-    label: r.label, sub: `${SET[r.set].label}${r.baseline ? " · Referenz" : ""} · ${r.n} Features`, value: r.r2, color: SET[r.set].color, hl: r.baseline,
+    label: r.label, sub: `${SET[r.set].label}${r.baseline ? " · " + t("abl.ref") : ""} · ${r.n} Features`, value: r.r2, color: SET[r.set].color, hl: r.baseline,
     tip: `<b>${SET[r.set].label}: ${esc(r.label)}</b><br>Test R² <b>${f3(r.r2)}</b> · Test RMSE ${f3(r.rmse)}<br>CV RMSE ${f3(r.cv)} <span class="t-k">± ${f3(r.cv_sd)}</span>`,
-  })), { domain: [0, 0.16], ticks: [0, 0.05, 0.1, 0.15], fmt: f3, tickFmt: t => t.toFixed(2), axis: "Test R²" });
-})();
+  })), { domain: [0, 0.16], ticks: [0, 0.05, 0.1, 0.15], fmt: f3, tickFmt: v => v.toFixed(2), axis: "Test R²" });
+  $("abl-takeaways").innerHTML = t("abl.tk").map(x => `<li><span class="n">→</span><span>${x}</span></li>`).join("");
+}
 
-/* Leakage */
-(function leakage() {
-  const L = DATA.leakage, total = L.test_proteins;
+function renderLeakage() {
+  const L = DATA.leakage, total = L.test_proteins, sl = t("leak.stats"), bl = t("leak.bins");
   $("leak-stats").innerHTML = [
-    [`<span class="ok">${L.overlap} ✓</span>`, "gemeinsame Proteine Train ∩ Test"],
-    [L.median_jaccard.toFixed(3), "Median max. Jaccard"],
-    [`${Math.round(L.bins[0].n / total * 1000) / 10} %`, "Test-Proteine klar entfernt (< 0.3)"],
-    [`${L.train_proteins} / ${L.test_proteins}`, "Proteine Train / Test"],
+    [`<span class="ok">${L.overlap} ✓</span>`, sl[0]],
+    [L.median_jaccard.toFixed(3), sl[1]],
+    [`${(L.bins[0].n / total * 100).toFixed(1)} %`, sl[2]],
+    [`${L.train_proteins} / ${L.test_proteins}`, sl[3]],
   ].map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
   const colors = ["var(--s-physchem)", "var(--muted)", "var(--warn)"];
   const st = $("leak-stack");
-  st.setAttribute("aria-label", L.bins.map(b => `${b.label}: ${b.n}`).join(", "));
+  st.setAttribute("aria-label", L.bins.map((b, i) => `${bl[i]}: ${b.n}`).join(", "));
   st.innerHTML = L.bins.map((b, i) => `<div style="flex:${Math.max(b.n, 1.5)};background:${colors[i]}" data-i="${i}"></div>`).join("");
-  st.querySelectorAll("div").forEach(d => { const b = L.bins[+d.dataset.i]; bindTip(d, `<b>${esc(b.label)}</b><br>${b.n} von ${total} Test-Proteinen (${(b.n / total * 100).toFixed(1)} %)`); });
-  $("leak-legend").innerHTML = L.bins.map((b, i) => `<span><span class="dot" style="background:${colors[i]}"></span>${esc(b.label)}: <b>${b.n}</b></span>`).join("");
-  $("leak-callout").innerHTML = `Der Split ist sauber: Kein Protein liegt in Train und Test zugleich. Die ${L.bins[2].n} ähnlicheren Test-Proteine (davon ${L.very_similar} mit Jaccard &gt; 0.8) sind wahrscheinlich Homologe aus anderen Organismen und kein Fehler im Split.`;
-})();
+  st.querySelectorAll("div").forEach(d => { const i = +d.dataset.i, b = L.bins[i]; bindTip(d, `<b>${esc(bl[i])}</b><br>${t("leak.binTip")(b.n, total, (b.n / total * 100).toFixed(1))}`); });
+  $("leak-legend").innerHTML = L.bins.map((b, i) => `<span><span class="dot" style="background:${colors[i]}"></span>${esc(bl[i])}: <b>${b.n}</b></span>`).join("");
+  $("leak-callout").innerHTML = t("leak.callout")(L.bins[2].n, L.very_similar);
+}
 
-/* Run-Details */
 const sel = $("run-select");
-sel.innerHTML = [["protein", "Protein-level Split"], ["within", "Within-group Split (alt)"]].map(([k, t]) =>
-  `<optgroup label="${t}">${runs.filter(r => r.split === k).slice().reverse().map(r =>
-    `<option value="${r.id}">${esc(r.label)} · ${r.model} · ${fmtDate(r.date)}</option>`).join("")}</optgroup>`).join("");
 sel.addEventListener("change", () => renderDetail(sel.value));
+function renderSelect() {
+  const cur = sel.value || best.id, g = t("det.groups");
+  sel.innerHTML = [["protein", g[0]], ["within", g[1]]].map(([k, label]) =>
+    `<optgroup label="${label}">${runs.filter(r => r.split === k).slice().reverse().map(r =>
+      `<option value="${r.id}">${esc(r.label)} · ${r.model} · ${fmtDate(r.date)}</option>`).join("")}</optgroup>`).join("");
+  sel.value = cur;
+  renderDetail(cur);
+}
 
 function renderDetail(id) {
   const r = runs.find(r => r.id === id), b = $("detail-body");
@@ -577,56 +702,67 @@ function renderDetail(id) {
   let h = `<div class="chips">
       <span class="chip"><span class="dot" style="background:${SET[r.feature_set].color};margin-right:6px"></span>${SET[r.feature_set].label}</span>
       <span class="chip">${esc(r.model)}</span>
-      <span class="chip">${r.split === "protein" ? "protein-level Split" : "within-group Split"}</span>
+      <span class="chip">${t("tip.split")(r.split)}</span>
       <span class="chip"><b>${r.n_features}</b> Features</span>
-      ${r.include_mut_mut ? '<span class="chip">inkl. Mut→Mut-Paare</span>' : ""}
-      ${r.test.n ? `<span class="chip"><b>${r.test.n.toLocaleString("de-DE")}</b> Test-Paare</span>` : ""}
+      ${r.include_mut_mut ? `<span class="chip">${t("det.mutmut")}</span>` : ""}
+      ${r.test.n ? `<span class="chip"><b>${num(r.test.n)}</b> ${t("det.testPairs")}</span>` : ""}
       <span class="chip mono">${esc(r.run_name)}</span></div>`;
-  if (r.split === "within") h += `<div class="warn-note">Alter Split mit Protein-Leakage. Die Zahlen sind nicht mit den aktuellen Runs vergleichbar.</div>`;
+  if (r.split === "within") h += `<div class="warn-note">${t("det.oldWarn")}</div>`;
   h += `<div class="metric-row">${tiles.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("")}</div>`;
   if (r.source === "log") {
-    h += `<p class="note">${esc(r.note || "")}. Für diesen Run gibt es nur die Kennzahlen aus <code>experiments/log.md</code>, kein Run-JSON.</p>`;
+    h += `<p class="note">${esc(runNote(r))}. ${t("det.logOnly")}</p>`;
     b.innerHTML = h; return;
   }
   h += `<div class="grid-2">
-      <div style="display:grid;gap:10px;min-width:0"><h3>RMSE je CV-Fold</h3><div id="d-folds"></div><p class="note">Die Folds enthalten unterschiedliche Proteine, daher die Streuung.</p></div>
-      <div style="display:grid;gap:10px;min-width:0"><h3>Feature-Wichtigkeit (Top ${r.importance.length})</h3>
-        ${r.n_esm ? `<div class="legend"><span><span class="dot" style="background:var(--s-physchem)"></span>Physchem</span><span><span class="dot" style="background:var(--s-esm)"></span>ESM-Komponente</span>${r.esm_share != null ? `<span class="note">ESM gesamt: ${Math.round(r.esm_share * 100)} %</span>` : ""}</div>` : ""}
+      <div style="display:grid;gap:10px;min-width:0"><h3>${t("det.folds")}</h3><div id="d-folds"></div><p class="note">${t("det.foldsNote")}</p></div>
+      <div style="display:grid;gap:10px;min-width:0"><h3>${t("det.imp")(r.importance.length)}</h3>
+        ${r.n_esm ? `<div class="legend"><span><span class="dot" style="background:var(--s-physchem)"></span>Physchem</span><span><span class="dot" style="background:var(--s-esm)"></span>${t("det.esmComp")}</span>${r.esm_share != null ? `<span class="note">${t("det.espShare")(Math.round(r.esm_share * 100))}</span>` : ""}</div>` : ""}
         <div id="d-imp"></div></div></div>`;
-  if (r.features.length) h += `<div style="display:grid;gap:8px"><h3>Physchem-Features</h3><div class="feat-chips">${r.features.map(f => `<code>${esc(f)}</code>`).join("")}${r.n_esm ? `<code>+ ${r.n_esm} ESM-Spalten</code>` : ""}</div></div>`;
-  else if (r.n_esm) h += `<div style="display:grid;gap:8px"><h3>Features</h3><div class="feat-chips"><code>${r.n_esm} ESM-Spalten (PCA)</code></div></div>`;
+  if (r.features.length) h += `<div style="display:grid;gap:8px"><h3>${t("det.physFeat")}</h3><div class="feat-chips">${r.features.map(f => `<code>${esc(f)}</code>`).join("")}${r.n_esm ? `<code>+ ${t("det.esmCols")(r.n_esm)}</code>` : ""}</div></div>`;
+  else if (r.n_esm) h += `<div style="display:grid;gap:8px"><h3>${t("det.feat")}</h3><div class="feat-chips"><code>${t("det.esmColsPca")(r.n_esm)}</code></div></div>`;
   const P = Object.entries(r.params || {});
-  if (P.length) h += `<div style="display:grid;gap:8px"><h3>Hyperparameter</h3><div class="params">${P.map(([k, v]) =>
+  if (P.length) h += `<div style="display:grid;gap:8px"><h3>${t("det.params")}</h3><div class="params">${P.map(([k, v]) =>
     `<div><span>${esc(k)}</span><span>${typeof v === "number" ? (Number.isInteger(v) ? v : v < 0.001 ? v.toExponential(1) : v.toFixed(4)) : esc(Array.isArray(v) ? v.join("-") : v)}</span></div>`).join("")}</div></div>`;
   b.innerHTML = h;
-  const maxR = Math.max(...r.folds.map(f => f.rmse), r.test.rmse);
-  const top = Math.ceil(maxR * 4) / 4;
-  hbar($("d-folds"), [...r.folds.map(f => ({ label: `Fold ${f.fold}`, sub: `${f.n.toLocaleString("de-DE")} Paare`, value: f.rmse, color: SET[r.feature_set].color,
-      tip: `<b>Fold ${f.fold}</b><br>RMSE ${f3(f.rmse)} · R² ${f3(f.r2)}<br>${f.n} Paare` })),
-    { label: "Test", sub: `${r.test.n.toLocaleString("de-DE")} Paare`, value: r.test.rmse, color: "var(--ink-2)", hl: true, tip: `<b>Test-Fold</b><br>RMSE ${f3(r.test.rmse)} · R² ${f3(r.test.r2)}` }],
-    { domain: [0, top], ticks: Array.from({ length: Math.round(top / 0.5) + 1 }, (_, i) => i * 0.5).filter(t => t <= top), fmt: f3, tickFmt: t => t.toFixed(1), axis: "RMSE" });
-  const maxI = Math.max(...r.importance.map(i => i.value));
-  const topI = Math.ceil(maxI * 20) / 20;
+  const top = Math.ceil(Math.max(...r.folds.map(f => f.rmse), r.test.rmse) * 4) / 4;
+  hbar($("d-folds"), [...r.folds.map(f => ({ label: `Fold ${f.fold}`, sub: `${num(f.n)} ${t("det.pairs")}`, value: f.rmse, color: SET[r.feature_set].color,
+      tip: `<b>Fold ${f.fold}</b><br>RMSE ${f3(f.rmse)} · R² ${f3(f.r2)}<br>${num(f.n)} ${t("det.pairs")}` })),
+    { label: t("det.testFold"), sub: `${num(r.test.n)} ${t("det.pairs")}`, value: r.test.rmse, color: "var(--ink-2)", hl: true, tip: `<b>${t("det.testFold")}</b><br>RMSE ${f3(r.test.rmse)} · R² ${f3(r.test.r2)}` }],
+    { domain: [0, top], ticks: Array.from({ length: Math.floor(top / 0.5) + 1 }, (_, i) => i * 0.5), fmt: f3, tickFmt: v => v.toFixed(1), axis: "RMSE" });
+  const topI = Math.ceil(Math.max(...r.importance.map(i => i.value)) * 20) / 20;
   hbar($("d-imp"), r.importance.map(i => ({ label: i.name, value: i.value, color: i.name.startsWith("esm_") ? "var(--s-esm)" : "var(--s-physchem)",
-      tip: `<b class="mono">${esc(i.name)}</b><br>${(i.value * 100).toFixed(1)} % der Gesamt-Wichtigkeit` })),
-    { domain: [0, topI], ticks: [0, topI / 2, topI], fmt: v => (v * 100).toFixed(1) + " %", tickFmt: t => Math.round(t * 100) + " %", axis: "Anteil" });
-  document.querySelectorAll("#d-imp .hbar-label").forEach(l => l.classList.add("mono"));
+      tip: `<b class="mono">${esc(i.name)}</b><br>${t("det.impTip")((i.value * 100).toFixed(1))}` })),
+    { domain: [0, topI], ticks: [0, topI / 2, topI], fmt: v => (v * 100).toFixed(1) + " %", tickFmt: v => Math.round(v * 100) + " %", axis: t("det.share"), mono: true });
 }
-sel.value = best.id; renderDetail(best.id);
 
-/* Offene Punkte */
-$("todos").innerHTML = DATA.todos.length
-  ? DATA.todos.map(t => `<li><span class="box"></span><span>${esc(t.text)}<span class="src">${esc(t.section)}</span></span></li>`).join("")
-  : `<li><span></span><span class="note">Keine offenen Punkte im Log.</span></li>`;
+function renderTodos() {
+  $("todos").innerHTML = DATA.todos.length
+    ? DATA.todos.map(x => `<li><span class="box"></span><span>${esc(x.text)}<span class="src">${esc(x.section)}</span></span></li>`).join("")
+    : `<li><span></span><span class="note">${t("todo.none")}</span></li>`;
+}
 
-/* Abbildungen */
-$("figs").innerHTML = DATA.figures.map(f => `<figure class="fig"><img src="figures/${esc(f)}" alt="${esc(FIG_CAPTIONS[f] || f)}" loading="lazy"><figcaption>${esc(FIG_CAPTIONS[f] || f)}</figcaption></figure>`).join("");
+function renderFigures() {
+  const cap = t("fig.cap");
+  $("figs").innerHTML = DATA.figures.map(f => `<figure class="fig"><img src="figures/${esc(f)}" alt="${esc(cap[f] || f)}" loading="lazy"><figcaption>${esc(cap[f] || f)}</figcaption></figure>`).join("");
+}
 $("figs").addEventListener("click", e => {
   if (e.target.tagName !== "IMG") return;
   const lb = document.createElement("div"); lb.className = "lightbox"; lb.innerHTML = `<img src="${e.target.src}" alt="${esc(e.target.alt)}">`;
   lb.addEventListener("click", () => lb.remove()); document.body.appendChild(lb);
 });
 addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".lightbox")?.remove(); });
+
+function renderAll() {
+  renderStatic(); renderFacts(); renderHero(); renderLegends(); renderCompare(); renderTimeline();
+  renderAblation(); renderLeakage(); renderSelect(); renderTodos(); renderFigures();
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("kcat-dash-lang", lang); } catch (e) {}
+  renderAll();
+}));
+renderAll();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTimeline, 120); });
 
 /* Aktiver Abschnitt in der Navigation */
 const links = [...document.querySelectorAll(".nav a")];
