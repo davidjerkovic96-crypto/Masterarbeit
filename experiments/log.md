@@ -53,10 +53,10 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 - `rel_position` has high XGBoost importance but near-zero linear R² → captures nonlinear position effects
 
 ### Next Steps
-- [ ] **Review splitting logic** before ESM2 — ensure group leakage is handled correctly
-- [ ] Run ESM2 experiment (embeddings already precomputed, see `data/esm_embeddings/`)
-- [ ] Compare physchem vs ESM-only vs combined in `notebooks/esm_experiment.ipynb`
-- [ ] Tune hyperparameters for `esm` and `combined` feature sets
+- [x] **Review splitting logic** before ESM2 — ensure group leakage is handled correctly
+- [x] Run ESM2 experiment (embeddings already precomputed, see `data/esm_embeddings/`)
+- [x] Compare physchem vs ESM-only vs combined in `notebooks/esm_experiment.ipynb`
+- [x] Tune hyperparameters for `esm` and `combined` feature sets
 
 ---
 
@@ -187,10 +187,10 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | Baseline (predict mean) | — | — | 1.28 | 0 |
 
 ### Next Steps
-- [ ] Run ESM-2 experiment (`notebooks/esm_experiment.ipynb`)
-- [ ] Run combined (physchem top-4 + ESM-2) experiment
-- [ ] Tune hyperparameters for ESM and combined feature sets
-- [ ] Compare all models in report
+- [x] Run ESM-2 experiment (`notebooks/esm_experiment.ipynb`)
+- [x] Run combined (physchem top-4 + ESM-2) experiment
+- [x] Tune hyperparameters for ESM and combined feature sets
+- [x] Compare all models in report
 
 ---
 
@@ -213,7 +213,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.844601 |
 
 **Study DB**: `models/study_physchem.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_physchem.png`
+**Plot**: `reports/figures/tuning_physchem.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -239,7 +239,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.93146 |
 
 **Study DB**: `models/study_physchem.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_physchem.png`
+**Plot**: `reports/figures/tuning_physchem.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -265,7 +265,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.850471 |
 
 **Study DB**: `models/study_esm.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_esm.png`
+**Plot**: `reports/figures/tuning_esm.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -291,7 +291,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.966234 |
 
 **Study DB**: `models/study_combined.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_combined.png`
+**Plot**: `reports/figures/tuning_combined.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -323,7 +323,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 ### Next Steps
 - [x] SASA features hinzugefügt (sasa_at_pos, sasa_window_mean) — siehe Run unten
 - [ ] Analyse: welche Pair-Types (wt_mut vs mut_mut) profitieren mehr von ESM?
-- [ ] Mehr PCA-Dimensionen testen (z.B. 100) oder direkt ohne PCA mit stärkerer Regularisierung
+- [x] Mehr PCA-Dimensionen testen (z.B. 100) oder direkt ohne PCA mit stärkerer Regularisierung
 - [ ] Ergebnisse in Thesis-Report dokumentieren
 
 ---
@@ -387,7 +387,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.898191 |
 
 **Study DB**: `models/study_physchem.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_physchem.png`
+**Plot**: `reports/figures/tuning_physchem.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -413,7 +413,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.830558 |
 
 **Study DB**: `models/study_physchem.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_physchem.png`
+**Plot**: `reports/figures/tuning_physchem.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -439,7 +439,7 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 | `subsample` | 0.810222 |
 
 **Study DB**: `models/study_physchem.db` (resumable with `--resume`)
-**Plot**: `reports/tuning_physchem.png`
+**Plot**: `reports/figures/tuning_physchem.png`
 
 ### Observations
 - _Fill in after reviewing_
@@ -507,8 +507,8 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 - Hohe CV-Std (~0.14) zeigt: Generalisierung hängt stark davon ab, welche Proteine im Test-Fold landen
 
 ### Next Steps
-- [ ] Tune combined params für 7 physchem + ESM (108 features)
-- [ ] Mehr PCA-Dimensionen testen (100 statt 50)
+- (siehe Run 6: Tune combined params für 7 physchem + ESM weiterhin offen)
+- [x] Mehr PCA-Dimensionen testen (100 statt 50)
 
 ---
 

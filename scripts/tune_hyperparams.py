@@ -16,7 +16,7 @@ Usage (from E:/Masterarbeit):
 Output:
     models/best_params_{feature_set}.json   -- best hyperparameters
     models/study_{feature_set}.db           -- full Optuna study (resumable)
-    reports/tuning_{feature_set}.png        -- optimization history + param importance
+    reports/figures/tuning_{feature_set}.png        -- optimization history + param importance
 
 Results are also appended to experiments/log.md.
 """
@@ -223,7 +223,7 @@ def save_plots(study: optuna.Study, feature_set: str) -> None:
         ax3.set_title(f"Best Params (CV RMSE = {study.best_value:.4f})", pad=20)
 
         plt.tight_layout()
-        out = ROOT / f"reports/tuning_{feature_set}.png"
+        out = ROOT / f"reports/figures/tuning_{feature_set}.png"
         out.parent.mkdir(exist_ok=True)
         plt.savefig(out, dpi=150, bbox_inches="tight")
         plt.close()
@@ -270,7 +270,7 @@ Tracks all model runs, feature experiments, and hypothesis tests for predicting 
         lines.append(f"| `{k}` | {v:.6g} |\n")
 
     lines.append(f"\n**Study DB**: `models/study_{feature_set}.db` (resumable with `--resume`)\n")
-    lines.append(f"**Plot**: `reports/tuning_{feature_set}.png`\n")
+    lines.append(f"**Plot**: `reports/figures/tuning_{feature_set}.png`\n")
     lines.append("\n### Observations\n- _Fill in after reviewing_\n")
     lines.append("\n---\n")
 

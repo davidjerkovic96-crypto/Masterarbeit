@@ -27,3 +27,6 @@ models/
 # OS / Sonstiges
 .DS_Store
 Thumbs.db
+
+# Claude Code (lokale Einstellungen)
+.claude/settings.local.json

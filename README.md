@@ -1,106 +1,118 @@
-# kcat Mutation Prediction
+# kcat-Mutationsvorhersage (Masterarbeit)
 
-Predicts how amino acid point mutations change enzyme catalytic activity.
-**Target**: `delta_log10kcat` = log₁₀(kcat_mutant) − log₁₀(kcat_wildtype)
+Vorhersage, wie Aminosäure-Punktmutationen die katalytische Aktivität von Enzymen verändern.
 
-**Current run** (physicochemical + substitution features, XGBoost):
-CV RMSE ≈ 1.12 · Test RMSE ≈ 1.20 · CV R² ≈ 0.15
-(naive baseline — always predict mean — gives RMSE ≈ 1.28)
+**Zielgröße:** `delta_log10kcat` = log₁₀(kcat_Mutante) − log₁₀(kcat_Wildtyp)
+**Datensatz:** `data/df_kcat_final.pkl` — 8 312 Einträge → 6 221 WT–Mutante-Paare aus 1 366 (UniprotID, Reaktion)-Gruppen
+**Split:** protein-level (alle Paare eines Proteins im selben Fold) — Folds 0–4 = CV, Fold 5 = Test (169 Proteine)
 
 ---
 
-## Project layout
+## Stand der Ergebnisse
+
+Aktuellster Stand immer über `/status` bzw. `experiments/log.md`. Überblick (protein-level Split, Test-Set):
+
+| Modell | Features | CV RMSE | Test RMSE | Test R² |
+|---|---|---|---|---|
+| Physchem + Struktur (XGBoost) | 7 | 1.205 | 1.486 | 0.073 |
+| ESM-2 only (PCA-50) | 101 | 1.183 | 1.451 | 0.117 |
+| **Combined (Physchem + ESM-2)** | **108** | **1.160** | **1.414** | **0.161** |
+
+Wichtigste Erkenntnisse:
+- Der frühere within-group Split war durch Protein-Leakage geschönt (R² 0.35 → ~0.0 nach Umstellung).
+- ESM-2 liefert den größten Teil des Signals; Physchem/Struktur-Features ergänzen es messbar.
+- Ablation: Mean-Pooling + PCA-50 ist optimal (Max-Pooling und PCA-100 bringen nichts).
+- Leakage-Check (5-mer Jaccard): Median-Ähnlichkeit Test→Train = 0.006.
+
+---
+
+## Projektstruktur
 
 ```
-data/                     raw dataset (df_kcat_final.pkl, 8 312 entries)
-notebooks/
-  main.ipynb              thin orchestration — run this
-  mutation_dataset.ipynb  original backup, do not edit
-src/
-  config.py               all settings in one CONFIG dict
-  data.py                 load_dataset(), parse_and_validate_kcat()
+pipeline/                    Kernlogik (wird von Notebooks & Skripten importiert)
+  config.py                  zentrale Einstellungen (Features, Seed, Split)
+  data.py                    1  Laden & Validieren der kcat-Werte
   features/
-    classification.py     classify_entries()  — WT vs mutant labelling
-    physicochemical.py    build_pairs(), compute_delta_features()
-    substitution.py       add_substitution_features()  — BLOSUM62 + window features
-  splitting.py            build_within_group_cv_folds()
-  model.py                train_cv(), train_final(), per_feature_r2()
+    classification.py        2  WT/Mutante erkennen, wt_aa / position / mut_aa
+    physicochemical.py       2a Paarbildung + Delta-Features
+    substitution.py          2d BLOSUM62 + Sequenzfenster-Features
+    structural.py            2b SASA, Sekundärstruktur (AlphaFold2)
+    esm.py                   2c ESM-2 Embeddings (Delta mean/tok, cosine)
+  splitting.py               3  protein-level CV-Folds
+  model.py                   4  XGBoost: train_cv, train_final, evaluate
+  nn_model.py                5  MLP-Variante
+
+notebooks/
+  main.ipynb                 Physchem-Pipeline (Orchestrierung)
+  esm_experiment.ipynb       Physchem vs. ESM vs. Combined + Leakage-Check
+  esm_ablation.ipynb         Max-Pooling / PCA-100 Ablation
+  mutation_dataset.ipynb     ursprüngliches Notebook — nur Backup, nicht editieren
+
 scripts/
-  generate_report.py      save_run_json(), generate_html_report()
+  precompute_*.py            einmalige Vorberechnung (ESM, SASA, pLDDT, Sekundärstruktur)
+  download_alphafold.py      AlphaFold2-Strukturen laden
+  tune_hyperparams.py        Optuna-Tuning je Feature-Set
+  train_nn.py                MLP trainieren
+  generate_report.py         HTML-Report erzeugen
+  generate_projektskizze.py  Projektskizze als .docx erzeugen
+
+experiments/
+  log.md                     Experiment-Log (alle Runs, Beobachtungen, Next Steps)
+  runs/                      ein JSON pro Run
+
 reports/
-  runs/                   one JSON file per experiment run
-  report.html             auto-generated comparison report (open in browser)
-models/                   save trained model files here
+  report.html                interaktiver Vergleich aller Runs (im Browser öffnen)
+  figures/                   alle Plots (Tuning, ESM-Vergleich, Ablation, Leakage)
+
+docs/
+  splitting.md, feature_vectors.md, results.md, experiment_overview.md
+                             thesis-fertige Texte (Deutsch), via /thesis <topic>
+  projektarbeit/             Zusammenfassung + Projektskizze (.docx)
+  plans/                     Design- und Umsetzungspläne
+
+archive/                     Altes / Einmal-Skripte — nicht Teil der Pipeline
+data/, models/               nicht in Git (groß): Datensatz, Embeddings, Strukturen,
+                             best_params_*.json, Optuna-DBs, ESM-Gewichte
 ```
 
 ---
 
-## Quickstart
+## Typischer Workflow
 
 ```bash
-# 1. Activate environment
 conda activate AI
 
-# 2. Open the notebook
-cd notebooks/
-jupyter lab main.ipynb
-# Run all cells — report is written to reports/report.html
+# Experiment laufen lassen
+jupyter lab notebooks/esm_experiment.ipynb
+
+# Hyperparameter tunen (speichert models/best_params_<set>.json)
+python scripts/tune_hyperparams.py --feature-set combined --trials 100
+
+# Report aktualisieren → reports/report.html
+python scripts/generate_report.py
 ```
 
----
+Mit Claude Code gibt es dafür Kurzbefehle: `/status`, `/new-run`, `/tune`, `/report`, `/thesis`, `/new-approach` (Details in `CLAUDE.md`).
 
-## How to run an experiment
-
-1. **Edit `src/config.py`** — change `run_name`, hyperparameters, or `feature_cols`.
-2. Run all cells in `notebooks/main.ipynb`.
-3. Open `reports/report.html` — new run appears at the top of the comparison table.
-
-Each run is saved as a JSON in `reports/runs/` and is preserved across re-runs.
+### Neues Feature hinzufügen
+1. Funktion in passendem Modul unter `pipeline/features/` ergänzen (oder neues Modul via `/new-approach`).
+2. Spaltennamen in `feature_cols` in `pipeline/config.py` eintragen.
+3. Beschreibung in `FEATURE_DESCRIPTIONS` in `scripts/generate_report.py` ergänzen.
+4. Run durchführen und in `experiments/log.md` dokumentieren.
 
 ---
 
-## How to add new features
+## Einmalige Vorberechnung (nur bei neuem Rechner / neuen Daten)
 
-### Option A — add a column to `pairs_df`
-
-Edit `src/features/physicochemical.py`:
-
-```python
-# In compute_delta_features(), add to the returned Series:
-"my_new_feature": some_calculation(row),
+```bash
+python scripts/download_alphafold.py
+python scripts/precompute_sasa.py
+python scripts/precompute_plddt.py
+python scripts/precompute_secondary_structure.py
+python scripts/precompute_esm.py       # ~12 GB in data/esm_embeddings/
 ```
 
-Then add `"my_new_feature"` to `feature_cols` in `src/config.py`.
+## Datenhinweise
 
-### Option B — add a new feature module
-
-`src/features/substitution.py` is a real example of this pattern (BLOSUM62 + sequence window).
-To add another module (e.g. ESM-2 embeddings):
-
-1. Create `src/features/esm2.py` with `add_esm2_features(pairs_df) -> pd.DataFrame`.
-2. Import and call it in `notebooks/main.ipynb` after the existing `add_substitution_features` line.
-3. Add the new column names to `feature_cols` in `src/config.py`.
-4. Add a description for each new column to `FEATURE_DESCRIPTIONS` in `scripts/generate_report.py`
-   so the HTML report documents them automatically.
-
----
-
-## How to change the model
-
-`src/model.py` uses XGBoost. To swap or extend:
-
-- Hyperparameters live in `CONFIG["model"]` in `src/config.py`.
-- To use a different model, replace `_make_model()` in `src/model.py`.
-  The rest of `train_cv` / `train_final` works with any sklearn-compatible estimator.
-- `per_feature_r2()` is always linear regression — no need to change it.
-
----
-
-## Data notes
-
-- **`Mutation` column** is a `frozenset`. Wildtype = `frozenset()` (displays as `()`).
-  Point mutations match `[A-Z]\d+[A-Z]`, e.g. `R276A`.
-- **Splitting**: within-group round-robin. Each (UniprotID, KeggReactionID) group
-  distributes its mutants evenly across 6 splits (folds 0–4 = CV, fold 5 = test).
-  This prevents data leakage across the same enzyme–reaction pair.
-- **1 366 usable groups** (have both WT and mutant) → **6 221 WT–mutant pairs**.
+- `Mutation` ist ein `frozenset`; Wildtyp = `frozenset()`, Punktmutation z. B. `R276A`.
+- Paare: WT→Mutante (`wt_mut`) und Mutante→Mutante (`mut_mut`, über `include_mut_mut`).
