@@ -10,7 +10,7 @@ Vorhersage, wie Aminosäure-Punktmutationen die katalytische Aktivität von Enzy
 
 ## Stand der Ergebnisse
 
-Aktuellster Stand immer über `/status` bzw. `experiments/log.md`. Überblick (protein-level Split, Test-Set):
+Interaktiv: **[Ergebnis-Dashboard](https://claude.ai/artifact/J4Kgobew24xeVajqxs6CA5)** bzw. `reports/dashboard.html`. Aktuellster Stand außerdem über `/status` / `experiments/log.md`. Überblick (protein-level Split, Test-Set):
 
 | Modell | Features | CV RMSE | Test RMSE | Test R² |
 |---|---|---|---|---|
@@ -53,7 +53,8 @@ scripts/
   download_alphafold.py      AlphaFold2-Strukturen laden
   tune_hyperparams.py        Optuna-Tuning je Feature-Set
   train_nn.py                MLP trainieren
-  generate_report.py         HTML-Report erzeugen
+  build_dashboard.py         Ergebnis-Dashboard erzeugen (reports/dashboard.html)
+  generate_report.py         save_run_json() + alter HTML-Report
   generate_projektskizze.py  Projektskizze als .docx erzeugen
 
 experiments/
@@ -61,7 +62,9 @@ experiments/
   runs/                      ein JSON pro Run
 
 reports/
-  report.html                interaktiver Vergleich aller Runs (im Browser öffnen)
+  dashboard.html             Ergebnis-Dashboard (im Browser öffnen)
+  dashboard_template.html    Layout des Dashboards
+  report.html                alter Report (nicht mehr gepflegt)
   figures/                   alle Plots (Tuning, ESM-Vergleich, Ablation, Leakage)
 
 docs/
@@ -88,8 +91,8 @@ jupyter lab notebooks/esm_experiment.ipynb
 # Hyperparameter tunen (speichert models/best_params_<set>.json)
 python scripts/tune_hyperparams.py --feature-set combined --trials 100
 
-# Report aktualisieren → reports/report.html
-python scripts/generate_report.py
+# Dashboard aktualisieren → reports/dashboard.html
+python scripts/build_dashboard.py
 ```
 
 Mit Claude Code gibt es dafür Kurzbefehle: `/status`, `/new-run`, `/tune`, `/report`, `/thesis`, `/new-approach` (Details in `CLAUDE.md`).

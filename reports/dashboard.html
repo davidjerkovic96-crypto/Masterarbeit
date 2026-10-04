@@ -1,0 +1,637 @@
+<title>kcat-Mutationsvorhersage</title>
+<meta name="description" content="Ergebnis-Dashboard der Masterarbeit: Vorhersage von Δlog10 kcat aus Punktmutationen">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: eine ruhige Lesespalte, oben die Antwort (bestes Modell), darunter Vergleich → Verlauf → Prüfungen → Details */
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #12151b;
+  --ink-2: #4b5261;
+  --muted: #868c98;
+  --line: #e4e7ec;
+  --axis: #c4c9d2;
+  --accent: #4b3bc4;
+  --accent-wash: rgba(75, 59, 196, 0.08);
+  --old: #a9aeb8;
+  --s-physchem: #2a78d6;
+  --s-esm: #eb6834;
+  --s-combined: #1baf7a;
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --warn: #c98500;
+  --ring: rgba(18, 21, 27, 0.08);
+  --f-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1114; --surface: #181b20; --ink: #f1f3f6; --ink-2: #b8bec9; --muted: #868c98;
+    --line: #272b32; --axis: #3b404a; --accent: #a397ff; --accent-wash: rgba(163, 151, 255, 0.12);
+    --old: #5d626c; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
+    --good-ink: #0ca30c; --warn: #fab219; --ring: rgba(255, 255, 255, 0.08); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1114; --surface: #181b20; --ink: #f1f3f6; --ink-2: #b8bec9; --muted: #868c98;
+  --line: #272b32; --axis: #3b404a; --accent: #a397ff; --accent-wash: rgba(163, 151, 255, 0.12);
+  --old: #5d626c; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
+  --good-ink: #0ca30c; --warn: #fab219; --ring: rgba(255, 255, 255, 0.08); color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
+.wrap { max-width: 1100px; margin: 0 auto; padding-inline: 20px; padding-block: 0 64px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Navigation */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.nav-inner { max-width: 1100px; margin: 0 auto; padding-inline: 20px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: 0.86rem; font-weight: 500; padding: 10px 10px; white-space: nowrap; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--ink); }
+.nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* Kopf */
+header.top { padding-block: 40px 28px; display: grid; gap: 14px; }
+.eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+.formula { font-family: var(--f-mono); font-size: 0.95rem; color: var(--ink-2); }
+.formula b { color: var(--ink); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); white-space: nowrap; }
+.chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+section { padding-block: 36px 8px; scroll-margin-top: 56px; display: grid; gap: 16px; }
+.section-head { display: grid; gap: 6px; }
+.lede { color: var(--ink-2); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+
+/* Bestes Modell */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.best { border-color: color-mix(in srgb, var(--s-combined) 45%, var(--line)); display: grid; gap: 14px; }
+.best-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.big { display: flex; gap: 28px; flex-wrap: wrap; }
+.big .v { font-family: var(--f-display); font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
+.big .k { font-size: 0.8rem; color: var(--muted); }
+.big .sd { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.explain { display: grid; gap: 10px; font-size: 0.92rem; color: var(--ink-2); }
+.explain strong { color: var(--ink); }
+.takeaways { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.takeaways li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.93rem; color: var(--ink-2); }
+.takeaways li b { color: var(--ink); }
+.takeaways .n { font-family: var(--f-mono); color: var(--muted); font-size: 0.8rem; padding-top: 2px; }
+
+/* Legende */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--old); }
+
+/* Balkendiagramm (HTML) */
+.hbar { display: grid; gap: 6px; }
+.hbar-row { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 12px; align-items: center; border-radius: 6px; padding: 2px 4px; }
+.hbar-row.clickable { cursor: pointer; }
+.hbar-row:hover { background: var(--accent-wash); }
+.hbar-label { font-size: 0.85rem; line-height: 1.25; min-width: 0; }
+.hbar-label .sub { display: block; font-size: 0.74rem; color: var(--muted); }
+.hbar-label.hl { font-weight: 650; }
+.track { position: relative; height: 22px; }
+.track .grid-l { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
+.track .zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }
+.bar { position: absolute; top: 4px; height: 14px; }
+.bar-val { position: absolute; top: 2px; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.hbar-axis { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 12px; padding-inline: 4px; }
+.ticks { position: relative; height: 18px; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.axis-title { font-size: 0.75rem; color: var(--muted); text-align: right; }
+
+/* Tabelle */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.87rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after { content: " ↑"; }
+th[aria-sort="descending"]::after { content: " ↓"; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--accent-wash); }
+tr.is-best td { font-weight: 650; }
+.pm { color: var(--muted); font-size: 0.85em; }
+.tag { font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+
+/* SVG-Charts */
+svg text { font-family: var(--f-body); }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Ablation / Leakage */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+.stat .v { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 0.78rem; color: var(--muted); }
+.ok { color: var(--good-ink); }
+.stack { display: flex; height: 26px; gap: 2px; border-radius: 6px; overflow: hidden; }
+.stack div { height: 100%; }
+.callout { font-size: 0.9rem; color: var(--ink-2); padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-wash); border-radius: 0 8px 8px 0; }
+
+/* Details */
+.detail-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+select { font: inherit; font-size: 0.92rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); max-width: 100%; }
+.metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.feat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.feat-chips code { padding: 2px 8px; border-radius: 6px; background: var(--bg); }
+.params { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; font-size: 0.84rem; }
+.params div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed transparent; }
+.params span:first-child { color: var(--muted); font-family: var(--f-mono); font-size: 0.8rem; }
+.params span:last-child { font-variant-numeric: tabular-nums; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.warn-note { font-size: 0.85rem; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; }
+.warn-note::before { content: "▲"; color: var(--warn); font-size: 0.75rem; }
+
+/* Offene Punkte */
+.todos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.todos li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.todos .box { width: 14px; height: 14px; border: 1.5px solid var(--axis); border-radius: 4px; margin-top: 4px; }
+.todos .src { display: block; font-size: 0.76rem; color: var(--muted); }
+
+/* Abbildungen */
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.fig { margin: 0; display: grid; gap: 8px; }
+.fig img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; }
+.fig figcaption { font-size: 0.82rem; color: var(--ink-2); }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.78); display: grid; place-items: center; padding: 24px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; }
+
+/* Tooltip */
+#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.14); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.45; max-width: 280px; }
+#tip b { font-weight: 650; }
+#tip .t-k { color: var(--muted); }
+footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .bar { transition: width .4s ease, left .4s ease; } }
+@media (max-width: 520px) {
+  .wrap, .nav-inner { padding-inline: 16px; }
+  .hbar-row, .hbar-axis { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); gap: 8px; }
+  .big .v { font-size: 1.9rem; }
+}
+</style>
+
+<nav class="nav" aria-label="Abschnitte">
+  <div class="nav-inner">
+    <a href="#ueberblick">Überblick</a>
+    <a href="#vergleich">Modellvergleich</a>
+    <a href="#verlauf">Verlauf</a>
+    <a href="#ablation">ESM-Ablation</a>
+    <a href="#leakage">Leakage-Check</a>
+    <a href="#details">Run-Details</a>
+    <a href="#offen">Offene Punkte</a>
+    <a href="#abbildungen">Abbildungen</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Masterarbeit · Ergebnis-Dashboard</div>
+    <h1>kcat-Mutationsvorhersage</h1>
+    <p class="lede">Wie stark verändert eine einzelne Punktmutation (z.&nbsp;B. <code>R276A</code>) die Umsatzrate eines Enzyms? Das Modell sagt die Änderung auf logarithmischer Skala vorher.</p>
+    <div class="formula">Ziel: <b>Δlog₁₀ kcat</b> = log₁₀ kcat<sub>Mutante</sub> − log₁₀ kcat<sub>Wildtyp</sub></div>
+    <div class="chips" id="facts"></div>
+  </header>
+
+  <section id="ueberblick">
+    <div class="hero">
+      <div class="panel best" id="best"></div>
+      <div class="panel">
+        <h3 style="margin-bottom:12px">Kernaussagen</h3>
+        <ul class="takeaways" id="takeaways"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="vergleich">
+    <div class="section-head">
+      <h2>Modellvergleich</h2>
+      <p class="lede">Alle Runs mit protein-level Split, also auf Proteinen getestet, die das Modell nie gesehen hat. Sortiert nach Test-R². Ein Klick auf eine Zeile öffnet die Details.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:16px">
+      <div class="legend" id="legend-sets"></div>
+      <div id="cmp-chart"></div>
+    </div>
+    <div class="panel table-wrap">
+      <table id="cmp-table" aria-label="Vergleich aller protein-level Runs"></table>
+    </div>
+  </section>
+
+  <section id="verlauf">
+    <div class="section-head">
+      <h2>Verlauf aller Runs</h2>
+      <p class="lede">Test-R² in zeitlicher Reihenfolge. Die frühen Runs (grau) nutzten einen within-group Split. Dabei landeten Mutanten desselben Proteins in Training und Test, deshalb wirken sie besser, als sie sind.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:12px">
+      <div class="legend" id="legend-timeline"></div>
+      <div id="timeline"></div>
+    </div>
+  </section>
+
+  <section id="ablation">
+    <div class="section-head">
+      <h2>ESM-Ablation</h2>
+      <p class="lede" id="abl-lede"></p>
+    </div>
+    <div class="grid-2">
+      <div class="panel" style="display:grid;gap:14px">
+        <h3>Test-R² je Variante</h3>
+        <div id="abl-chart"></div>
+      </div>
+      <div class="panel" style="display:grid;gap:12px">
+        <h3>Ergebnis</h3>
+        <ul class="takeaways">
+          <li><span class="n">→</span><span><b>Mean-Pooling + PCA-50 bleibt die beste Wahl.</b> Keine Variante schlägt sie.</span></li>
+          <li><span class="n">→</span><span><b>Max-Pooling schadet</b> vor allem dem ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal steckt im Durchschnitt aller Token.</span></li>
+          <li><span class="n">→</span><span><b>PCA-100 bringt nichts.</b> Die zusätzlichen Komponenten erklären mehr Varianz, aber kein zusätzliches Mutationssignal.</span></li>
+          <li><span class="n">→</span><span><b>Combined schlägt ESM-only</b> in allen drei Varianten.</span></li>
+        </ul>
+        <p class="note">Alle Varianten mit denselben Hyperparametern (<code>best_params_combined.json</code>), damit nur die Embedding-Änderung wirkt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="leakage">
+    <div class="section-head">
+      <h2>Leakage-Check</h2>
+      <p class="lede">Ähneln Test-Proteine heimlich den Trainings-Proteinen? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen berechnet.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:18px">
+      <div class="stat-row" id="leak-stats"></div>
+      <div style="display:grid;gap:8px">
+        <h3>Test-Proteine nach Ähnlichkeit zum Trainingsset</h3>
+        <div class="stack" id="leak-stack" role="img"></div>
+        <div class="legend" id="leak-legend"></div>
+      </div>
+      <div class="callout" id="leak-callout"></div>
+    </div>
+  </section>
+
+  <section id="details">
+    <div class="section-head">
+      <h2>Run-Details</h2>
+      <p class="lede">Einzelner Run mit CV-Folds, Feature-Wichtigkeit und Hyperparametern.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:20px">
+      <div class="detail-head">
+        <label for="run-select" class="note">Run</label>
+        <select id="run-select"></select>
+      </div>
+      <div id="detail-body" style="display:grid;gap:22px"></div>
+    </div>
+  </section>
+
+  <section id="offen">
+    <div class="section-head">
+      <h2>Offene Punkte</h2>
+      <p class="lede">Alle nicht abgehakten Next Steps aus <code>experiments/log.md</code>.</p>
+    </div>
+    <div class="panel"><ul class="todos" id="todos"></ul></div>
+  </section>
+
+  <section id="abbildungen">
+    <div class="section-head">
+      <h2>Abbildungen</h2>
+      <p class="lede">Plots aus <code>reports/figures/</code>. Zum Vergrößern anklicken.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </section>
+
+  <footer>Erzeugt mit <code>python scripts/build_dashboard.py</code> aus <code>experiments/runs/*.json</code> und <code>experiments/log.md</code>.</footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const DATA = {"runs": [{"id": "2026-03-04T01-12-02_baseline_physicochemical", "run_name": "baseline_physicochemical", "label": "Physchem · 4 Features", "date": "2026-03-04", "timestamp": "2026-03-04T01-12-02", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 4, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position"], "n_esm": 0, "cv": {"rmse": 1.1514257163781543, "rmse_sd": 0.010247038452375392, "mae": 0.8578677778748324, "r2": 0.10147767236409862, "r2_sd": 0.02586955994459904}, "folds": [{"fold": 0, "rmse": 1.137453831152524, "r2": 0.07112272306247835, "n": 1817}, {"fold": 1, "rmse": 1.1627771317509428, "r2": 0.12463201963072768, "n": 1345}, {"fold": 2, "rmse": 1.1595660931661205, "r2": 0.1149064095470782, "n": 1053}, {"fold": 3, "rmse": 1.151352634689985, "r2": 0.12094306411070022, "n": 810}, {"fold": 4, "rmse": 1.145978891131199, "r2": 0.07578414546950862, "n": 653}], "test": {"rmse": 1.1988790708135526, "mae": 0.8790750812559889, "r2": 0.12248348212849125, "n": 542}, "importance": [{"name": "delta_charge", "value": 0.33716372157877267}, {"name": "rel_position", "value": 0.2301026617005864}, {"name": "delta_hydro", "value": 0.22311148379909224}, {"name": "delta_volume", "value": 0.2096221329215487}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-04T01-21-39_baseline_physicochemical", "run_name": "baseline_physicochemical", "label": "Physchem · 4 Features", "date": "2026-03-04", "timestamp": "2026-03-04T01-21-39", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 4, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position"], "n_esm": 0, "cv": {"rmse": 1.1524061085821347, "rmse_sd": 0.014547424285280384, "mae": 0.8599214017737141, "r2": 0.10001116804885553, "r2_sd": 0.025541291548457676}, "folds": [{"fold": 0, "rmse": 1.139901965669903, "r2": 0.06711998706167721, "n": 1817}, {"fold": 1, "rmse": 1.1640861714950852, "r2": 0.12265995385683237, "n": 1345}, {"fold": 2, "rmse": 1.1714990916359198, "r2": 0.09659582607597228, "n": 1053}, {"fold": 3, "rmse": 1.1466118922580009, "r2": 0.1281672675480261, "n": 810}, {"fold": 4, "rmse": 1.1399314218517642, "r2": 0.08551280570176967, "n": 653}], "test": {"rmse": 1.2041228868819274, "mae": 0.8704302460993718, "r2": 0.11479029816850184, "n": 542}, "importance": [{"name": "delta_charge", "value": 0.375435452921255}, {"name": "delta_volume", "value": 0.22214097446623368}, {"name": "rel_position", "value": 0.21200773751758747}, {"name": "delta_hydro", "value": 0.19041583509492382}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-04T01-29-23_baseline_physicochemical", "run_name": "baseline_physicochemical", "label": "Physchem · 4 Features", "date": "2026-03-04", "timestamp": "2026-03-04T01-29-23", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 4, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position"], "n_esm": 0, "cv": {"rmse": 1.1445577692394846, "rmse_sd": 0.02067712003620338, "mae": 0.8500826288287217, "r2": 0.1122120957504434, "r2_sd": 0.030476653972213406}, "folds": [{"fold": 0, "rmse": 1.137740993813789, "r2": 0.07065365340162633, "n": 1817}, {"fold": 1, "rmse": 1.1775202338643949, "r2": 0.10229333432176457, "n": 1345}, {"fold": 2, "rmse": 1.150882608210128, "r2": 0.12811293482547548, "n": 1053}, {"fold": 3, "rmse": 1.1305596330894403, "r2": 0.152407244034368, "n": 810}, {"fold": 4, "rmse": 1.1260853772196708, "r2": 0.1075933121689826, "n": 653}], "test": {"rmse": 1.2130492040740253, "mae": 0.8786540759022065, "r2": 0.10161730613442799, "n": 542}, "importance": [{"name": "delta_charge", "value": 0.37191997850179737}, {"name": "rel_position", "value": 0.22151900167706604}, {"name": "delta_volume", "value": 0.20787703371414443}, {"name": "delta_hydro", "value": 0.19868398610699217}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-04T02-30-01_physicochemical_plus_substitution", "run_name": "physicochemical_plus_substitution", "label": "Physchem · 8 Features", "date": "2026-03-04", "timestamp": "2026-03-04T02-30-01", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 8, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation"], "n_esm": 0, "cv": {"rmse": 1.1194855545948392, "rmse_sd": 0.014758579384900572, "mae": 0.8297337098399596, "r2": 0.15074433843919074, "r2_sd": 0.026410943391009845}, "folds": [{"fold": 0, "rmse": 1.1101138313248307, "r2": 0.1157255797387351, "n": 1816}, {"fold": 1, "rmse": 1.1349316330864483, "r2": 0.16605560380549533, "n": 1345}, {"fold": 2, "rmse": 1.1362789447610042, "r2": 0.15009947218742237, "n": 1053}, {"fold": 3, "rmse": 1.1088785075144387, "r2": 0.1846046721365484, "n": 810}, {"fold": 4, "rmse": 1.1072248562874751, "r2": 0.13723636432775255, "n": 653}], "test": {"rmse": 1.208832457530329, "mae": 0.8647779565043925, "r2": 0.10785228461939067, "n": 542}, "importance": [{"name": "delta_charge", "value": 0.22508462611901112}, {"name": "blosum62_score", "value": 0.12657607073247695}, {"name": "window_mean_charge", "value": 0.11644885377767883}, {"name": "window_mean_hydrophobicity", "value": 0.1150920135934656}, {"name": "rel_position", "value": 0.11508958470410052}, {"name": "window_blosum_conservation", "value": 0.10658306280460443}, {"name": "delta_volume", "value": 0.10157692065749022}, {"name": "delta_hydro", "value": 0.09354886761117233}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-04T02-43-14_physicochemical_plus_substitution", "run_name": "physicochemical_plus_substitution", "label": "Physchem · 8 Features", "date": "2026-03-04", "timestamp": "2026-03-04T02-43-14", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 8, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation"], "n_esm": 0, "cv": {"rmse": 1.1217361116490348, "rmse_sd": 0.024369180584247526, "mae": 0.8309774677540205, "r2": 0.1471134925856028, "r2_sd": 0.03945280251494523}, "folds": [{"fold": 0, "rmse": 1.1108219693088375, "r2": 0.11459706839272032, "n": 1816}, {"fold": 1, "rmse": 1.1639529748840594, "r2": 0.12286071568725931, "n": 1345}, {"fold": 2, "rmse": 1.101793548207367, "r2": 0.20090460070965344, "n": 1053}, {"fold": 3, "rmse": 1.1136256646727267, "r2": 0.1776082423315396, "n": 810}, {"fold": 4, "rmse": 1.1184864011721825, "r2": 0.11959683580684133, "n": 653}], "test": {"rmse": 1.1625505652393493, "mae": 0.8361373409688998, "r2": 0.1748588498437592, "n": 542}, "importance": [{"name": "delta_charge", "value": 0.21440248937632778}, {"name": "blosum62_score", "value": 0.14221942418122246}, {"name": "window_blosum_conservation", "value": 0.12518447453217688}, {"name": "rel_position", "value": 0.11083188318942759}, {"name": "window_mean_hydrophobicity", "value": 0.10943891504514822}, {"name": "delta_volume", "value": 0.10169383454109493}, {"name": "window_mean_charge", "value": 0.10160903202389515}, {"name": "delta_hydro", "value": 0.09461994711070701}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-04T03-18-20_wt_mut_and_mut_mut_single_point", "run_name": "wt_mut_and_mut_mut_single_point", "label": "Physchem · 8 Features", "date": "2026-03-04", "timestamp": "2026-03-04T03-18-20", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": false, "n_features": 8, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation"], "n_esm": 0, "cv": {"rmse": 1.1647286058006852, "rmse_sd": 0.02135895115932955, "mae": 0.8288284642063803, "r2": 0.23034721569421873, "r2_sd": 0.02280100726328325}, "folds": [{"fold": 0, "rmse": 1.1843762093423182, "r2": 0.20363168345965266, "n": 5585}, {"fold": 1, "rmse": 1.1773336936848753, "r2": 0.23504158540643205, "n": 5150}, {"fold": 2, "rmse": 1.1789142489415008, "r2": 0.22145887491642258, "n": 5150}, {"fold": 3, "rmse": 1.141056292277714, "r2": 0.22596405338645864, "n": 4711}, {"fold": 4, "rmse": 1.141962584757017, "r2": 0.2656398813021279, "n": 4547}], "test": {"rmse": 1.1883719723724735, "mae": 0.8449065534355434, "r2": 0.2321684620893616, "n": 4547}, "importance": [{"name": "window_blosum_conservation", "value": 0.29156566860982164}, {"name": "window_mean_charge", "value": 0.1425244270554509}, {"name": "rel_position", "value": 0.13231982832967532}, {"name": "window_mean_hydrophobicity", "value": 0.1313517743530479}, {"name": "delta_charge", "value": 0.09697759548855406}, {"name": "blosum62_score", "value": 0.07420061832743437}, {"name": "delta_hydro", "value": 0.06935092345945595}, {"name": "delta_volume", "value": 0.061709164376559884}], "esm_share": 0.0, "params": {"n_estimators": 200, "max_depth": 5, "learning_rate": 0.1}, "source": "json"}, {"id": "2026-03-20T12-37-12_physchem_tuned", "run_name": "physchem_tuned", "label": "Physchem · 8 Features", "date": "2026-03-20", "timestamp": "2026-03-20T12-37-12", "feature_set": "physchem", "model": "XGBoost", "split": "within", "include_mut_mut": true, "n_features": 8, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation"], "n_esm": 0, "cv": {"rmse": 1.0894742669341093, "rmse_sd": 0.026444091388927133, "mae": 0.7722888199297023, "r2": 0.32649161964025974, "r2_sd": 0.027901274011490205}, "folds": [{"fold": 0, "rmse": 1.1093472694578754, "r2": 0.3013339172876418, "n": 5585}, {"fold": 1, "rmse": 1.1068658928370902, "r2": 0.32387235954751326, "n": 5150}, {"fold": 2, "rmse": 1.1093074720924403, "r2": 0.3106798063310505, "n": 5150}, {"fold": 3, "rmse": 1.0671026339207819, "r2": 0.32304566551566305, "n": 4711}, {"fold": 4, "rmse": 1.0547480663623592, "r2": 0.3735263495194304, "n": 4547}], "test": {"rmse": 1.0907595953743376, "mae": 0.7691020005955271, "r2": 0.3531266941471066, "n": 4547}, "importance": [{"name": "window_blosum_conservation", "value": 0.181134448804963}, {"name": "rel_position", "value": 0.13752044839799737}, {"name": "window_mean_hydrophobicity", "value": 0.13413986663624544}, {"name": "delta_charge", "value": 0.1263546655055483}, {"name": "window_mean_charge", "value": 0.11911477982338353}, {"name": "delta_hydro", "value": 0.1064271711291907}, {"name": "delta_volume", "value": 0.0984736241286518}, {"name": "blosum62_score", "value": 0.09683499557401981}], "esm_share": 0.0, "params": {"n_estimators": 471, "max_depth": 10, "min_child_weight": 3, "learning_rate": 0.02548169734822612, "subsample": 0.6855537861538565, "colsample_bytree": 0.9236114600546813, "colsample_bylevel": 0.7928322354255194, "reg_alpha": 0.4096182146281661, "reg_lambda": 3.4811071073838386e-05, "gamma": 0.36112649050412854}, "source": "json"}, {"id": "2026-03-25T01-08-52_physchem_tuned", "run_name": "physchem_tuned", "label": "Physchem · 8 Features", "date": "2026-03-25", "timestamp": "2026-03-25T01-08-52", "feature_set": "physchem", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 8, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation"], "n_esm": 0, "cv": {"rmse": 1.247748175479418, "rmse_sd": 0.1592264665929463, "mae": 0.9003289476303964, "r2": 0.005974476332410527, "r2_sd": 0.023749336195270428}, "folds": [{"fold": 0, "rmse": 1.401735369875205, "r2": 0.019278457870371635, "n": 3539}, {"fold": 1, "rmse": 1.0750893367834278, "r2": 0.002378595407482309, "n": 5467}, {"fold": 2, "rmse": 1.1832926370958465, "r2": -0.018906659009633175, "n": 4153}, {"fold": 3, "rmse": 1.1473970752665237, "r2": -0.012246139107042309, "n": 4095}, {"fold": 4, "rmse": 1.4312264583760874, "r2": 0.03936812650087418, "n": 5650}], "test": {"rmse": 1.5625997541360335, "mae": 1.1789125415911668, "r2": -0.024426580090391115, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.18336709116946295}, {"name": "delta_charge", "value": 0.13421964845388604}, {"name": "rel_position", "value": 0.12622937748177912}, {"name": "window_mean_hydrophobicity", "value": 0.12470246292207335}, {"name": "delta_hydro", "value": 0.11516494475550867}, {"name": "window_mean_charge", "value": 0.10937831713822957}, {"name": "delta_volume", "value": 0.10529893793611136}, {"name": "blosum62_score", "value": 0.10163922014294893}], "esm_share": 0.0, "params": {"n_estimators": 471, "max_depth": 10, "min_child_weight": 3, "learning_rate": 0.02548169734822612, "subsample": 0.6855537861538565, "colsample_bytree": 0.9236114600546813, "colsample_bylevel": 0.7928322354255194, "reg_alpha": 0.4096182146281661, "reg_lambda": 3.4811071073838386e-05, "gamma": 0.36112649050412854}, "source": "json"}, {"id": "2026-03-25T02-05-34_physchem_tuned", "run_name": "physchem_tuned", "label": "Physchem · 12 Features", "date": "2026-03-25", "timestamp": "2026-03-25T02-05-34", "feature_set": "physchem", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 12, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation", "delta_polarity", "delta_pI", "involves_gly_pro", "abs_blosum62"], "n_esm": 0, "cv": {"rmse": 1.1952644998591198, "rmse_sd": 0.17286059894928624, "mae": 0.8332872538944104, "r2": 0.09123276798061589, "r2_sd": 0.015437181072578882}, "folds": [{"fold": 0, "rmse": 1.3550106948547775, "r2": 0.08357042347479116, "n": 3539}, {"fold": 1, "rmse": 1.0110933211437632, "r2": 0.11761293484959556, "n": 5467}, {"fold": 2, "rmse": 1.1197095709533684, "r2": 0.08765130096903206, "n": 4153}, {"fold": 3, "rmse": 1.088125945001561, "r2": 0.08963200087766732, "n": 4095}, {"fold": 4, "rmse": 1.4023829673421284, "r2": 0.0776971797319933, "n": 5650}], "test": {"rmse": 1.5207967246714544, "mae": 1.1448919430470406, "r2": 0.02965164926064967, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.3581411776326157}, {"name": "delta_polarity", "value": 0.09613635169088283}, {"name": "delta_charge", "value": 0.08027084854501147}, {"name": "window_mean_hydrophobicity", "value": 0.06831716058938453}, {"name": "delta_hydro", "value": 0.06305385491827845}, {"name": "blosum62_score", "value": 0.06216850251499725}, {"name": "rel_position", "value": 0.05317709805152697}, {"name": "delta_pI", "value": 0.05262576631868001}, {"name": "abs_blosum62", "value": 0.04956300058140972}, {"name": "window_mean_charge", "value": 0.04380336708318103}, {"name": "involves_gly_pro", "value": 0.03972227844409079}, {"name": "delta_volume", "value": 0.03302059362994124}], "esm_share": 0.0, "params": {"n_estimators": 197, "max_depth": 4, "min_child_weight": 1, "learning_rate": 0.013841009080249548, "subsample": 0.844601469338628, "colsample_bytree": 0.950505720830016, "colsample_bylevel": 0.6588303397478601, "reg_alpha": 1.2142894108049359e-07, "reg_lambda": 2.0139164740364076e-05, "gamma": 0.6906002251506038}, "source": "json"}, {"id": "2026-03-25T02-18-16_mlp_physchem_256-128-64-32", "run_name": "mlp_physchem_256-128-64-32", "label": "MLP · 12 Features", "date": "2026-03-25", "timestamp": "2026-03-25T02-18-16", "feature_set": "physchem", "model": "MLP", "split": "protein", "include_mut_mut": true, "n_features": 12, "features": ["delta_hydro", "delta_volume", "delta_charge", "rel_position", "blosum62_score", "window_mean_hydrophobicity", "window_mean_charge", "window_blosum_conservation", "delta_polarity", "delta_pI", "involves_gly_pro", "abs_blosum62"], "n_esm": 0, "cv": {"rmse": 1.1953404188156127, "rmse_sd": 0.17138468077352698, "mae": 0.8408829092979431, "r2": 0.09084161520004272, "r2_sd": 0.018653810229362595}, "folds": [{"fold": 0, "rmse": 1.3544976711273193, "r2": 0.08426421880722046, "n": 3539}, {"fold": 1, "rmse": 1.008357286453247, "r2": 0.12238210439682007, "n": 5467}, {"fold": 2, "rmse": 1.1174622774124146, "r2": 0.09130972623825073, "n": 4153}, {"fold": 3, "rmse": 1.0972861051559448, "r2": 0.07424002885818481, "n": 4095}, {"fold": 4, "rmse": 1.3990987539291382, "r2": 0.08201199769973755, "n": 5650}], "test": {"rmse": 1.5235897302627563, "mae": 1.1522897481918335, "r2": 0.026084303855895996, "n": 6786}, "importance": [], "esm_share": null, "params": {"type": "MLP", "hidden_dims": [256, 128, 64, 32], "dropout": 0.3, "lr": 0.001, "batch_size": 256, "max_epochs": 300, "patience": 30}, "source": "json"}, {"id": "2026-03-25T02-39-38_physchem_tuned", "run_name": "physchem_tuned", "label": "Physchem · 4 Features", "date": "2026-03-25", "timestamp": "2026-03-25T02-39-38", "feature_set": "physchem", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 4, "features": ["window_blosum_conservation", "rel_position", "window_mean_charge", "blosum62_score"], "n_esm": 0, "cv": {"rmse": 1.2064273816454345, "rmse_sd": 0.1759805251476916, "mae": 0.8384104914494998, "r2": 0.0743304686337298, "r2_sd": 0.016477362251593422}, "folds": [{"fold": 0, "rmse": 1.3672226047837928, "r2": 0.06697751240616145, "n": 3539}, {"fold": 1, "rmse": 1.021613003182068, "r2": 0.09915624129007627, "n": 5467}, {"fold": 2, "rmse": 1.1303786538963143, "r2": 0.0701819522365914, "n": 4153}, {"fold": 3, "rmse": 1.0935580956969972, "r2": 0.08011119288087476, "n": 4098}, {"fold": 4, "rmse": 1.4193645506679997, "r2": 0.05522544435494514, "n": 5650}], "test": {"rmse": 1.5015217464749049, "mae": 1.125024642921939, "r2": 0.054092676544614804, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.7712880660328294}, {"name": "rel_position", "value": 0.09239346878206241}, {"name": "blosum62_score", "value": 0.08599794231347525}, {"name": "window_mean_charge", "value": 0.05032052287163298}], "esm_share": 0.0, "params": {"n_estimators": 332, "max_depth": 3, "min_child_weight": 5, "learning_rate": 0.011341857437539198, "subsample": 0.9314600780518484, "colsample_bytree": 0.8126202190766411, "colsample_bylevel": 0.583071457069605, "reg_alpha": 0.0005244288506917558, "reg_lambda": 0.010722746835355446, "gamma": 0.14649733372896587}, "source": "json"}, {"id": "2026-03-25T23-08-14_esm_only_tuned", "run_name": "esm_only_tuned", "label": "ESM-2 · 101 Features", "date": "2026-03-25", "timestamp": "2026-03-25T23-08-14", "feature_set": "esm", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 101, "features": [], "n_esm": 101, "cv": {"rmse": 1.1837813247711033, "rmse_sd": 0.14927051713421582, "mae": 0.832849479185873, "r2": 0.10460643899090846, "r2_sd": 0.03257303803252748}, "folds": [{"fold": 0, "rmse": 1.3424408912371446, "r2": 0.1004941423393132, "n": 3539}, {"fold": 1, "rmse": 1.0296165463938076, "r2": 0.08498613172656355, "n": 5467}, {"fold": 2, "rmse": 1.0991081932464954, "r2": 0.12091480334955496, "n": 4153}, {"fold": 3, "rmse": 1.1017982030754414, "r2": 0.06619599135481025, "n": 4098}, {"fold": 4, "rmse": 1.3459427899026282, "r2": 0.1504411261843004, "n": 5650}], "test": {"rmse": 1.4502917812081586, "mae": 1.1013661489187232, "r2": 0.11753780998511743, "n": 6786}, "importance": [{"name": "esm_mean_pc2", "value": 0.0438249366751002}, {"name": "esm_mean_pc0", "value": 0.029082280560809023}, {"name": "esm_mean_pc1", "value": 0.020542943723065643}, {"name": "esm_mean_pc38", "value": 0.01710109805826638}, {"name": "esm_tok_pc1", "value": 0.016886886436272237}, {"name": "esm_tok_pc14", "value": 0.014933964653748718}, {"name": "esm_tok_pc0", "value": 0.014275637003903977}, {"name": "esm_mean_pc5", "value": 0.01385534513652707}, {"name": "esm_tok_pc19", "value": 0.012793988612876445}, {"name": "esm_tok_pc3", "value": 0.01254620374664181}, {"name": "esm_mean_pc37", "value": 0.012279129329110076}, {"name": "esm_tok_pc15", "value": 0.012079902685890086}], "esm_share": 1.0, "params": {"n_estimators": 375, "max_depth": 8, "min_child_weight": 2, "learning_rate": 0.0161555409600689, "subsample": 0.8504708712515959, "colsample_bytree": 0.7461853962662117, "colsample_bylevel": 0.5521249508275466, "reg_alpha": 0.3475900597660072, "reg_lambda": 3.4289654993079663, "gamma": 0.8920538777665563}, "source": "json"}, {"id": "2026-03-25T23-11-02_combined_tuned", "run_name": "combined_tuned", "label": "Combined · 105 Features", "date": "2026-03-25", "timestamp": "2026-03-25T23-11-02", "feature_set": "combined", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 105, "features": ["window_blosum_conservation", "rel_position", "window_mean_charge", "blosum62_score"], "n_esm": 101, "cv": {"rmse": 1.159371850390478, "rmse_sd": 0.15349423797823333, "mae": 0.8169343557285161, "r2": 0.14257732156993771, "r2_sd": 0.018703681535984812}, "folds": [{"fold": 0, "rmse": 1.3129107572415053, "r2": 0.13963236606358387, "n": 3539}, {"fold": 1, "rmse": 0.9950033093638846, "r2": 0.1454731753079488, "n": 5467}, {"fold": 2, "rmse": 1.0824680165784426, "r2": 0.1473314932436186, "n": 4153}, {"fold": 3, "rmse": 1.073069596494882, "r2": 0.1142576815564238, "n": 4098}, {"fold": 4, "rmse": 1.3334075722736756, "r2": 0.16619189167811355, "n": 5650}], "test": {"rmse": 1.426577374649309, "mae": 1.0839161300392823, "r2": 0.1461609784144451, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.03946999165124244}, {"name": "esm_mean_pc2", "value": 0.02556119536681576}, {"name": "esm_tok_pc1", "value": 0.017210223117298154}, {"name": "esm_tok_pc0", "value": 0.015304999725338997}, {"name": "esm_tok_pc14", "value": 0.015124965754919015}, {"name": "esm_mean_pc38", "value": 0.014368451481440553}, {"name": "esm_tok_pc6", "value": 0.012925108216169543}, {"name": "esm_tok_pc3", "value": 0.012729275289284792}, {"name": "esm_tok_pc8", "value": 0.01245256072050312}, {"name": "esm_mean_pc0", "value": 0.012255636283539572}, {"name": "esm_tok_pc10", "value": 0.012129171057336584}, {"name": "esm_tok_pc15", "value": 0.012126473947107749}], "esm_share": 0.9404541465915154, "params": {"n_estimators": 454, "max_depth": 10, "min_child_weight": 2, "learning_rate": 0.010060636809920958, "subsample": 0.9662340446943475, "colsample_bytree": 0.5366642658812077, "colsample_bylevel": 0.774704845249855, "reg_alpha": 1.1210153122729183e-07, "reg_lambda": 0.006889294557885505, "gamma": 0.14637865035285783}, "source": "json"}, {"id": "2026-03-26T02-23-51_physchem_structural_7feat", "run_name": "physchem_structural_7feat", "label": "Physchem · 7 Features", "date": "2026-03-26", "timestamp": "2026-03-26T02-23-51", "feature_set": "physchem", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 7, "features": ["window_blosum_conservation", "rel_position", "window_mean_charge", "blosum62_score", "sasa_at_pos", "sasa_window_mean", "ss_helix"], "n_esm": 0, "cv": {"rmse": 1.2045704306459943, "rmse_sd": 0.1763469230629485, "mae": 0.8387540010921264, "r2": 0.07727306169132404, "r2_sd": 0.019773481909379775}, "folds": [{"fold": 0, "rmse": 1.3680614216846725, "r2": 0.06583230736135737, "n": 3539}, {"fold": 1, "rmse": 1.0168243996763644, "r2": 0.10758149346551038, "n": 5467}, {"fold": 2, "rmse": 1.133902695026615, "r2": 0.06437535859724175, "n": 4153}, {"fold": 3, "rmse": 1.0893727005046416, "r2": 0.08713913301467036, "n": 4098}, {"fold": 4, "rmse": 1.4146909363376785, "r2": 0.06143701601784035, "n": 5650}], "test": {"rmse": 1.4862921879676905, "mae": 1.1150675691913157, "r2": 0.07318356750135424, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.5069749581951629}, {"name": "sasa_at_pos", "value": 0.12326592757996593}, {"name": "sasa_window_mean", "value": 0.10776857023396658}, {"name": "rel_position", "value": 0.07764829297281621}, {"name": "blosum62_score", "value": 0.07621456278329623}, {"name": "window_mean_charge", "value": 0.07207342559427435}, {"name": "ss_helix", "value": 0.03605426264051777}], "esm_share": 0.0, "params": {"n_estimators": 111, "max_depth": 3, "min_child_weight": 2, "learning_rate": 0.028201170043573694, "subsample": 0.8102222452263889, "colsample_bytree": 0.7161487779268797, "colsample_bylevel": 0.574293008240156, "reg_alpha": 0.15010371795322308, "reg_lambda": 0.4498379745026999, "gamma": 0.19449877434394108}, "source": "json"}, {"id": "2026-03-26T02-24-44_esm_only_tuned", "run_name": "esm_only_tuned", "label": "ESM-2 · 101 Features", "date": "2026-03-26", "timestamp": "2026-03-26T02-24-44", "feature_set": "esm", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 101, "features": [], "n_esm": 101, "cv": {"rmse": 1.1832314946977978, "rmse_sd": 0.1506572640713452, "mae": 0.8331139975943014, "r2": 0.10567259883388029, "r2_sd": 0.03185672602901163}, "folds": [{"fold": 0, "rmse": 1.3442075370010853, "r2": 0.09812509376094647, "n": 3539}, {"fold": 1, "rmse": 1.028457578236251, "r2": 0.08704490805605236, "n": 5467}, {"fold": 2, "rmse": 1.0970335770476647, "r2": 0.12423029709552447, "n": 4153}, {"fold": 3, "rmse": 1.1001593920307917, "r2": 0.06897179951272103, "n": 4098}, {"fold": 4, "rmse": 1.3462993891731965, "r2": 0.14999089574415714, "n": 5650}], "test": {"rmse": 1.4511090821575368, "mae": 1.1020606977709588, "r2": 0.11654291996517208, "n": 6786}, "importance": [{"name": "esm_mean_pc2", "value": 0.044693142425383074}, {"name": "esm_mean_pc0", "value": 0.029786355339772374}, {"name": "esm_mean_pc1", "value": 0.020876130328367572}, {"name": "esm_mean_pc38", "value": 0.01731560989669205}, {"name": "esm_tok_pc1", "value": 0.017192205939861763}, {"name": "esm_tok_pc14", "value": 0.015465239722889367}, {"name": "esm_mean_pc5", "value": 0.01409760659825974}, {"name": "esm_tok_pc0", "value": 0.014074385934312619}, {"name": "esm_tok_pc19", "value": 0.013015028008488158}, {"name": "esm_tok_pc3", "value": 0.01253485023355112}, {"name": "esm_mean_pc37", "value": 0.012253870234640162}, {"name": "esm_tok_pc6", "value": 0.011994951403161098}], "esm_share": 1.0, "params": {"n_estimators": 375, "max_depth": 8, "min_child_weight": 2, "learning_rate": 0.0161555409600689, "subsample": 0.8504708712515959, "colsample_bytree": 0.7461853962662117, "colsample_bylevel": 0.5521249508275466, "reg_alpha": 0.3475900597660072, "reg_lambda": 3.4289654993079663, "gamma": 0.8920538777665563}, "source": "json"}, {"id": "2026-03-26T02-27-32_combined_7feat_tuned", "run_name": "combined_7feat_tuned", "label": "Combined · 108 Features", "date": "2026-03-26", "timestamp": "2026-03-26T02-27-32", "feature_set": "combined", "model": "XGBoost", "split": "protein", "include_mut_mut": true, "n_features": 108, "features": ["window_blosum_conservation", "rel_position", "window_mean_charge", "blosum62_score", "sasa_at_pos", "sasa_window_mean", "ss_helix"], "n_esm": 101, "cv": {"rmse": 1.1595202849551736, "rmse_sd": 0.15830933652187193, "mae": 0.8173720883688208, "r2": 0.14307966175202158, "r2_sd": 0.02045938288164015}, "folds": [{"fold": 0, "rmse": 1.326045016725691, "r2": 0.12233215685523824, "n": 3539}, {"fold": 1, "rmse": 0.9905230071808553, "r2": 0.1531513785628742, "n": 5467}, {"fold": 2, "rmse": 1.0812736245561354, "r2": 0.1492121189720168, "n": 4153}, {"fold": 3, "rmse": 1.0683951306201132, "r2": 0.12195774907692314, "n": 4098}, {"fold": 4, "rmse": 1.331364645693073, "r2": 0.16874490529305552, "n": 5650}], "test": {"rmse": 1.4137805131734436, "mae": 1.0732300769366925, "r2": 0.16141069838426114, "n": 6786}, "importance": [{"name": "window_blosum_conservation", "value": 0.03566901023220926}, {"name": "esm_mean_pc2", "value": 0.02462372190679532}, {"name": "esm_tok_pc1", "value": 0.01886098092103651}, {"name": "esm_tok_pc14", "value": 0.01423251819116767}, {"name": "sasa_at_pos", "value": 0.013900761531388653}, {"name": "sasa_window_mean", "value": 0.013717262112676898}, {"name": "esm_tok_pc0", "value": 0.013397807292820347}, {"name": "esm_tok_pc3", "value": 0.012751080131394081}, {"name": "esm_mean_pc38", "value": 0.01259766429457161}, {"name": "esm_tok_pc15", "value": 0.012428537045871477}, {"name": "esm_mean_pc0", "value": 0.012362963554532166}, {"name": "esm_tok_pc10", "value": 0.011655283193072165}], "esm_share": 0.9066266894525663, "params": {"n_estimators": 454, "max_depth": 10, "min_child_weight": 2, "learning_rate": 0.010060636809920958, "subsample": 0.9662340446943475, "colsample_bytree": 0.5366642658812077, "colsample_bylevel": 0.774704845249855, "reg_alpha": 1.1210153122729183e-07, "reg_lambda": 0.006889294557885505, "gamma": 0.14637865035285783}, "source": "json"}, {"id": "2026-04-09_ensemble", "run_name": "ensemble_physchem_esm", "label": "Ensemble (Physchem ⌀ ESM)", "date": "2026-04-09", "feature_set": "combined", "model": "XGBoost-Ensemble", "split": "protein", "n_features": 108, "cv": {"rmse": 1.1725, "rmse_sd": 0.1487}, "test": {"rmse": 1.4493, "r2": 0.1187}, "source": "log", "note": "Mittelwert der Vorhersagen von Physchem- und ESM-Modell"}], "ablation": {"date": "2026-04-10", "params": "best_params_combined.json für alle Varianten", "rows": [{"label": "Mean-Pooling · PCA-50", "set": "combined", "n": 108, "cv": 1.1536, "cv_sd": 0.1622, "rmse": 1.4251, "r2": 0.1502, "baseline": true}, {"label": "Max-Pooling · PCA-50", "set": "combined", "n": 108, "cv": 1.1529, "cv_sd": 0.1551, "rmse": 1.429, "r2": 0.1456}, {"label": "Mean-Pooling · PCA-100", "set": "combined", "n": 208, "cv": 1.1565, "cv_sd": 0.1634, "rmse": 1.4261, "r2": 0.149}, {"label": "Mean-Pooling · PCA-50", "set": "esm", "n": 101, "cv": 1.1827, "cv_sd": 0.1377, "rmse": 1.4481, "r2": 0.1202, "baseline": true}, {"label": "Max-Pooling · PCA-50", "set": "esm", "n": 101, "cv": 1.1827, "cv_sd": 0.1277, "rmse": 1.463, "r2": 0.102}, {"label": "Mean-Pooling · PCA-100", "set": "esm", "n": 201, "cv": 1.1845, "cv_sd": 0.1364, "rmse": 1.4504, "r2": 0.1174}]}, "leakage": {"date": "2026-04-09", "train_proteins": 848, "test_proteins": 169, "overlap": 0, "median_jaccard": 0.006, "mean_jaccard": 0.09, "bins": [{"label": "< 0.3 · entfernt", "n": 155}, {"label": "0.3–0.5 · moderat", "n": 1}, {"label": "≥ 0.5 · evtl. homolog", "n": 13}], "very_similar": 8}, "todos": [{"text": "Analyse: welche Pair-Types (wt_mut vs mut_mut) profitieren mehr von ESM?", "section": "ESM-2 Embedding Experiment · 2026-03-25"}, {"text": "Ergebnisse in Thesis-Report dokumentieren", "section": "ESM-2 Embedding Experiment · 2026-03-25"}, {"text": "Tune combined params für 7 physchem + ESM (108 features)", "section": "Run 6 — Structural Features (7feat) · 2026-03-26"}, {"text": "Tune physchem params für 7 features", "section": "Run 6 — Structural Features (7feat) · 2026-03-26"}], "figures": ["esm_ablation.png", "esm_comparison.png", "esm_pred_vs_actual.png", "sequence_similarity_leakage_check.png", "tuning_combined.png", "tuning_esm.png", "tuning_physchem.png"]};
+
+const SET = {
+  physchem: { label: "Physchem", color: "var(--s-physchem)", desc: "handgemachte Features (BLOSUM, Ladung, SASA …)" },
+  esm:      { label: "ESM-2",    color: "var(--s-esm)",      desc: "Protein-Sprachmodell-Embeddings" },
+  combined: { label: "Combined", color: "var(--s-combined)", desc: "Physchem + ESM-2" },
+};
+const FIG_CAPTIONS = {
+  "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE und R² im Vergleich",
+  "esm_pred_vs_actual.png": "Vorhersage gegen gemessenen Wert (Test-Set)",
+  "esm_ablation.png": "ESM-Ablation: Pooling und PCA-Dimension",
+  "sequence_similarity_leakage_check.png": "Sequenzähnlichkeit Test → Train (5-mer Jaccard)",
+  "tuning_physchem.png": "Optuna-Tuning: Physchem",
+  "tuning_esm.png": "Optuna-Tuning: ESM-2",
+  "tuning_combined.png": "Optuna-Tuning: Combined",
+};
+
+const f3 = v => v == null ? "–" : v.toFixed(3);
+const f2 = v => v == null ? "–" : v.toFixed(2);
+const fmtDate = s => { const [y, m, d] = s.split("-"); return `${d}.${m}.${y.slice(2)}`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = id => document.getElementById(id);
+
+const runs = DATA.runs.slice().sort((a, b) => (a.timestamp || a.date).localeCompare(b.timestamp || b.date));
+runs.forEach((r, i) => r.idx = i);
+const protein = runs.filter(r => r.split === "protein");
+const byR2 = (a, b) => b.test.r2 - a.test.r2;
+const best = protein.slice().sort(byR2)[0];
+const bestOf = set => protein.filter(r => r.feature_set === set && r.model === "XGBoost").sort(byR2)[0];
+const oldBest = runs.filter(r => r.split === "within").sort(byR2)[0];
+
+/* Tooltip */
+const tip = $("tip");
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.hidden = false;
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+function bindTip(el, html) {
+  el.addEventListener("mousemove", e => showTip(html, e));
+  el.addEventListener("mouseleave", hideTip);
+}
+function runTip(r) {
+  return `<b>${esc(r.label)}</b><br><span class="t-k">${esc(r.model)} · ${fmtDate(r.date)} · ${r.split === "protein" ? "protein-level" : "within-group"} Split</span><br>
+    Test R² <b>${f3(r.test.r2)}</b> · Test RMSE <b>${f3(r.test.rmse)}</b><br>
+    CV RMSE ${f3(r.cv.rmse)} <span class="t-k">± ${f3(r.cv.rmse_sd)}</span><br><span class="t-k mono">${esc(r.run_name)}</span>`;
+}
+
+/* Kopf-Fakten */
+(function facts() {
+  const L = DATA.leakage;
+  const items = [
+    ["6 221", "WT–Mutante-Paare"],
+    ["1 366", "Enzym-Reaktions-Gruppen"],
+    [String(L.train_proteins + L.test_proteins), "Proteine"],
+    ["5 + 1", "CV-Folds + Test-Fold"],
+    [String(runs.length), "Runs"],
+  ];
+  $("facts").innerHTML = items.map(([v, k]) => `<span class="chip"><b>${v}</b> ${k}</span>`).join("");
+})();
+
+/* Bestes Modell */
+(function hero() {
+  const factor = Math.pow(10, best.test.rmse);
+  const p = bestOf("physchem"), e = bestOf("esm");
+  $("best").innerHTML = `
+    <div class="eyebrow">Bestes Modell (protein-level Split)</div>
+    <div class="best-name"><span class="dot" style="background:${SET[best.feature_set].color}"></span><h2>${esc(best.label)}</h2><span class="tag">${esc(best.model)}</span></div>
+    <div class="big">
+      <div><div class="v">${f3(best.test.r2)}</div><div class="k">Test R²</div></div>
+      <div><div class="v">${f3(best.test.rmse)}</div><div class="k">Test RMSE</div></div>
+      <div><div class="v">${f3(best.cv.rmse)} <span class="sd">± ${f3(best.cv.rmse_sd)}</span></div><div class="k">CV RMSE</div></div>
+    </div>
+    <div class="explain">
+      <p><strong>R² ${f3(best.test.r2)}</strong> heißt: Das Modell erklärt rund ${Math.round(best.test.r2 * 100)} % der Streuung der kcat-Änderungen auf ungesehenen Proteinen. R² = 0 entspräche „immer den Mittelwert vorhersagen“.</p>
+      <p><strong>RMSE ${f2(best.test.rmse)}</strong> ist in log₁₀-Einheiten. Ein typischer Fehler liegt also etwa bei Faktor ${Math.round(factor)} in kcat.</p>
+    </div>
+    <p class="note">Run <code>${esc(best.run_name)}</code> vom ${fmtDate(best.date)} · ${best.n_features} Features (${best.n_features - best.n_esm} Physchem + ${best.n_esm} ESM)</p>`;
+  const tk = [
+    `<b>Combined gewinnt.</b> Physchem allein erreicht R² ${f3(p.test.r2)}, ESM-2 allein ${f3(e.test.r2)}, beide zusammen ${f3(best.test.r2)}.`,
+    `<b>ESM-2 trägt den Großteil des Signals.</b> Im Combined-Modell entfallen ${Math.round((best.esm_share || 0) * 100)} % der Feature-Wichtigkeit auf ESM-Komponenten.`,
+    `<b>Der alte Split war geschönt.</b> Mit within-group Split lag R² bei ${f3(oldBest.test.r2)}. Auf ungesehenen Proteinen fiel er auf etwa 0.`,
+    `<b>Kein verstecktes Leakage.</b> Median-Ähnlichkeit Test → Train: ${DATA.leakage.median_jaccard} (5-mer Jaccard).`,
+    `<b>Große Streuung zwischen Folds</b> (CV-RMSE ± ${f2(best.cv.rmse_sd)}). Wie gut das Modell ist, hängt stark davon ab, welche Proteine im Test landen.`,
+  ];
+  $("takeaways").innerHTML = tk.map((t, i) => `<li><span class="n">${i + 1}</span><span>${t}</span></li>`).join("");
+})();
+
+/* Legenden */
+$("legend-sets").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label} <span class="note">· ${s.desc}</span></span>`).join("");
+$("legend-timeline").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label}</span>`).join("")
+  + `<span><span class="hollow"></span>within-group Split (Leakage)</span>`;
+
+/* Generisches Balkendiagramm */
+function hbar(el, rows, opt) {
+  const [lo, hi] = opt.domain, pct = v => (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * 100;
+  const z = pct(Math.max(lo, 0));
+  const grid = opt.ticks.map(t => `<div class="${t === 0 ? "zero" : "grid-l"}" style="left:${pct(t)}%"></div>`).join("");
+  el.innerHTML = `<div class="hbar">${rows.map((r, i) => {
+    const p = pct(r.value), left = Math.min(z, p), w = Math.max(Math.abs(p - z), 0.4);
+    const neg = r.value < 0, radius = neg ? "4px 0 0 4px" : "0 4px 4px 0";
+    const valPos = neg ? `right:calc(${100 - left}% + 6px)` : `left:calc(${left + w}% + 6px)`;
+    return `<div class="hbar-row${r.onClick ? " clickable" : ""}" data-i="${i}" ${r.onClick ? 'tabindex="0" role="button"' : ""}>
+      <div class="hbar-label${r.hl ? " hl" : ""}">${esc(r.label)}${r.sub ? `<span class="sub">${esc(r.sub)}</span>` : ""}</div>
+      <div class="track">${grid}<div class="bar" style="left:${left}%;width:${w}%;background:${r.color};border-radius:${radius}"></div>
+        <span class="bar-val" style="${valPos}">${opt.fmt(r.value)}</span></div></div>`;
+  }).join("")}
+  <div class="hbar-axis"><div class="axis-title">${esc(opt.axis || "")}</div><div class="ticks">${opt.ticks.map(t => `<span style="left:${pct(t)}%">${opt.tickFmt ? opt.tickFmt(t) : t}</span>`).join("")}</div></div></div>`;
+  el.querySelectorAll(".hbar-row").forEach(row => {
+    const r = rows[+row.dataset.i];
+    if (r.tip) bindTip(row, r.tip);
+    if (r.onClick) {
+      row.addEventListener("click", r.onClick);
+      row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onClick(); } });
+    }
+  });
+}
+
+/* Modellvergleich */
+function openRun(id) { $("run-select").value = id; renderDetail(id); $("details").scrollIntoView(); }
+(function compare() {
+  const rows = protein.slice().sort(byR2).map(r => ({
+    label: r.label, sub: `${r.model} · ${fmtDate(r.date)}${r.source === "log" ? " · aus log.md" : ""}`,
+    value: r.test.r2, color: SET[r.feature_set].color, hl: r === best, tip: runTip(r), onClick: () => openRun(r.id),
+  }));
+  hbar($("cmp-chart"), rows, { domain: [-0.05, 0.2], ticks: [-0.05, 0, 0.05, 0.1, 0.15, 0.2], fmt: f3, tickFmt: t => t.toFixed(2), axis: "Test R²" });
+
+  const cols = [
+    { k: "label", t: "Modell", v: r => r.label, html: r => `<span class="dot" style="background:${SET[r.feature_set].color};margin-right:8px"></span>${esc(r.label)}` },
+    { k: "model", t: "Typ", v: r => r.model },
+    { k: "date", t: "Datum", v: r => r.timestamp || r.date, html: r => fmtDate(r.date) },
+    { k: "cv", t: "CV RMSE", num: 1, v: r => r.cv.rmse, html: r => `${f3(r.cv.rmse)} <span class="pm">± ${f3(r.cv.rmse_sd)}</span>` },
+    { k: "trmse", t: "Test RMSE", num: 1, v: r => r.test.rmse, html: r => f3(r.test.rmse) },
+    { k: "tr2", t: "Test R²", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
+    { k: "mae", t: "Test MAE", num: 1, v: r => r.test.mae ?? -1, html: r => f3(r.test.mae) },
+  ];
+  let sortK = "tr2", dir = -1;
+  const table = $("cmp-table");
+  function render() {
+    const c = cols.find(c => c.k === sortK);
+    const data = protein.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+    table.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} tabindex="0">${c.t}</th>`).join("")}</tr></thead>
+      <tbody>${data.map(r => `<tr data-id="${r.id}" class="${r === best ? "is-best" : ""}" tabindex="0">${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    table.querySelectorAll("th").forEach(th => {
+      const go = () => { if (sortK === th.dataset.k) dir = -dir; else { sortK = th.dataset.k; dir = cols.find(c => c.k === sortK).num ? -1 : 1; } render(); };
+      th.addEventListener("click", go);
+      th.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    });
+    table.querySelectorAll("tbody tr").forEach(tr => {
+      tr.addEventListener("click", () => openRun(tr.dataset.id));
+      tr.addEventListener("keydown", e => { if (e.key === "Enter") openRun(tr.dataset.id); });
+    });
+  }
+  render();
+})();
+
+/* Verlauf (SVG) */
+function timeline() {
+  const el = $("timeline"), W = Math.max(320, el.clientWidth), H = W < 520 ? 260 : 300;
+  const m = { l: 44, r: 16, t: 24, b: 40 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const lo = -0.05, hi = 0.4;
+  const x = i => m.l + (runs.length === 1 ? iw / 2 : (i / (runs.length - 1)) * iw);
+  const y = v => m.t + (1 - (v - lo) / (hi - lo)) * ih;
+  const ticks = [0, 0.1, 0.2, 0.3, 0.4];
+  const firstProt = runs.findIndex(r => r.split === "protein");
+  const sepX = firstProt > 0 ? (x(firstProt - 1) + x(firstProt)) / 2 : null;
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Test-R² aller Runs über die Zeit">`;
+  if (sepX) s += `<rect x="${m.l}" y="${m.t}" width="${sepX - m.l}" height="${ih}" fill="var(--bg)"/>`;
+  ticks.forEach(t => {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${t === 0 ? "var(--axis)" : "var(--line)"}" stroke-width="1"/>`;
+    s += `<text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t.toFixed(1)}</text>`;
+  });
+  s += `<text x="${m.l}" y="12" font-size="11" fill="var(--muted)">Test R²</text>`;
+  if (sepX) {
+    s += `<line x1="${sepX}" x2="${sepX}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-width="1"/>`;
+    s += `<text x="${sepX + 6}" y="${m.t + 12}" font-size="11" fill="var(--ink-2)">Umstellung auf protein-level Split</text>`;
+    s += `<text x="${m.l + 6}" y="${m.t + 12}" font-size="11" fill="var(--muted)">within-group</text>`;
+  }
+  let lastDate = "";
+  runs.forEach((r, i) => {
+    if (r.date !== lastDate) {
+      s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${fmtDate(r.date).slice(0, 5)}</text>`;
+      lastDate = r.date;
+    }
+  });
+  runs.forEach(r => {
+    const cx = x(r.idx), cy = y(r.test.r2), old = r.split === "within";
+    s += old
+      ? `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--surface)" stroke="var(--old)" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="${r === best ? 7 : 5.5}" fill="${SET[r.feature_set].color}" stroke="var(--surface)" stroke-width="2"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="14" fill="transparent" data-id="${r.id}" style="cursor:pointer"/>`;
+  });
+  const lbl = (r, txt, below) => {
+    const cx = x(r.idx), anchor = cx > W - 140 ? "end" : cx < m.l + 80 ? "start" : "middle";
+    return `<text x="${cx}" y="${y(r.test.r2) + (below ? 22 : -12)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${txt}</text>`;
+  };
+  if (oldBest) s += lbl(oldBest, `${f3(oldBest.test.r2)} (Leakage)`);
+  s += lbl(best, `${f3(best.test.r2)} bestes`);
+  s += `</svg>`;
+  el.innerHTML = s;
+  el.querySelectorAll("circle[data-id]").forEach(c => {
+    const r = runs.find(r => r.id === c.dataset.id);
+    bindTip(c, runTip(r));
+    c.addEventListener("click", () => openRun(r.id));
+  });
+}
+timeline();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(timeline, 120); });
+
+/* Ablation */
+(function ablation() {
+  const A = DATA.ablation;
+  $("abl-lede").textContent = `Getestet am ${fmtDate(A.date)}: Bringt Max-Pooling statt Mean-Pooling oder PCA-100 statt PCA-50 mehr Signal aus den ESM-2-Embeddings?`;
+  hbar($("abl-chart"), A.rows.map(r => ({
+    label: r.label, sub: `${SET[r.set].label}${r.baseline ? " · Referenz" : ""} · ${r.n} Features`, value: r.r2, color: SET[r.set].color, hl: r.baseline,
+    tip: `<b>${SET[r.set].label}: ${esc(r.label)}</b><br>Test R² <b>${f3(r.r2)}</b> · Test RMSE ${f3(r.rmse)}<br>CV RMSE ${f3(r.cv)} <span class="t-k">± ${f3(r.cv_sd)}</span>`,
+  })), { domain: [0, 0.16], ticks: [0, 0.05, 0.1, 0.15], fmt: f3, tickFmt: t => t.toFixed(2), axis: "Test R²" });
+})();
+
+/* Leakage */
+(function leakage() {
+  const L = DATA.leakage, total = L.test_proteins;
+  $("leak-stats").innerHTML = [
+    [`<span class="ok">${L.overlap} ✓</span>`, "gemeinsame Proteine Train ∩ Test"],
+    [L.median_jaccard.toFixed(3), "Median max. Jaccard"],
+    [`${Math.round(L.bins[0].n / total * 1000) / 10} %`, "Test-Proteine klar entfernt (< 0.3)"],
+    [`${L.train_proteins} / ${L.test_proteins}`, "Proteine Train / Test"],
+  ].map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
+  const colors = ["var(--s-physchem)", "var(--muted)", "var(--warn)"];
+  const st = $("leak-stack");
+  st.setAttribute("aria-label", L.bins.map(b => `${b.label}: ${b.n}`).join(", "));
+  st.innerHTML = L.bins.map((b, i) => `<div style="flex:${Math.max(b.n, 1.5)};background:${colors[i]}" data-i="${i}"></div>`).join("");
+  st.querySelectorAll("div").forEach(d => { const b = L.bins[+d.dataset.i]; bindTip(d, `<b>${esc(b.label)}</b><br>${b.n} von ${total} Test-Proteinen (${(b.n / total * 100).toFixed(1)} %)`); });
+  $("leak-legend").innerHTML = L.bins.map((b, i) => `<span><span class="dot" style="background:${colors[i]}"></span>${esc(b.label)}: <b>${b.n}</b></span>`).join("");
+  $("leak-callout").innerHTML = `Der Split ist sauber: Kein Protein liegt in Train und Test zugleich. Die ${L.bins[2].n} ähnlicheren Test-Proteine (davon ${L.very_similar} mit Jaccard &gt; 0.8) sind wahrscheinlich Homologe aus anderen Organismen und kein Fehler im Split.`;
+})();
+
+/* Run-Details */
+const sel = $("run-select");
+sel.innerHTML = [["protein", "Protein-level Split"], ["within", "Within-group Split (alt)"]].map(([k, t]) =>
+  `<optgroup label="${t}">${runs.filter(r => r.split === k).slice().reverse().map(r =>
+    `<option value="${r.id}">${esc(r.label)} · ${r.model} · ${fmtDate(r.date)}</option>`).join("")}</optgroup>`).join("");
+sel.addEventListener("change", () => renderDetail(sel.value));
+
+function renderDetail(id) {
+  const r = runs.find(r => r.id === id), b = $("detail-body");
+  const tiles = [
+    [f3(r.test.r2), "Test R²"], [f3(r.test.rmse), "Test RMSE"],
+    [`${f3(r.cv.rmse)}<span class="pm" style="font-size:.6em"> ± ${f3(r.cv.rmse_sd)}</span>`, "CV RMSE"],
+    [f3(r.test.mae), "Test MAE"],
+  ];
+  let h = `<div class="chips">
+      <span class="chip"><span class="dot" style="background:${SET[r.feature_set].color};margin-right:6px"></span>${SET[r.feature_set].label}</span>
+      <span class="chip">${esc(r.model)}</span>
+      <span class="chip">${r.split === "protein" ? "protein-level Split" : "within-group Split"}</span>
+      <span class="chip"><b>${r.n_features}</b> Features</span>
+      ${r.include_mut_mut ? '<span class="chip">inkl. Mut→Mut-Paare</span>' : ""}
+      ${r.test.n ? `<span class="chip"><b>${r.test.n.toLocaleString("de-DE")}</b> Test-Paare</span>` : ""}
+      <span class="chip mono">${esc(r.run_name)}</span></div>`;
+  if (r.split === "within") h += `<div class="warn-note">Alter Split mit Protein-Leakage. Die Zahlen sind nicht mit den aktuellen Runs vergleichbar.</div>`;
+  h += `<div class="metric-row">${tiles.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("")}</div>`;
+  if (r.source === "log") {
+    h += `<p class="note">${esc(r.note || "")}. Für diesen Run gibt es nur die Kennzahlen aus <code>experiments/log.md</code>, kein Run-JSON.</p>`;
+    b.innerHTML = h; return;
+  }
+  h += `<div class="grid-2">
+      <div style="display:grid;gap:10px;min-width:0"><h3>RMSE je CV-Fold</h3><div id="d-folds"></div><p class="note">Die Folds enthalten unterschiedliche Proteine, daher die Streuung.</p></div>
+      <div style="display:grid;gap:10px;min-width:0"><h3>Feature-Wichtigkeit (Top ${r.importance.length})</h3>
+        ${r.n_esm ? `<div class="legend"><span><span class="dot" style="background:var(--s-physchem)"></span>Physchem</span><span><span class="dot" style="background:var(--s-esm)"></span>ESM-Komponente</span>${r.esm_share != null ? `<span class="note">ESM gesamt: ${Math.round(r.esm_share * 100)} %</span>` : ""}</div>` : ""}
+        <div id="d-imp"></div></div></div>`;
+  if (r.features.length) h += `<div style="display:grid;gap:8px"><h3>Physchem-Features</h3><div class="feat-chips">${r.features.map(f => `<code>${esc(f)}</code>`).join("")}${r.n_esm ? `<code>+ ${r.n_esm} ESM-Spalten</code>` : ""}</div></div>`;
+  else if (r.n_esm) h += `<div style="display:grid;gap:8px"><h3>Features</h3><div class="feat-chips"><code>${r.n_esm} ESM-Spalten (PCA)</code></div></div>`;
+  const P = Object.entries(r.params || {});
+  if (P.length) h += `<div style="display:grid;gap:8px"><h3>Hyperparameter</h3><div class="params">${P.map(([k, v]) =>
+    `<div><span>${esc(k)}</span><span>${typeof v === "number" ? (Number.isInteger(v) ? v : v < 0.001 ? v.toExponential(1) : v.toFixed(4)) : esc(Array.isArray(v) ? v.join("-") : v)}</span></div>`).join("")}</div></div>`;
+  b.innerHTML = h;
+  const maxR = Math.max(...r.folds.map(f => f.rmse), r.test.rmse);
+  const top = Math.ceil(maxR * 4) / 4;
+  hbar($("d-folds"), [...r.folds.map(f => ({ label: `Fold ${f.fold}`, sub: `${f.n.toLocaleString("de-DE")} Paare`, value: f.rmse, color: SET[r.feature_set].color,
+      tip: `<b>Fold ${f.fold}</b><br>RMSE ${f3(f.rmse)} · R² ${f3(f.r2)}<br>${f.n} Paare` })),
+    { label: "Test", sub: `${r.test.n.toLocaleString("de-DE")} Paare`, value: r.test.rmse, color: "var(--ink-2)", hl: true, tip: `<b>Test-Fold</b><br>RMSE ${f3(r.test.rmse)} · R² ${f3(r.test.r2)}` }],
+    { domain: [0, top], ticks: Array.from({ length: Math.round(top / 0.5) + 1 }, (_, i) => i * 0.5).filter(t => t <= top), fmt: f3, tickFmt: t => t.toFixed(1), axis: "RMSE" });
+  const maxI = Math.max(...r.importance.map(i => i.value));
+  const topI = Math.ceil(maxI * 20) / 20;
+  hbar($("d-imp"), r.importance.map(i => ({ label: i.name, value: i.value, color: i.name.startsWith("esm_") ? "var(--s-esm)" : "var(--s-physchem)",
+      tip: `<b class="mono">${esc(i.name)}</b><br>${(i.value * 100).toFixed(1)} % der Gesamt-Wichtigkeit` })),
+    { domain: [0, topI], ticks: [0, topI / 2, topI], fmt: v => (v * 100).toFixed(1) + " %", tickFmt: t => Math.round(t * 100) + " %", axis: "Anteil" });
+  document.querySelectorAll("#d-imp .hbar-label").forEach(l => l.classList.add("mono"));
+}
+sel.value = best.id; renderDetail(best.id);
+
+/* Offene Punkte */
+$("todos").innerHTML = DATA.todos.length
+  ? DATA.todos.map(t => `<li><span class="box"></span><span>${esc(t.text)}<span class="src">${esc(t.section)}</span></span></li>`).join("")
+  : `<li><span></span><span class="note">Keine offenen Punkte im Log.</span></li>`;
+
+/* Abbildungen */
+$("figs").innerHTML = DATA.figures.map(f => `<figure class="fig"><img src="figures/${esc(f)}" alt="${esc(FIG_CAPTIONS[f] || f)}" loading="lazy"><figcaption>${esc(FIG_CAPTIONS[f] || f)}</figcaption></figure>`).join("");
+$("figs").addEventListener("click", e => {
+  if (e.target.tagName !== "IMG") return;
+  const lb = document.createElement("div"); lb.className = "lightbox"; lb.innerHTML = `<img src="${e.target.src}" alt="${esc(e.target.alt)}">`;
+  lb.addEventListener("click", () => lb.remove()); document.body.appendChild(lb);
+});
+addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".lightbox")?.remove(); });
+
+/* Aktiver Abschnitt in der Navigation */
+const links = [...document.querySelectorAll(".nav a")];
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("section[id]").forEach(s => io.observe(s));
+</script>
