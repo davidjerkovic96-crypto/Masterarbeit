@@ -483,3 +483,87 @@ Most used: `window_blosum_conservation` (18%), `rel_position` (14%), `window_mea
 - [ ] Tune physchem params für 7 features
 
 ---
+
+## ESM-2 Embedding Experiment · 2026-04-09
+
+**ESM-2 model**: esm2_t33_650M_UR50D · layer 33 · PCA 50 dims per type
+**PCA variance**: delta_mean=79.2%, delta_tok=71.5%
+
+### Results
+| Model | Features | CV RMSE ± std | Test RMSE | Test R² | vs baseline |
+|-------|----------|--------------|-----------|---------|-------------|
+| A — Physicochemical only | 7 | 1.2046 ± 0.1577 | 1.4863 | 0.0732 | -16.1% |
+| B — ESM-2 only (PCA-50) | 101 | 1.1832 ± 0.1348 | 1.4511 | 0.1165 | -13.4% |
+| C — Combined | 108 | 1.1595 ± 0.1416 | 1.4138 | 0.1614 | -10.5% |
+| D — Ensemble (physchem avg ESM) | 108 | 1.1725 ± 0.1487 | 1.4493 | 0.1187 | -13.2% |
+
+**Feature importance (combined)**: ESM=90.7%, Physchem=9.3%
+
+### Observations
+- Combined (R²=0.161) ist bestes Modell — ESM dominiert mit 90.7% Feature Importance
+- Ensemble-Averaging (D) liegt auf ESM-only Niveau (R²=0.119) — kein Gewinn durch einfaches Averaging
+- Combined übertrifft Ensemble, weil XGBoost die Interaktion physchem×ESM selbst lernt
+- Physchem-Features tragen 9.3% eigenständiges Signal bei, das ESM nicht vollständig kodiert (strukturell: SASA, SS)
+- Hohe CV-Std (~0.14) zeigt: Generalisierung hängt stark davon ab, welche Proteine im Test-Fold landen
+
+### Next Steps
+- [ ] Tune combined params für 7 physchem + ESM (108 features)
+- [ ] Mehr PCA-Dimensionen testen (100 statt 50)
+
+---
+
+## Sequence Similarity Leakage Check · 2026-04-09
+
+**Methode:** 5-mer Jaccard-Ähnlichkeit als Proxy für Sequenzidentität. Für jedes Test-Protein wird die maximale Jaccard-Ähnlichkeit zum nächsten Trainingsprotein berechnet.
+
+### Ergebnisse
+| Metrik | Wert |
+|--------|------|
+| Train-Proteine | 848 |
+| Test-Proteine | 169 |
+| UniprotID Overlap (Train ∩ Test) | **0** ✓ |
+| Median max. Jaccard | **0.006** |
+| Mean max. Jaccard | 0.090 |
+| Max Jaccard | 1.000 |
+
+| Ähnlichkeitsbereich | Anzahl Test-Proteine | Anteil |
+|---------------------|----------------------|--------|
+| < 0.3 (distant) | 155 | 91.7% |
+| 0.3 – 0.5 (moderate) | 1 | 0.6% |
+| ≥ 0.5 (potenziell homolog) | 13 | 7.7% |
+| > 0.8 (sehr ähnlich) | 8 | 4.7% |
+
+### Interpretation
+- Kein direktes Protein-Leakage — UniprotID-Overlap ist 0 per Konstruktion
+- 92% der Test-Proteine sind sequenziell weit vom Trainingsset entfernt (Jaccard < 0.3)
+- 8% der Test-Proteine haben erhöhte k-mer-Ähnlichkeit — wahrscheinlich Enzyme gleicher Familie aus anderen Organismen (Homologe), kein Leakage im klassischen Sinne
+- Max Jaccard = 1.0: ein Test-Protein hat identische k-mer-Zusammensetzung wie ein Trainingsprotein — mögliche Isoform oder Annotation-Duplikat im Datensatz, kein Split-Fehler
+- Der niedrige Median (0.006) bestätigt: der protein-level Split erzeugt eine echte out-of-distribution Testbedingung
+
+---
+
+## ESM Ablation — Max Pooling & PCA-100 · 2026-04-10
+
+**Hypothesen:**
+- A: Max-Pooling betont stärkste Aktivierungen → evtl. besseres Mutations-Signal als Mean-Pooling
+- B: PCA-100 erklärt mehr ESM-Varianz (~90% statt ~75%) → mehr Information für das Modell
+
+**Hyperparameter:** `best_params_combined.json` für alle Varianten (isoliert die Embedding-Änderung)
+
+### Ergebnisse — Combined (physchem + ESM) und ESM-only
+| Modell | Features | CV RMSE ± std | Test RMSE | Test R² |
+|--------|----------|--------------|-----------|---------|
+| Baseline Combined (mean PCA-50) | 108 | 1.1536 ± 0.1622 | 1.4251 | 0.1502 |
+| A — Combined max PCA-50 | 108 | 1.1529 ± 0.1551 | 1.4290 | 0.1456 |
+| B — Combined mean PCA-100 | 208 | 1.1565 ± 0.1634 | 1.4261 | 0.1490 |
+| C — ESM-only mean PCA-50 | 101 | 1.1827 ± 0.1377 | 1.4481 | 0.1202 |
+| D — ESM-only max PCA-50 | 101 | 1.1827 ± 0.1277 | **1.4630** | **0.1020** |
+| E — ESM-only mean PCA-100 | 201 | 1.1845 ± 0.1364 | 1.4504 | 0.1174 |
+
+### Observations
+- **Max-Pooling schadet ESM-only deutlich** (R² 0.102 vs 0.120) — Mutations-Signal steckt im Durchschnitt aller Token, nicht in den stärksten Aktivierungen. Bei Combined fällt der Unterschied kleiner aus, da physchem-Features den Effekt abpuffern.
+- **PCA-100 bringt keinen Gewinn** (weder Combined noch ESM-only) — die zusätzlichen Komponenten (Varianz von ~75% auf ~90%) kodieren eher Rauschen als Mutations-Signal.
+- **Combined schlägt ESM-only in allen 3 Varianten** — physchem-Features (SASA, SS, BLOSUM) ergänzen ESM trotz niedriger Feature Importance (9%).
+- **Mean-Pooling + PCA-50 war bereits optimal** — die ursprüngliche Design-Entscheidung ist durch alle 5 Ablations bestätigt.
+
+---

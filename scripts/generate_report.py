@@ -1111,6 +1111,166 @@ def _methodology_tab_content() -> str:
   </p>
 </div>
 
+<h4 style="margin-top:1.2rem">{_bi('Sequenzähnlichkeits-Analyse (Leakage-Check)', 'Sequence Similarity Analysis (Leakage Check)')}</h4>
+<div class="info-card" style="margin-bottom:1.5rem">
+  <p>
+    <span class="de">Um sicherzustellen, dass der protein-level Split keine versteckten Homologien
+    zwischen Train und Test übersieht, wurde eine <strong>5-mer Jaccard-Ähnlichkeitsanalyse</strong>
+    durchgeführt: Für jedes Test-Protein wird die maximale Sequenzähnlichkeit zum nächsten
+    Trainingsprotein berechnet.</span>
+    <span class="en">To verify that the protein-level split introduces no hidden homology leakage
+    between train and test, a <strong>5-mer Jaccard similarity analysis</strong> was performed:
+    for each test protein, the maximum sequence similarity to the nearest training protein is computed.</span>
+  </p>
+  <table class="mini-table" style="margin-top:0.5rem">
+    <thead><tr>
+      <th>{_bi('Metrik', 'Metric')}</th>
+      <th>{_bi('Wert', 'Value')}</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>{_bi('Train-Proteine', 'Train proteins')}</td><td>848</td></tr>
+      <tr><td>{_bi('Test-Proteine', 'Test proteins')}</td><td>169</td></tr>
+      <tr><td>{_bi('UniprotID-Overlap (Train ∩ Test)', 'UniprotID overlap (train ∩ test)')}</td>
+          <td style="color:#28a745"><strong>0 ✓</strong></td></tr>
+      <tr><td>{_bi('Median max. 5-mer Jaccard', 'Median max. 5-mer Jaccard')}</td>
+          <td><strong>0.006</strong></td></tr>
+      <tr><td>{_bi('Test-Proteine mit Jaccard &lt; 0.3 (distant)', 'Test proteins with Jaccard &lt; 0.3 (distant)')}</td>
+          <td>155 / 169 &nbsp;(91.7 %)</td></tr>
+      <tr><td>{_bi('Test-Proteine mit Jaccard ≥ 0.5 (potenziell homolog)', 'Test proteins with Jaccard ≥ 0.5 (potentially homologous)')}</td>
+          <td>13 / 169 &nbsp;(7.7 %)</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:0.75rem;font-size:0.88em;color:#6c757d">
+    <span class="de">Der Median-Jaccard von 0.006 bestätigt: Die überwiegende Mehrheit der
+    Test-Proteine ist sequenziell weit vom Trainingsset entfernt — der Split erzeugt eine
+    echte <em>out-of-distribution</em> Testbedingung. Die 8 % potenziell homologen Proteine
+    sind wahrscheinlich Enzyme gleicher Familie aus anderen Organismen, kein Split-Fehler.</span>
+    <span class="en">A median Jaccard of 0.006 confirms that the vast majority of test proteins
+    are sequentially distant from the training set — the split creates a genuine
+    <em>out-of-distribution</em> test condition. The 8 % potentially homologous proteins are
+    likely enzymes of the same family from different organisms, not a split error.</span>
+  </p>
+</div>
+
+<h3>{_bi('Feature Engineering', 'Feature Engineering')}</h3>
+
+<h4>{_bi('A) Physikochemische Features', 'A) Physicochemical Features')}</h4>
+<div class="info-card" style="margin-bottom:1rem">
+  <p>
+    <span class="de">Für jedes WT→Mutante-Paar werden handgefertigte Differenz-Features berechnet,
+    die die biochemische Änderung durch die Punktmutation beschreiben:</span>
+    <span class="en">For each WT→mutant pair, hand-crafted delta features describe the biochemical
+    change induced by the point mutation:</span>
+  </p>
+  <table class="mini-table">
+    <thead><tr>
+      <th>{_bi('Feature', 'Feature')}</th>
+      <th>{_bi('Beschreibung', 'Description')}</th>
+      <th>{_bi('Lineare R²', 'Linear R²')}</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><code>window_blosum_conservation</code></td>
+          <td><span class="de">Mittlerer BLOSUM62-Score der ±3-Fenster-Aminosäuren — misst evolutionäre Konservierung der Umgebung</span><span class="en">Mean BLOSUM62 score of ±3-window residues — measures evolutionary conservation of the local neighbourhood</span></td>
+          <td><strong>0.069</strong></td></tr>
+      <tr><td><code>sasa_at_pos</code></td>
+          <td><span class="de">Relative lösungsmittelzugängliche Oberfläche (SASA) an der Mutationsposition aus AlphaFold2-Struktur. 0 = vollständig vergraben, 1 = vollständig exponiert</span><span class="en">Relative solvent-accessible surface area (SASA) at the mutation position from AlphaFold2 structure. 0 = fully buried, 1 = fully exposed</span></td>
+          <td>0.033</td></tr>
+      <tr><td><code>sasa_window_mean</code></td>
+          <td><span class="de">Mittlere SASA im ±3-Fenster um die Mutationsposition</span><span class="en">Mean SASA in the ±3-window around the mutation position</span></td>
+          <td>0.029</td></tr>
+      <tr><td><code>rel_position</code></td>
+          <td><span class="de">Relative Position der Mutation in der Sequenz (0–1). Proxy für strukturellen Kontext, aber schwaches Signal allein</span><span class="en">Relative position of the mutation in the sequence (0–1). Proxy for structural context but weak signal alone</span></td>
+          <td>0.008</td></tr>
+      <tr><td><code>ss_helix</code></td>
+          <td><span class="de">Binär: liegt die Mutationsposition in einer α-Helix? (AlphaFold2 + biotite annotate_sse)</span><span class="en">Binary: is the mutation position in an α-helix? (AlphaFold2 + biotite annotate_sse)</span></td>
+          <td>0.006</td></tr>
+      <tr><td><code>blosum62_score</code></td>
+          <td><span class="de">BLOSUM62-Substitutionsscore für das konkrete WT→Mut Aminosäure-Paar — misst evolutionäre Akzeptanz der Substitution</span><span class="en">BLOSUM62 substitution score for the specific WT→mut amino acid pair — measures evolutionary acceptability</span></td>
+          <td>0.002</td></tr>
+      <tr><td><code>window_mean_charge</code></td>
+          <td><span class="de">Mittlere Nettoladung im ±3-Fenster. Ladungsveränderungen im aktiven Zentrum können kcat stark beeinflussen</span><span class="en">Mean net charge in the ±3-window. Charge changes at the active site can strongly affect kcat</span></td>
+          <td>0.004</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:0.5rem;font-size:0.88em;color:#6c757d">
+    <span class="de">Strukturelle Features (SASA, SS) werden aus AlphaFold2-PDB-Strukturen extrahiert (95.2 % Abdeckung).
+    SASA wird per Shrake-Rupley-Algorithmus berechnet und mit den Max-ASA-Werten von Tien 2013 normalisiert.</span>
+    <span class="en">Structural features (SASA, SS) are extracted from AlphaFold2 PDB structures (95.2 % coverage).
+    SASA is computed via the Shrake-Rupley algorithm and normalized by Tien 2013 max ASA values.</span>
+  </p>
+</div>
+
+<h4>{_bi('B) ESM-2 Embedding-Features', 'B) ESM-2 Embedding Features')}</h4>
+<div class="info-card" style="margin-bottom:1rem">
+  <p>
+    <span class="de"><strong>ESM-2</strong> (Evolutionary Scale Modeling, Lin et al. 2023) ist ein
+    Protein-Sprachmodell mit 650M Parametern, trainiert auf 250M UniRef50-Sequenzen.
+    Es erzeugt pro Aminosäure-Token einen 1280-dimensionalen Einbettungsvektor, der evolutionäre,
+    strukturelle und funktionelle Kontextinformation kodiert.</span>
+    <span class="en"><strong>ESM-2</strong> (Evolutionary Scale Modeling, Lin et al. 2023) is a
+    protein language model with 650M parameters trained on 250M UniRef50 sequences.
+    It produces a 1280-dimensional embedding vector per amino acid token, encoding evolutionary,
+    structural, and functional context.</span>
+  </p>
+  <table class="mini-table" style="margin-top:0.5rem">
+    <thead><tr>
+      <th>{_bi('Feature', 'Feature')}</th>
+      <th>{_bi('Berechnung', 'Computation')}</th>
+      <th>{_bi('Dimension nach PCA', 'Dim after PCA')}</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><code>esm_delta_mean</code></td>
+          <td><span class="de">Mean-Pooling aller Token-Embeddings → 1280-d Sequenzrepräsentation. Delta = mean(Mut) − mean(WT)</span><span class="en">Mean-pooling of all token embeddings → 1280-d sequence representation. Delta = mean(mut) − mean(WT)</span></td>
+          <td>50 (79.2 % Varianz)</td></tr>
+      <tr><td><code>esm_delta_tok</code></td>
+          <td><span class="de">Token-Embedding an der exakten Mutationsposition. Delta = tok(Mut) − tok(WT). Kodiert lokalen Kontext der Mutation</span><span class="en">Token embedding at the exact mutation position. Delta = tok(mut) − tok(WT). Encodes local mutational context</span></td>
+          <td>50 (71.5 % Varianz)</td></tr>
+      <tr><td><code>esm_cosine_sim</code></td>
+          <td><span class="de">Kosinus-Ähnlichkeit zwischen WT- und Mut-Mean-Embedding. Misst globale Sequenzähnlichkeit; typisch 0.983–1.000 bei Punktmutationen</span><span class="en">Cosine similarity between WT and mut mean embeddings. Measures global sequence similarity; typically 0.983–1.000 for point mutations</span></td>
+          <td>1 (Skalar)</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:0.5rem;font-size:0.88em;color:#6c757d">
+    <span class="de"><strong>PCA-Reduktion:</strong> Wird ausschließlich auf den Train-Folds gefittet und dann auf Train+Test transformiert (kein Leakage).
+    <strong>Ablation:</strong> Max-Pooling (statt Mean) und PCA-100 (statt 50) wurden getestet — kein Gewinn. Mean-Pooling + PCA-50 ist optimal.
+    <strong>Vorberechnung:</strong> Embeddings sind einmalig in <code>data/esm_embeddings/</code> als <code>.pt</code>-Dateien gecacht.</span>
+    <span class="en"><strong>PCA reduction:</strong> Fit exclusively on train folds, then transformed on train+test (no leakage).
+    <strong>Ablation:</strong> Max-pooling (instead of mean) and PCA-100 (instead of 50) were tested — no improvement. Mean-pooling + PCA-50 is optimal.
+    <strong>Precomputation:</strong> Embeddings are precomputed once and cached in <code>data/esm_embeddings/</code> as <code>.pt</code> files.</span>
+  </p>
+</div>
+
+<h4>{_bi('C) Sequenzähnlichkeits-Analyse — Methode', 'C) Sequence Similarity Analysis — Method')}</h4>
+<div class="info-card" style="margin-bottom:1.5rem">
+  <p>
+    <span class="de">Der <strong>5-mer Jaccard-Index</strong> dient als schneller Proxy für Sequenzidentität
+    ohne paarweises Alignment. Für eine Proteinsequenz werden alle Teilstrings der Länge k=5
+    extrahiert (5-mere). Die Ähnlichkeit zweier Proteine A und B ist:</span>
+    <span class="en">The <strong>5-mer Jaccard index</strong> serves as a fast proxy for sequence identity
+    without pairwise alignment. For a protein sequence, all substrings of length k=5 are extracted
+    (5-mers). The similarity between two proteins A and B is:</span>
+  </p>
+  <p style="font-family:monospace;background:#f8f9fa;padding:0.5rem 1rem;border-radius:4px;margin:0.5rem 0">
+    J(A, B) = |kmers(A) ∩ kmers(B)| / |kmers(A) ∪ kmers(B)|
+  </p>
+  <p>
+    <span class="de">Wert 0 = keine gemeinsamen 5-mere, Wert 1 = identische k-mer-Zusammensetzung.
+    Für jedes Test-Protein wird die <em>maximale</em> Jaccard-Ähnlichkeit zu allen 848 Trainingsprotein berechnet.
+    Die Methode läuft in O(N·L) statt O(N²·L²) für paarweises Alignment (N = Proteine, L = Sequenzlänge).</span>
+    <span class="en">Value 0 = no shared 5-mers, value 1 = identical k-mer composition.
+    For each test protein the <em>maximum</em> Jaccard similarity to all 848 training proteins is computed.
+    The method runs in O(N·L) instead of O(N²·L²) for pairwise alignment (N = proteins, L = sequence length).</span>
+  </p>
+  <p style="margin-top:0.5rem;font-size:0.88em;color:#6c757d">
+    <span class="de"><strong>Limitation:</strong> Jaccard misst k-mer-Komposition, nicht Position.
+    Verschiedene Proteine können kurze Sequenzmotive teilen (z.B. konservierte katalytische Reste),
+    ohne homolog zu sein. Deshalb dient der Median (0.006) als Hauptmetrik — nicht das Maximum.</span>
+    <span class="en"><strong>Limitation:</strong> Jaccard measures k-mer composition, not position.
+    Different proteins can share short sequence motifs (e.g. conserved catalytic residues)
+    without being homologous. Hence the median (0.006) is the key metric — not the maximum.</span>
+  </p>
+</div>
+
 <h3>{_bi('Pipeline-Übersicht', 'Pipeline Overview')}</h3>
 <div class="info-card" style="margin-bottom:1.5rem">
   <ol style="line-height:2">

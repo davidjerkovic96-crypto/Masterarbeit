@@ -46,6 +46,16 @@ def _get_mean(emb_dir: pathlib.Path, uniprot: str, mutation_label: str) -> np.nd
     return data["mean_representations"][REPR_LAYER].numpy()
 
 
+def _get_max(emb_dir: pathlib.Path, uniprot: str, mutation_label: str) -> np.ndarray:
+    """Return max-pooled embedding (1280,): element-wise max over all token positions."""
+    label = f"{uniprot}__{mutation_label}"
+    path = emb_dir / f"{label}.pt"
+    if not path.exists():
+        raise FileNotFoundError(f"Embedding not found: {path}\nRun scripts/precompute_esm.py first.")
+    data = _load_pt(str(path))
+    return data["representations"][REPR_LAYER].max(dim=0).values.numpy()
+
+
 def _get_tok_at_pos(
     emb_dir: pathlib.Path, uniprot: str, mutation_label: str, position: int
 ) -> np.ndarray:
@@ -128,6 +138,72 @@ def compute_esm_features(pairs_df: pd.DataFrame, emb_dir: str) -> pd.DataFrame:
 
     pairs_df = pairs_df.copy()
     pairs_df["esm_delta_mean"] = delta_mean_list
+    pairs_df["esm_delta_tok"] = delta_tok_list
+    pairs_df["esm_cosine_sim"] = cosine_sim_list
+
+    return pairs_df
+
+
+def compute_esm_max_features(pairs_df: pd.DataFrame, emb_dir: str) -> pd.DataFrame:
+    """
+    Like compute_esm_features() but uses max-pooling instead of mean-pooling.
+
+    New columns:
+        esm_delta_max     np.ndarray (1280,)  -- max_pool(mut) - max_pool(wt)
+        esm_delta_tok     np.ndarray (1280,)  -- (same as compute_esm_features)
+        esm_cosine_sim    float               -- cosine similarity(wt_mean, mut_mean)
+    """
+    emb_dir = pathlib.Path(emb_dir)
+
+    delta_max_list = []
+    delta_tok_list = []
+    cosine_sim_list = []
+    missing = 0
+
+    for _, row in pairs_df.iterrows():
+        uid = row["UniprotID"]
+        pair_type = row["pair_type"]
+
+        try:
+            if pair_type == "wt_mut":
+                wt_label = "WT"
+                mut_label = _mut_label(row["wt_aa"], row["position"], row["mut_aa"])
+                tok_position = int(row["position"])
+            else:
+                wt_label = _mut_label(row["wt_aa"], row["position"], row["mut_aa"])
+                mut_label = _mut_label(row["b_wt_aa"], row["b_position"], row["b_mut_aa"])
+                tok_position = int(row["b_position"])
+
+            wt_max  = _get_max(emb_dir, uid, wt_label)
+            mut_max = _get_max(emb_dir, uid, mut_label)
+            wt_tok  = _get_tok_at_pos(emb_dir, uid, wt_label, tok_position)
+            mut_tok = _get_tok_at_pos(emb_dir, uid, mut_label, tok_position)
+            # cosine sim still uses mean embeddings for consistency
+            wt_mean  = _get_mean(emb_dir, uid, wt_label)
+            mut_mean = _get_mean(emb_dir, uid, mut_label)
+            norm_wt  = np.linalg.norm(wt_mean)
+            norm_mut = np.linalg.norm(mut_mean)
+            cosine_sim = float(np.dot(wt_mean, mut_mean) / (norm_wt * norm_mut + 1e-12))
+
+            delta_max = mut_max - wt_max
+            delta_tok = mut_tok - wt_tok
+
+        except FileNotFoundError:
+            missing += 1
+            dim = 1280
+            delta_max  = np.zeros(dim)
+            delta_tok  = np.zeros(dim)
+            cosine_sim = 0.0
+
+        delta_max_list.append(delta_max)
+        delta_tok_list.append(delta_tok)
+        cosine_sim_list.append(cosine_sim)
+
+    if missing > 0:
+        print(f"  WARNING: {missing}/{len(pairs_df)} pairs had missing embeddings → filled with zeros")
+
+    pairs_df = pairs_df.copy()
+    pairs_df["esm_delta_max"] = delta_max_list
     pairs_df["esm_delta_tok"] = delta_tok_list
     pairs_df["esm_cosine_sim"] = cosine_sim_list
 
