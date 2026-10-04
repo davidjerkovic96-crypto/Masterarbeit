@@ -1,3 +1,4 @@
+# Pipeline Step 2d: Substitution Features (BLOSUM62 + Window Properties)
 """
 Substitution features: BLOSUM62 score + local sequence window properties.
 
@@ -8,7 +9,7 @@ import numpy as np
 import pandas as pd
 from Bio.Align import substitution_matrices
 
-from src.features.physicochemical import AA_PROPS
+from pipeline.features.physicochemical import AA_PROPS
 
 # Load once at import time
 _BLOSUM62 = substitution_matrices.load("BLOSUM62")

@@ -1,3 +1,4 @@
+# Pipeline Config: Global Constants & Hyperparameters
 CONFIG = {
     "data_path": "../data/df_kcat_final.pkl",
     "seed": 42,
