@@ -1,209 +1,236 @@
 <title>kcat-Mutationsvorhersage</title>
-<meta name="description" content="Ergebnis-Dashboard der Masterarbeit: Vorhersage von Δlog10 kcat aus Punktmutationen">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Ergebnisübersicht der Masterarbeit: Vorhersage von Δlog10 kcat aus Punktmutationen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: eine ruhige Lesespalte, oben die Antwort (bestes Modell), darunter Vergleich → Verlauf → Prüfungen → Details */
+/* Layout: wissenschaftlicher Bericht in einer Lesespalte — nummerierte Kapitel, Abb./Tab. mit Beschriftung, Zusammenfassung vor Detail */
 :root {
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --ink: #12151b;
-  --ink-2: #4b5261;
-  --muted: #868c98;
-  --line: #e4e7ec;
-  --axis: #c4c9d2;
-  --accent: #4b3bc4;
-  --accent-wash: rgba(75, 59, 196, 0.08);
-  --old: #a9aeb8;
+  --paper: #f5f6f8;
+  --sheet: #ffffff;
+  --ink: #141a24;
+  --ink-2: #465063;
+  --muted: #7d8697;
+  --rule: #e1e5eb;
+  --axis: #c3c9d3;
+  --accent: #23477a;
+  --accent-soft: rgba(35, 71, 122, 0.07);
+  --old: #a6adba;
   --s-physchem: #2a78d6;
   --s-esm: #eb6834;
   --s-combined: #1baf7a;
-  --good: #0ca30c;
-  --good-ink: #006300;
-  --warn: #c98500;
-  --ring: rgba(18, 21, 27, 0.08);
-  --f-display: "Manrope", "Segoe UI", system-ui, sans-serif;
-  --f-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --good: #1f7a3a;
+  --warn: #b87700;
+  --shadow: 0 1px 2px rgba(20, 26, 36, 0.04), 0 4px 16px rgba(20, 26, 36, 0.04);
+  --f-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --f-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1114; --surface: #181b20; --ink: #f1f3f6; --ink-2: #b8bec9; --muted: #868c98;
-    --line: #272b32; --axis: #3b404a; --accent: #a397ff; --accent-wash: rgba(163, 151, 255, 0.12);
-    --old: #5d626c; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
-    --good-ink: #0ca30c; --warn: #fab219; --ring: rgba(255, 255, 255, 0.08); color-scheme: dark;
+    --paper: #0e1116; --sheet: #161a21; --ink: #eef1f5; --ink-2: #b4bccb; --muted: #858e9e;
+    --rule: #262c36; --axis: #3a414d; --accent: #93b4ea; --accent-soft: rgba(147, 180, 234, 0.1);
+    --old: #5c6370; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
+    --good: #4cc271; --warn: #f0b23a; --shadow: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1114; --surface: #181b20; --ink: #f1f3f6; --ink-2: #b8bec9; --muted: #868c98;
-  --line: #272b32; --axis: #3b404a; --accent: #a397ff; --accent-wash: rgba(163, 151, 255, 0.12);
-  --old: #5d626c; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
-  --good-ink: #0ca30c; --warn: #fab219; --ring: rgba(255, 255, 255, 0.08); color-scheme: dark;
+  --paper: #0e1116; --sheet: #161a21; --ink: #eef1f5; --ink-2: #b4bccb; --muted: #858e9e;
+  --rule: #262c36; --axis: #3a414d; --accent: #93b4ea; --accent-soft: rgba(147, 180, 234, 0.1);
+  --old: #5c6370; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
+  --good: #4cc271; --warn: #f0b23a; --shadow: none; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); }
-.wrap { max-width: 1100px; margin: 0 auto; padding-inline: 20px; padding-block: 0 64px; }
-h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
-h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; }
-h2 { font-size: 1.35rem; font-weight: 700; }
-h3 { font-size: 1rem; font-weight: 700; }
-p { margin: 0; max-width: 68ch; }
+body { background: var(--paper); color: var(--ink); font: 15.5px/1.6 var(--f-sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; }
+h1, h2, h3 { font-family: var(--f-serif); text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(1.85rem, 4.4vw, 2.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.012em; }
+h2 { font-size: 1.55rem; font-weight: 600; line-height: 1.25; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
 code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
 a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.num-t { font-variant-numeric: tabular-nums; }
 
 /* Navigation */
-.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.nav-inner { max-width: 1100px; margin: 0 auto; padding-inline: 20px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-.nav a { color: var(--ink-2); text-decoration: none; font-size: 0.86rem; font-weight: 500; padding: 10px 10px; white-space: nowrap; border-bottom: 2px solid transparent; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.nav-inner { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 2px; }
+.nav-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: 0.84rem; font-weight: 500; padding: 11px 9px; white-space: nowrap; border-bottom: 2px solid transparent; }
+.nav a .n { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); margin-right: 5px; }
 .nav a:hover { color: var(--ink); }
 .nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+.lang { margin-left: auto; display: flex; gap: 2px; padding-left: 12px; flex: none; }
+.lang button { font: inherit; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.05em; padding: 4px 9px; border-radius: 5px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
+.lang button:hover { color: var(--ink); }
+.lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--axis); background: var(--sheet); }
 
-/* Kopf */
-header.top { padding-block: 40px 28px; display: grid; gap: 14px; }
-.eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
-.formula { font-family: var(--f-mono); font-size: 0.95rem; color: var(--ink-2); }
-.formula b { color: var(--ink); font-weight: 500; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font-size: 0.8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); white-space: nowrap; }
-.chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Titelbereich */
+header.top { padding-block: 52px 36px; display: grid; gap: 18px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 600; }
+.lede { color: var(--ink-2); font-size: 1.04rem; }
+.target { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 10px; font-family: var(--f-serif); font-size: 1.12rem; padding: 12px 16px;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; width: fit-content; max-width: 100%; }
+.target .lbl { font-family: var(--f-sans); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+.target i { font-style: italic; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 4px 0 0; border-top: 1px solid var(--rule); }
+.facts div { padding: 12px 14px 4px 0; display: grid; gap: 1px; }
+.facts dt { font-size: 0.76rem; color: var(--muted); order: 2; }
+.facts dd { margin: 0; font-family: var(--f-serif); font-size: 1.45rem; font-weight: 600; font-variant-numeric: tabular-nums; order: 1; }
 
-section { padding-block: 36px 8px; scroll-margin-top: 56px; display: grid; gap: 16px; }
-.section-head { display: grid; gap: 6px; }
-.lede { color: var(--ink-2); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+/* Kapitel */
+section { padding-block: 48px 4px; scroll-margin-top: 52px; display: grid; gap: 18px; }
+.sec-head { display: grid; gap: 8px; }
+.sec-head h2 { display: flex; gap: 14px; align-items: baseline; }
+.sec-head h2 .no { font-family: var(--f-mono); font-size: 0.95rem; font-weight: 500; color: var(--accent); }
+h3 .no { font-family: var(--f-mono); font-size: 0.82rem; font-weight: 500; color: var(--accent); margin-right: 8px; }
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 22px; min-width: 0; box-shadow: var(--shadow); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.stack-v { display: grid; gap: 14px; min-width: 0; }
 
-/* Bestes Modell */
-.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
-.best { border-color: color-mix(in srgb, var(--s-combined) 45%, var(--line)); display: grid; gap: 14px; }
+/* Abbildungen & Tabellen */
+figure { margin: 0; display: grid; gap: 14px; min-width: 0; }
+figcaption, .tcap { font-size: 0.86rem; color: var(--ink-2); max-width: 80ch; }
+figcaption b, .tcap b { font-family: var(--f-serif); font-weight: 600; color: var(--ink); margin-right: 4px; }
+
+/* Ergebnis */
+.result { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 800px) { .result { grid-template-columns: 1fr; } }
+.best { display: grid; gap: 18px; border-top: 3px solid var(--s-combined); }
 .best-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.big { display: flex; gap: 28px; flex-wrap: wrap; }
-.big .v { font-family: var(--f-display); font-size: 2.3rem; font-weight: 800; line-height: 1.1; }
-.big .k { font-size: 0.8rem; color: var(--muted); }
-.big .sd { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
-.explain { display: grid; gap: 10px; font-size: 0.92rem; color: var(--ink-2); }
-.explain strong { color: var(--ink); }
-.takeaways { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.takeaways li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.93rem; color: var(--ink-2); }
-.takeaways li b { color: var(--ink); }
-.takeaways .n { font-family: var(--f-mono); color: var(--muted); font-size: 0.8rem; padding-top: 2px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-block: 1px solid var(--rule); }
+.kpis div { padding: 14px 12px 12px 0; display: grid; gap: 2px; }
+.kpis div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+.kpis .v { font-family: var(--f-serif); font-size: clamp(1.6rem, 3.4vw, 2.2rem); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpis .sd { font-family: var(--f-sans); font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+.kpis .k { font-size: 0.78rem; color: var(--muted); }
+.explain { display: grid; gap: 10px; font-size: 0.93rem; color: var(--ink-2); }
+.explain strong { color: var(--ink); font-weight: 600; }
+.findings { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.findings li { font-size: 0.93rem; color: var(--ink-2); padding-left: 16px; position: relative; }
+.findings li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.findings li b { color: var(--ink); font-weight: 600; }
+
+/* Methodik */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; counter-reset: st; }
+.step { padding: 18px 18px 18px 0; display: grid; gap: 6px; align-content: start; position: relative; }
+.step + .step { padding-left: 18px; border-left: 1px solid var(--rule); }
+.step .no { font-family: var(--f-mono); font-size: 0.76rem; color: var(--accent); }
+.step h3 { font-size: 1rem; }
+.step p { font-size: 0.88rem; color: var(--ink-2); }
+@media (max-width: 900px) { .step + .step { border-left: 0; padding-left: 0; } .step { border-top: 1px solid var(--rule); padding-right: 12px; } }
 
 /* Legende */
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.82rem; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend .hollow { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--old); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.sub-note { color: var(--muted); }
 
 /* Balkendiagramm (HTML) */
-.hbar { display: grid; gap: 6px; }
-.hbar-row { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 12px; align-items: center; border-radius: 6px; padding: 2px 4px; }
+.hbar { display: grid; gap: 4px; }
+.hbar-row { display: grid; grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); gap: 14px; align-items: center; border-radius: 4px; padding: 3px 4px; }
 .hbar-row.clickable { cursor: pointer; }
-.hbar-row:hover { background: var(--accent-wash); }
+.hbar-row:hover { background: var(--accent-soft); }
 .hbar-label { font-size: 0.85rem; line-height: 1.25; min-width: 0; }
 .hbar-label .sub { display: block; font-size: 0.74rem; color: var(--muted); }
-.hbar-label.hl { font-weight: 650; }
+.hbar-label.hl { font-weight: 600; }
 .track { position: relative; height: 22px; }
-.track .grid-l { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line); }
-.track .zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }
-.bar { position: absolute; top: 4px; height: 14px; }
-.bar-val { position: absolute; top: 2px; font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-.hbar-axis { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 12px; padding-inline: 4px; }
+.track .grid-l { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--rule); }
+.track .zero { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--axis); }
+.bar { position: absolute; top: 5px; height: 12px; }
+.bar-val { position: absolute; top: 2px; font-size: 0.77rem; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.hbar-axis { display: grid; grid-template-columns: minmax(130px, 32%) minmax(0, 1fr); gap: 14px; padding-inline: 4px; margin-top: 4px; }
 .ticks { position: relative; height: 18px; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .axis-title { font-size: 0.75rem; color: var(--muted); text-align: right; }
 
-/* Tabelle */
+/* Tabelle (akademisch: nur horizontale Linien) */
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.87rem; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); }
+tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+th, td { text-align: left; padding: 9px 10px; white-space: nowrap; }
+td { border-bottom: 1px solid var(--rule); }
+th { font-size: 0.74rem; letter-spacing: 0.04em; color: var(--ink-2); font-weight: 600; }
+th.sortable { cursor: pointer; user-select: none; }
 th[aria-sort="ascending"]::after { content: " ↑"; }
 th[aria-sort="descending"]::after { content: " ↓"; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-tbody tr { cursor: pointer; }
-tbody tr:hover td { background: var(--accent-wash); }
-tr.is-best td { font-weight: 650; }
-.pm { color: var(--muted); font-size: 0.85em; }
-.tag { font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+tbody tr.clickable { cursor: pointer; }
+tbody tr.clickable:hover td { background: var(--accent-soft); }
+tr.is-best td { font-weight: 600; }
+tr.is-ref td:first-child::after { content: attr(data-ref); margin-left: 8px; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+.pm { color: var(--muted); font-size: 0.85em; font-weight: 400; }
+.tag { font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); font-family: var(--f-sans); font-weight: 500; }
 
-/* SVG-Charts */
-svg text { font-family: var(--f-body); }
+/* SVG */
+svg text { font-family: var(--f-sans); }
 .chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-/* Ablation / Leakage */
-.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--bg); }
-.stat .v { font-family: var(--f-display); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.stat .k { font-size: 0.78rem; color: var(--muted); }
-.ok { color: var(--good-ink); }
-.stack { display: flex; height: 26px; gap: 2px; border-radius: 6px; overflow: hidden; }
-.stack div { height: 100%; }
-.callout { font-size: 0.9rem; color: var(--ink-2); padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-wash); border-radius: 0 8px 8px 0; }
+/* Kennzahlen-Kacheln */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-block: 1px solid var(--rule); }
+.stat { display: grid; gap: 2px; padding: 12px 14px 10px 0; }
+.stat + .stat { padding-left: 14px; border-left: 1px solid var(--rule); }
+.stat .v { font-family: var(--f-serif); font-weight: 600; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.stat .k { font-size: 0.77rem; color: var(--muted); }
+@media (max-width: 520px) { .stat + .stat { border-left: 0; padding-left: 0; } }
+.ok { color: var(--good); }
+.stackbar { display: flex; height: 24px; gap: 2px; border-radius: 4px; overflow: hidden; }
+.stackbar div { height: 100%; }
+.note-box { font-size: 0.9rem; color: var(--ink-2); padding: 12px 16px; background: var(--accent-soft); border-radius: 6px; }
+.note-box b { color: var(--ink); }
 
-/* Details */
+/* Run-Explorer */
 .detail-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-select { font: inherit; font-size: 0.92rem; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--axis); background: var(--surface); color: var(--ink); max-width: 100%; }
-.metric-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+select { font: inherit; font-size: 0.92rem; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--axis); background: var(--sheet); color: var(--ink); max-width: 100%; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.79rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .feat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.feat-chips code { padding: 2px 8px; border-radius: 6px; background: var(--bg); }
-.params { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; font-size: 0.84rem; }
-.params div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed transparent; }
-.params span:first-child { color: var(--muted); font-family: var(--f-mono); font-size: 0.8rem; }
+.feat-chips code { padding: 2px 8px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); }
+.params { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 20px; font-size: 0.84rem; }
+.params div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rule); padding-block: 3px; }
+.params span:first-child { color: var(--muted); font-family: var(--f-mono); font-size: 0.79rem; }
 .params span:last-child { font-variant-numeric: tabular-nums; }
-.note { font-size: 0.85rem; color: var(--muted); }
-.warn-note { font-size: 0.85rem; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; }
+.note { font-size: 0.84rem; color: var(--muted); }
+.warn-note { font-size: 0.86rem; color: var(--ink-2); display: flex; gap: 8px; align-items: baseline; }
 .warn-note::before { content: "▲"; color: var(--warn); font-size: 0.75rem; }
 
-/* Offene Punkte */
-.todos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.todos li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
-.todos .box { width: 14px; height: 14px; border: 1.5px solid var(--axis); border-radius: 4px; margin-top: 4px; }
-.todos .src { display: block; font-size: 0.76rem; color: var(--muted); }
-
-/* Abbildungen */
-.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.fig { margin: 0; display: grid; gap: 8px; }
-.fig img { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; }
-.fig figcaption { font-size: 0.82rem; color: var(--ink-2); }
-.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.78); display: grid; place-items: center; padding: 24px; cursor: zoom-out; }
-.lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; }
+/* Anhang */
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+.figs img { width: 100%; border-radius: 4px; border: 1px solid var(--rule); background: #fff; cursor: zoom-in; display: block; }
+.lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(8, 10, 14, 0.82); display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: 4px; background: #fff; }
 
 /* Tooltip */
-#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  box-shadow: 0 6px 24px rgba(0,0,0,0.14); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.45; max-width: 280px; }
-#tip b { font-weight: 650; }
+#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16); border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; line-height: 1.45; max-width: 290px; }
+#tip b { font-weight: 600; }
 #tip .t-k { color: var(--muted); }
-footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .bar { transition: width .4s ease, left .4s ease; } }
-@media (max-width: 520px) {
-  .wrap, .nav-inner { padding-inline: 16px; }
-  .hbar-row, .hbar-axis { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); gap: 8px; }
-  .big .v { font-size: 1.9rem; }
-}
 
-/* Sprachumschalter */
-.lang { margin-left: auto; display: flex; align-items: center; gap: 2px; padding-left: 12px; flex: none; }
-.lang button { font: inherit; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; padding: 4px 9px; border-radius: 6px;
-  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
-.lang button:hover { color: var(--ink); }
-.lang button[aria-pressed="true"] { color: var(--ink); border-color: var(--axis); background: var(--surface); }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } .bar { transition: width .4s ease, left .4s ease; } }
+@media (max-width: 560px) {
+  .sheet { padding: 16px; }
+  .hbar-row, .hbar-axis { grid-template-columns: minmax(100px, 38%) minmax(0, 1fr); gap: 8px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis div:nth-child(3) { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+  .nav a .n { display: none; }
+}
 </style>
 
-<nav class="nav" aria-label="Sections">
+<nav class="nav" aria-label="Kapitel">
   <div class="nav-inner">
-    <a href="#ueberblick" data-i18n="nav.overview"></a>
-    <a href="#vergleich" data-i18n="nav.compare"></a>
-    <a href="#verlauf" data-i18n="nav.timeline"></a>
-    <a href="#ablation" data-i18n="nav.ablation"></a>
-    <a href="#leakage" data-i18n="nav.leakage"></a>
-    <a href="#details" data-i18n="nav.details"></a>
-    <a href="#offen" data-i18n="nav.todos"></a>
-    <a href="#abbildungen" data-i18n="nav.figures"></a>
+    <div class="nav-links" id="nav-links"></div>
     <div class="lang" role="group" aria-label="Sprache / Language">
       <button type="button" id="lang-de" data-lang="de">DE</button>
       <button type="button" id="lang-en" data-lang="en">EN</button>
@@ -216,110 +243,120 @@ footer { padding-top: 40px; font-size: 0.8rem; color: var(--muted); }
     <div class="eyebrow" data-i18n="head.eyebrow"></div>
     <h1 data-i18n="head.title"></h1>
     <p class="lede" data-i18n="head.lede"></p>
-    <div class="formula"><span data-i18n="head.target"></span> <b>Δlog₁₀ kcat</b> = log₁₀ kcat<sub data-i18n="head.mut"></sub> − log₁₀ kcat<sub data-i18n="head.wt"></sub></div>
-    <div class="chips" id="facts"></div>
+    <div class="target"><span class="lbl" data-i18n="head.target"></span>
+      <span>Δlog<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub> = log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.mut"></sup> − log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.wt"></sup></span></div>
+    <dl class="facts" id="facts"></dl>
   </header>
 
-  <section id="ueberblick">
-    <div class="hero">
-      <div class="panel best" id="best"></div>
-      <div class="panel">
-        <h3 style="margin-bottom:12px" data-i18n="over.keyTitle"></h3>
-        <ul class="takeaways" id="takeaways"></ul>
+  <section id="ergebnis">
+    <div class="sec-head"><h2><span class="no">1</span><span data-i18n="s1.title"></span></h2></div>
+    <div class="result">
+      <div class="sheet best" id="best"></div>
+      <div class="sheet stack-v">
+        <h3 data-i18n="s1.findings"></h3>
+        <ul class="findings" id="findings"></ul>
       </div>
     </div>
   </section>
 
+  <section id="methodik">
+    <div class="sec-head">
+      <h2><span class="no">2</span><span data-i18n="s2.title"></span></h2>
+      <p class="lede" data-i18n="s2.lede"></p>
+    </div>
+    <div class="sheet"><div class="steps" id="steps"></div></div>
+  </section>
+
   <section id="vergleich">
-    <div class="section-head">
-      <h2 data-i18n="cmp.title"></h2>
-      <p class="lede" data-i18n="cmp.lede"></p>
+    <div class="sec-head">
+      <h2><span class="no">3</span><span data-i18n="s3.title"></span></h2>
+      <p class="lede" data-i18n="s3.lede"></p>
     </div>
-    <div class="panel" style="display:grid;gap:16px">
-      <div class="legend" id="legend-sets"></div>
-      <div id="cmp-chart"></div>
+    <div class="sheet">
+      <figure>
+        <div class="legend" id="legend-sets"></div>
+        <div id="cmp-chart"></div>
+        <figcaption><b data-i18n="cap.fig1.no"></b><span data-i18n="cap.fig1"></span></figcaption>
+      </figure>
     </div>
-    <div class="panel table-wrap">
-      <table id="cmp-table"></table>
+    <div class="sheet stack-v">
+      <p class="tcap"><b data-i18n="cap.tab1.no"></b><span data-i18n="cap.tab1"></span></p>
+      <div class="table-wrap"><table id="cmp-table"></table></div>
     </div>
   </section>
 
   <section id="verlauf">
-    <div class="section-head">
-      <h2 data-i18n="tl.title"></h2>
-      <p class="lede" data-i18n="tl.lede"></p>
+    <div class="sec-head">
+      <h2><span class="no">4</span><span data-i18n="s4.title"></span></h2>
+      <p class="lede" data-i18n="s4.lede"></p>
     </div>
-    <div class="panel" style="display:grid;gap:12px">
-      <div class="legend" id="legend-timeline"></div>
-      <div id="timeline"></div>
-    </div>
-  </section>
-
-  <section id="ablation">
-    <div class="section-head">
-      <h2 data-i18n="abl.title"></h2>
-      <p class="lede" id="abl-lede"></p>
-    </div>
-    <div class="grid-2">
-      <div class="panel" style="display:grid;gap:14px">
-        <h3 data-i18n="abl.chartTitle"></h3>
-        <div id="abl-chart"></div>
-      </div>
-      <div class="panel" style="display:grid;gap:12px">
-        <h3 data-i18n="abl.resultTitle"></h3>
-        <ul class="takeaways" id="abl-takeaways"></ul>
-        <p class="note" data-i18n="abl.note"></p>
-      </div>
+    <div class="sheet">
+      <figure>
+        <div class="legend" id="legend-timeline"></div>
+        <div id="timeline"></div>
+        <figcaption><b data-i18n="cap.fig2.no"></b><span data-i18n="cap.fig2"></span></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section id="leakage">
-    <div class="section-head">
-      <h2 data-i18n="leak.title"></h2>
-      <p class="lede" data-i18n="leak.lede"></p>
+  <section id="robustheit">
+    <div class="sec-head">
+      <h2><span class="no">5</span><span data-i18n="s5.title"></span></h2>
+      <p class="lede" data-i18n="s5.lede"></p>
     </div>
-    <div class="panel" style="display:grid;gap:18px">
+    <div class="sheet stack-v">
+      <h3><span class="no">5.1</span><span data-i18n="abl.title"></span></h3>
+      <p class="note" id="abl-lede" style="max-width:none"></p>
+      <div class="grid-2">
+        <figure>
+          <div id="abl-chart"></div>
+          <figcaption><b data-i18n="cap.fig3.no"></b><span data-i18n="cap.fig3"></span></figcaption>
+        </figure>
+        <div class="stack-v">
+          <ul class="findings" id="abl-findings"></ul>
+        </div>
+      </div>
+      <div class="stack-v" style="margin-top:6px">
+        <p class="tcap"><b data-i18n="cap.tab2.no"></b><span data-i18n="cap.tab2"></span></p>
+        <div class="table-wrap"><table id="abl-table"></table></div>
+      </div>
+    </div>
+    <div class="sheet stack-v">
+      <h3><span class="no">5.2</span><span data-i18n="leak.title"></span></h3>
+      <p class="note" data-i18n="leak.lede" style="max-width:none"></p>
       <div class="stat-row" id="leak-stats"></div>
-      <div style="display:grid;gap:8px">
-        <h3 data-i18n="leak.distTitle"></h3>
-        <div class="stack" id="leak-stack" role="img"></div>
+      <figure>
+        <div class="stackbar" id="leak-stack" role="img"></div>
         <div class="legend" id="leak-legend"></div>
-      </div>
-      <div class="callout" id="leak-callout"></div>
+        <figcaption><b data-i18n="cap.fig4.no"></b><span data-i18n="cap.fig4"></span></figcaption>
+      </figure>
+      <div class="note-box" id="leak-callout"></div>
     </div>
   </section>
 
-  <section id="details">
-    <div class="section-head">
-      <h2 data-i18n="det.title"></h2>
-      <p class="lede" data-i18n="det.lede"></p>
+  <section id="runs">
+    <div class="sec-head">
+      <h2><span class="no">6</span><span data-i18n="s6.title"></span></h2>
+      <p class="lede" data-i18n="s6.lede"></p>
     </div>
-    <div class="panel" style="display:grid;gap:20px">
+    <div class="sheet" style="display:grid;gap:22px">
       <div class="detail-head">
         <label for="run-select" class="note">Run</label>
         <select id="run-select"></select>
       </div>
-      <div id="detail-body" style="display:grid;gap:22px"></div>
+      <div id="detail-body" style="display:grid;gap:24px"></div>
     </div>
   </section>
 
-  <section id="offen">
-    <div class="section-head">
-      <h2 data-i18n="todo.title"></h2>
-      <p class="lede" data-i18n="todo.lede"></p>
-    </div>
-    <div class="panel"><ul class="todos" id="todos"></ul></div>
-  </section>
-
-  <section id="abbildungen">
-    <div class="section-head">
-      <h2 data-i18n="fig.title"></h2>
-      <p class="lede" data-i18n="fig.lede"></p>
+  <section id="anhang">
+    <div class="sec-head">
+      <h2><span class="no">A</span><span data-i18n="s7.title"></span></h2>
+      <p class="lede" data-i18n="s7.lede"></p>
     </div>
     <div class="figs" id="figs"></div>
   </section>
 
-  <footer data-i18n="footer"></footer>
+  <footer><span data-i18n="footer.left"></span><span id="footer-right"></span></footer>
 </div>
 <div id="tip" hidden></div>
 
@@ -329,134 +366,164 @@ const DATA = /*__DATA__*/null;
 /* ---------- Texte ---------- */
 const I18N = {
   de: {
-    "nav.overview": "Überblick", "nav.compare": "Modellvergleich", "nav.timeline": "Verlauf", "nav.ablation": "ESM-Ablation",
-    "nav.leakage": "Leakage-Check", "nav.details": "Run-Details", "nav.todos": "Offene Punkte", "nav.figures": "Abbildungen",
-    "head.eyebrow": "Masterarbeit · Ergebnis-Dashboard",
-    "head.title": "kcat-Mutationsvorhersage",
-    "head.lede": "Wie stark verändert eine einzelne Punktmutation (z.&nbsp;B. <code>R276A</code>) die Umsatzrate eines Enzyms? Das Modell sagt die Änderung auf logarithmischer Skala vorher.",
-    "head.target": "Ziel:", "head.mut": "Mutante", "head.wt": "Wildtyp",
-    "facts": ["WT–Mutante-Paare", "Enzym-Reaktions-Gruppen", "Proteine", "CV-Folds + Test-Fold", "Runs"],
-    "over.keyTitle": "Kernaussagen",
-    "over.eyebrow": "Bestes Modell (protein-level Split)",
-    "over.r2": "Test R²", "over.rmse": "Test RMSE", "over.cv": "CV RMSE",
-    "over.explR2": (r2, pct) => `<strong>R² ${r2}</strong> heißt: Das Modell erklärt rund ${pct} % der Streuung der kcat-Änderungen auf ungesehenen Proteinen. R² = 0 entspräche „immer den Mittelwert vorhersagen“.`,
-    "over.explRmse": (rmse, f) => `<strong>RMSE ${rmse}</strong> ist in log₁₀-Einheiten. Ein typischer Fehler liegt also etwa bei Faktor ${f} in kcat.`,
-    "over.runNote": (name, date, n, p, e) => `Run <code>${name}</code> vom ${date} · ${n} Features (${p} Physchem + ${e} ESM)`,
-    "over.tk": (p, e, b, esm, old, med, sd) => [
-      `<b>Combined gewinnt.</b> Physchem allein erreicht R² ${p}, ESM-2 allein ${e}, beide zusammen ${b}.`,
-      `<b>ESM-2 trägt den Großteil des Signals.</b> Im Combined-Modell entfallen ${esm} % der Feature-Wichtigkeit auf ESM-Komponenten.`,
-      `<b>Der alte Split war geschönt.</b> Mit within-group Split lag R² bei ${old}. Auf ungesehenen Proteinen fiel er auf etwa 0.`,
-      `<b>Kein verstecktes Leakage.</b> Median-Ähnlichkeit Test → Train: ${med} (5-mer Jaccard).`,
-      `<b>Große Streuung zwischen Folds</b> (CV-RMSE ± ${sd}). Wie gut das Modell ist, hängt stark davon ab, welche Proteine im Test landen.`],
-    "set.physchem": "handgemachte Features (BLOSUM, Ladung, SASA …)", "set.esm": "Protein-Sprachmodell-Embeddings", "set.combined": "Physchem + ESM-2",
+    nav: [["ergebnis", "1", "Ergebnis"], ["methodik", "2", "Methodik"], ["vergleich", "3", "Modellvergleich"], ["verlauf", "4", "Entwicklung"],
+          ["robustheit", "5", "Robustheit"], ["runs", "6", "Run-Explorer"], ["anhang", "A", "Anhang"]],
+    "head.eyebrow": "Masterarbeit · Ergebnisübersicht",
+    "head.title": "Vorhersage von kcat-Änderungen durch Punktmutationen",
+    "head.lede": "Wie stark verändert eine einzelne Aminosäure-Substitution (z.&nbsp;B. <code>R276A</code>) die Wechselzahl <i>k</i><sub>cat</sub> eines Enzyms? Untersucht wird, wie gut sich diese Änderung aus physikochemischen, strukturellen und sprachmodellbasierten Merkmalen vorhersagen lässt – getestet auf Proteinen, die das Modell nie gesehen hat.",
+    "head.target": "Zielgröße", "head.mut": "Mut", "head.wt": "WT",
+    facts: ["WT–Mutante-Paare", "Enzym–Reaktions-Gruppen", "Proteine", "CV-Folds + Test-Fold", "dokumentierte Runs"],
+    "s1.title": "Zentrales Ergebnis", "s1.findings": "Kernaussagen",
+    "best.eyebrow": "Bestes Modell · protein-level Split",
+    "best.r2": "Test R²", "best.rmse": "Test RMSE", "best.cv": "CV RMSE (5 Folds)",
+    "best.explR2": (r2, pct) => `<strong>R² = ${r2}:</strong> Das Modell erklärt rund ${pct} % der Varianz der kcat-Änderungen auf ungesehenen Proteinen. R² = 0 entspräche der konstanten Vorhersage des Mittelwerts.`,
+    "best.explRmse": (rmse, f) => `<strong>RMSE = ${rmse}</strong> in log<sub>10</sub>-Einheiten: Ein typischer Vorhersagefehler entspricht etwa dem Faktor ${f} in <i>k</i><sub>cat</sub>.`,
+    "best.run": (name, date, n, p, e) => `Run <code>${name}</code> vom ${date} · ${n} Merkmale (${p} physikochemisch/strukturell + ${e} ESM-2)`,
+    findings: (p, e, b, esm, old, med, sd) => [
+      `<b>Die Kombination beider Merkmalsgruppen ist am besten.</b> Test-R²: Physchem ${p}, ESM-2 ${e}, Combined ${b}.`,
+      `<b>ESM-2-Embeddings tragen den Großteil des Signals.</b> Im Combined-Modell entfallen ${esm} % der Feature-Importance auf ESM-Komponenten.`,
+      `<b>Der ursprüngliche within-group Split überschätzte die Güte.</b> R² ${old} sank nach Umstellung auf den protein-level Split auf nahezu 0.`,
+      `<b>Kein Hinweis auf verdecktes Leakage.</b> Mediane maximale Sequenzähnlichkeit Test → Train: ${med} (5-mer Jaccard).`,
+      `<b>Hohe Varianz zwischen den Folds</b> (CV-RMSE ± ${sd}). Die Güte hängt stark davon ab, welche Proteine im Testset liegen.`],
+    "s2.title": "Methodik", "s2.lede": "Von der kcat-Datenbank zur Vorhersage in vier Schritten.",
+    steps: [
+      ["Datensatz", "8&nbsp;312 kcat-Messungen. Wildtyp und Punktmutante desselben Enzyms und derselben Reaktion werden zu Paaren verknüpft; Zielgröße ist die Differenz der log<sub>10</sub>-Werte."],
+      ["Merkmale", "<b>Physchem:</b> BLOSUM62, Konservierung im Sequenzfenster, Ladung, relative Position, SASA und Sekundärstruktur aus AlphaFold2.<br><b>ESM-2:</b> Embeddings (650M, Mean-Pooling), Differenz WT → Mutante, PCA auf 50 Komponenten."],
+      ["Validierung", "Protein-level Split: Alle Paare eines Proteins liegen im selben Fold. Fünf Folds für Kreuzvalidierung und Tuning, ein separater Test-Fold mit 169 Proteinen."],
+      ["Modell", "Gradient Boosting (XGBoost), Hyperparameter je Merkmalsgruppe mit Optuna optimiert. Ein MLP dient als Vergleich."]],
+    "set.physchem": "physikochemisch & strukturell", "set.esm": "Protein-Sprachmodell", "set.combined": "Physchem + ESM-2",
     "legend.old": "within-group Split (Leakage)",
-    "cmp.title": "Modellvergleich",
-    "cmp.lede": "Alle Runs mit protein-level Split, also auf Proteinen getestet, die das Modell nie gesehen hat. Sortiert nach Test-R². Ein Klick auf eine Zeile öffnet die Details.",
-    "cmp.fromLog": "aus log.md",
-    "cmp.cols": ["Modell", "Typ", "Datum", "CV RMSE", "Test RMSE", "Test R²", "Test MAE"],
-    "tl.title": "Verlauf aller Runs",
-    "tl.lede": "Test-R² in zeitlicher Reihenfolge. Die frühen Runs (grau) nutzten einen within-group Split. Dabei landeten Mutanten desselben Proteins in Training und Test, deshalb wirken sie besser, als sie sind.",
-    "tl.switch": "Umstellung auf protein-level Split", "tl.within": "within-group", "tl.best": "bestes", "tl.leak": "Leakage",
+    "s3.title": "Modellvergleich",
+    "s3.lede": "Alle Modelle mit protein-level Split, ausgewertet auf dem Test-Fold mit ungesehenen Proteinen. Ein Klick auf einen Balken oder eine Tabellenzeile öffnet die Details im Run-Explorer.",
+    "cap.fig1.no": "Abb. 1", "cap.fig1": "Bestimmtheitsmaß R² auf dem Test-Fold je Modell, absteigend sortiert. Farbe = Merkmalsgruppe.",
+    "cap.tab1.no": "Tab. 1", "cap.tab1": "Kennzahlen aller Modelle mit protein-level Split. CV-RMSE als Mittelwert ± Standardabweichung über 5 Folds. Spaltenköpfe sind sortierbar.",
+    cols: ["Modell", "Typ", "Merkmale", "Datum", "CV RMSE", "Test RMSE", "Test MAE", "Test R²"],
+    notebook: "Notebook",
+    "s4.title": "Entwicklung der Experimente",
+    "s4.lede": "Die frühen Runs nutzten einen within-group Split: Mutanten desselben Proteins lagen in Training und Test. Die so gemessene Güte war durch Protein-Leakage überhöht. Nach Umstellung auf den protein-level Split fiel R² zunächst auf nahe 0 und stieg durch ESM-2-Merkmale wieder an.",
+    "cap.fig2.no": "Abb. 2", "cap.fig2": "Test-R² aller Runs in chronologischer Reihenfolge. Hohle Kreise: within-group Split, nicht mit den übrigen Werten vergleichbar.",
+    "tl.switch": "protein-level Split", "tl.within": "within-group Split", "tl.best": "bestes Modell", "tl.leak": "überschätzt",
     "tip.split": s => s === "protein" ? "protein-level Split" : "within-group Split",
+    "s5.title": "Robustheit", "s5.lede": "Zwei Kontrollen: ob die ESM-Konfiguration optimal gewählt ist und ob der Split tatsächlich unabhängige Proteine trennt.",
     "abl.title": "ESM-Ablation",
-    "abl.lede": d => `Getestet am ${d}: Bringt Max-Pooling statt Mean-Pooling oder PCA-100 statt PCA-50 mehr Signal aus den ESM-2-Embeddings?`,
-    "abl.chartTitle": "Test-R² je Variante", "abl.resultTitle": "Ergebnis", "abl.ref": "Referenz",
-    "abl.tk": [
-      "<b>Mean-Pooling + PCA-50 bleibt die beste Wahl.</b> Keine Variante schlägt sie.",
-      "<b>Max-Pooling schadet</b> vor allem dem ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal steckt im Durchschnitt aller Token.",
-      "<b>PCA-100 bringt nichts.</b> Die zusätzlichen Komponenten erklären mehr Varianz, aber kein zusätzliches Mutationssignal.",
-      "<b>Combined schlägt ESM-only</b> in allen drei Varianten."],
-    "abl.note": "Alle Varianten mit denselben Hyperparametern (<code>best_params_combined.json</code>), damit nur die Embedding-Änderung wirkt.",
+    "abl.lede": d => `Durchgeführt am ${d}. Liefert Max-Pooling statt Mean-Pooling oder PCA-100 statt PCA-50 mehr Signal aus den ESM-2-Embeddings? Alle Varianten verwenden dieselben Hyperparameter, sodass nur die Embedding-Konfiguration variiert.`,
+    "abl.ref": "Referenz",
+    "abl.findings": [
+      "<b>Mean-Pooling mit PCA-50 bleibt die beste Konfiguration.</b> Keine Variante übertrifft sie.",
+      "<b>Max-Pooling verschlechtert</b> vor allem das ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal ist über alle Token verteilt.",
+      "<b>PCA-100 bringt keinen Gewinn.</b> Die zusätzlichen Komponenten erklären Varianz, aber kein zusätzliches Mutationssignal.",
+      "<b>Combined übertrifft ESM-only</b> in allen drei Varianten."],
+    "cap.fig3.no": "Abb. 3", "cap.fig3": "Test-R² je Embedding-Variante. Fett: Referenzkonfiguration.",
+    "cap.tab2.no": "Tab. 2", "cap.tab2": "Ergebnisse der ESM-Ablation (Hyperparameter aus <code>best_params_combined.json</code>).",
+    ablCols: ["Variante", "Merkmalsgruppe", "Merkmale", "CV RMSE", "Test RMSE", "Test R²"],
     "leak.title": "Leakage-Check",
-    "leak.lede": "Ähneln Test-Proteine heimlich den Trainings-Proteinen? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen berechnet.",
-    "leak.stats": ["gemeinsame Proteine Train ∩ Test", "Median max. Jaccard", "Test-Proteine klar entfernt (< 0.3)", "Proteine Train / Test"],
-    "leak.distTitle": "Test-Proteine nach Ähnlichkeit zum Trainingsset",
-    "leak.bins": ["< 0.3 · entfernt", "0.3–0.5 · moderat", "≥ 0.5 · evtl. homolog"],
+    "leak.lede": "Ähneln Test-Proteine verdeckt den Trainings-Proteinen, etwa als Homologe? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen bestimmt.",
+    leakStats: ["Proteine in Train ∩ Test", "Median der max. Jaccard-Ähnlichkeit", "Test-Proteine klar unähnlich (< 0.3)", "Proteine Train / Test"],
+    leakBins: ["< 0.3 · unähnlich", "0.3–0.5 · moderat", "≥ 0.5 · möglicherweise homolog"],
     "leak.binTip": (n, total, pct) => `${n} von ${total} Test-Proteinen (${pct} %)`,
-    "leak.callout": (n, v) => `Der Split ist sauber: Kein Protein liegt in Train und Test zugleich. Die ${n} ähnlicheren Test-Proteine (davon ${v} mit Jaccard &gt; 0.8) sind wahrscheinlich Homologe aus anderen Organismen und kein Fehler im Split.`,
-    "det.title": "Run-Details", "det.lede": "Einzelner Run mit CV-Folds, Feature-Wichtigkeit und Hyperparametern.",
-    "det.groups": ["Protein-level Split", "Within-group Split (alt)"],
+    "cap.fig4.no": "Abb. 4", "cap.fig4": "Verteilung der Test-Proteine nach maximaler Sequenzähnlichkeit zum Trainingsset.",
+    "leak.callout": (n, v) => `<b>Der Split ist sauber.</b> Kein Protein liegt zugleich in Train und Test. Die ${n} ähnlicheren Test-Proteine (davon ${v} mit Jaccard &gt; 0.8) sind vermutlich Homologe aus anderen Organismen und kein Fehler im Split.`,
+    "s6.title": "Run-Explorer", "s6.lede": "Einzelne Runs im Detail: Fehler je CV-Fold, Feature-Importance, verwendete Merkmale und Hyperparameter.",
+    detGroups: ["Protein-level Split", "Within-group Split (historisch)"],
     "det.mutmut": "inkl. Mut→Mut-Paare", "det.testPairs": "Test-Paare", "det.pairs": "Paare",
-    "det.oldWarn": "Alter Split mit Protein-Leakage. Die Zahlen sind nicht mit den aktuellen Runs vergleichbar.",
-    "det.logOnly": "Für diesen Run gibt es nur die Kennzahlen aus <code>experiments/log.md</code>, kein Run-JSON.",
-    "det.folds": "RMSE je CV-Fold", "det.foldsNote": "Die Folds enthalten unterschiedliche Proteine, daher die Streuung.",
-    "det.imp": n => `Feature-Wichtigkeit (Top ${n})`, "det.espShare": p => `ESM gesamt: ${p} %`, "det.esmComp": "ESM-Komponente",
-    "det.physFeat": "Physchem-Features", "det.feat": "Features", "det.esmCols": n => `${n} ESM-Spalten`, "det.esmColsPca": n => `${n} ESM-Spalten (PCA)`,
-    "det.params": "Hyperparameter", "det.testFold": "Test-Fold", "det.share": "Anteil", "det.impTip": p => `${p} % der Gesamt-Wichtigkeit`,
-    "todo.title": "Offene Punkte", "todo.lede": "Alle nicht abgehakten Next Steps aus <code>experiments/log.md</code>.", "todo.none": "Keine offenen Punkte im Log.",
-    "fig.title": "Abbildungen", "fig.lede": "Plots aus <code>reports/figures/</code>. Zum Vergrößern anklicken.",
-    "fig.cap": {
-      "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE und R² im Vergleich",
-      "esm_pred_vs_actual.png": "Vorhersage gegen gemessenen Wert (Test-Set)",
-      "esm_ablation.png": "ESM-Ablation: Pooling und PCA-Dimension",
+    "det.oldWarn": "Historischer Run mit within-group Split (Protein-Leakage). Die Werte sind nicht mit den aktuellen Runs vergleichbar.",
+    "det.logOnly": "Für diesen Run liegen nur die zusammengefassten Kennzahlen aus dem Experiment-Protokoll vor.",
+    "det.folds": "RMSE je Fold", "det.foldsNote": "Die Folds enthalten unterschiedliche Proteine; daraus ergibt sich die Streuung.",
+    "det.imp": n => `Feature-Importance (Top ${n})`, "det.esmShare": p => `ESM gesamt: ${p} %`, "det.esmComp": "ESM-Komponente",
+    "det.physFeat": "Physikochemische und strukturelle Merkmale", "det.feat": "Merkmale", "det.esmCols": n => `${n} ESM-Komponenten`,
+    "det.params": "Hyperparameter", "det.testFold": "Test-Fold", "det.share": "Anteil", "det.impTip": p => `${p} % der gesamten Importance`,
+    "s7.title": "Anhang: Abbildungen", "s7.lede": "Ergänzende Plots aus den Experimenten. Zum Vergrößern anklicken.",
+    figPrefix: "Abb. A",
+    figCap: {
+      "esm_comparison.png": "Physchem, ESM-2 und Combined im Vergleich (RMSE und R²)",
+      "esm_pred_vs_actual.png": "Vorhersage gegen Messwert auf dem Test-Fold",
+      "esm_ablation.png": "ESM-Ablation: Pooling-Methode und PCA-Dimension",
       "sequence_similarity_leakage_check.png": "Sequenzähnlichkeit Test → Train (5-mer Jaccard)",
-      "tuning_physchem.png": "Optuna-Tuning: Physchem", "tuning_esm.png": "Optuna-Tuning: ESM-2", "tuning_combined.png": "Optuna-Tuning: Combined"},
-    "footer": "Erzeugt mit <code>python scripts/build_dashboard.py</code> aus <code>experiments/runs/*.json</code> und <code>experiments/log.md</code>.",
+      "tuning_physchem.png": "Hyperparameter-Optimierung mit Optuna: Physchem",
+      "tuning_esm.png": "Hyperparameter-Optimierung mit Optuna: ESM-2",
+      "tuning_combined.png": "Hyperparameter-Optimierung mit Optuna: Combined"},
+    "footer.left": "Masterarbeit · Vorhersage von Δlog<sub>10</sub> <i>k</i><sub>cat</sub> aus Punktmutationen",
+    "footer.right": d => `Stand: ${d}`,
   },
   en: {
-    "nav.overview": "Overview", "nav.compare": "Model comparison", "nav.timeline": "Timeline", "nav.ablation": "ESM ablation",
-    "nav.leakage": "Leakage check", "nav.details": "Run details", "nav.todos": "Open items", "nav.figures": "Figures",
-    "head.eyebrow": "Master's thesis · Results dashboard",
-    "head.title": "kcat Mutation Prediction",
-    "head.lede": "How much does a single point mutation (e.g. <code>R276A</code>) change an enzyme's turnover rate? The model predicts that change on a log scale.",
-    "head.target": "Target:", "head.mut": "mutant", "head.wt": "wild type",
-    "facts": ["WT–mutant pairs", "enzyme–reaction groups", "proteins", "CV folds + test fold", "runs"],
-    "over.keyTitle": "Key findings",
-    "over.eyebrow": "Best model (protein-level split)",
-    "over.r2": "Test R²", "over.rmse": "Test RMSE", "over.cv": "CV RMSE",
-    "over.explR2": (r2, pct) => `<strong>R² ${r2}</strong> means the model explains about ${pct} % of the variance in kcat changes on unseen proteins. R² = 0 would equal "always predict the mean".`,
-    "over.explRmse": (rmse, f) => `<strong>RMSE ${rmse}</strong> is in log₁₀ units, so a typical error is roughly a factor of ${f} in kcat.`,
-    "over.runNote": (name, date, n, p, e) => `Run <code>${name}</code> from ${date} · ${n} features (${p} physchem + ${e} ESM)`,
-    "over.tk": (p, e, b, esm, old, med, sd) => [
-      `<b>Combined wins.</b> Physchem alone reaches R² ${p}, ESM-2 alone ${e}, both together ${b}.`,
-      `<b>ESM-2 carries most of the signal.</b> In the combined model, ${esm} % of feature importance goes to ESM components.`,
-      `<b>The old split was inflated.</b> With the within-group split R² was ${old}. On unseen proteins it dropped to about 0.`,
-      `<b>No hidden leakage.</b> Median similarity test → train: ${med} (5-mer Jaccard).`,
-      `<b>Large spread between folds</b> (CV RMSE ± ${sd}). Performance depends heavily on which proteins end up in the test set.`],
-    "set.physchem": "hand-crafted features (BLOSUM, charge, SASA …)", "set.esm": "protein language model embeddings", "set.combined": "Physchem + ESM-2",
+    nav: [["ergebnis", "1", "Result"], ["methodik", "2", "Method"], ["vergleich", "3", "Comparison"], ["verlauf", "4", "Progression"],
+          ["robustheit", "5", "Robustness"], ["runs", "6", "Run explorer"], ["anhang", "A", "Appendix"]],
+    "head.eyebrow": "Master's thesis · Results overview",
+    "head.title": "Predicting kcat Changes from Point Mutations",
+    "head.lede": "How much does a single amino-acid substitution (e.g. <code>R276A</code>) change an enzyme's turnover number <i>k</i><sub>cat</sub>? This work examines how well that change can be predicted from physicochemical, structural and language-model features, tested on proteins the model has never seen.",
+    "head.target": "Target", "head.mut": "mut", "head.wt": "WT",
+    facts: ["WT–mutant pairs", "enzyme–reaction groups", "proteins", "CV folds + test fold", "documented runs"],
+    "s1.title": "Main result", "s1.findings": "Key findings",
+    "best.eyebrow": "Best model · protein-level split",
+    "best.r2": "Test R²", "best.rmse": "Test RMSE", "best.cv": "CV RMSE (5 folds)",
+    "best.explR2": (r2, pct) => `<strong>R² = ${r2}:</strong> the model explains about ${pct} % of the variance in kcat changes on unseen proteins. R² = 0 would equal always predicting the mean.`,
+    "best.explRmse": (rmse, f) => `<strong>RMSE = ${rmse}</strong> in log<sub>10</sub> units: a typical prediction error is roughly a factor of ${f} in <i>k</i><sub>cat</sub>.`,
+    "best.run": (name, date, n, p, e) => `Run <code>${name}</code> from ${date} · ${n} features (${p} physicochemical/structural + ${e} ESM-2)`,
+    findings: (p, e, b, esm, old, med, sd) => [
+      `<b>Combining both feature groups works best.</b> Test R²: physchem ${p}, ESM-2 ${e}, combined ${b}.`,
+      `<b>ESM-2 embeddings carry most of the signal.</b> In the combined model, ${esm} % of feature importance goes to ESM components.`,
+      `<b>The original within-group split overestimated performance.</b> R² ${old} dropped to almost 0 after switching to the protein-level split.`,
+      `<b>No sign of hidden leakage.</b> Median maximum sequence similarity test → train: ${med} (5-mer Jaccard).`,
+      `<b>High variance between folds</b> (CV RMSE ± ${sd}). Performance depends strongly on which proteins end up in the test set.`],
+    "s2.title": "Method", "s2.lede": "From the kcat database to a prediction in four steps.",
+    steps: [
+      ["Dataset", "8,312 kcat measurements. Wild type and point mutant of the same enzyme and reaction are linked into pairs; the target is the difference of their log<sub>10</sub> values."],
+      ["Features", "<b>Physchem:</b> BLOSUM62, conservation in a sequence window, charge, relative position, SASA and secondary structure from AlphaFold2.<br><b>ESM-2:</b> embeddings (650M, mean pooling), difference WT → mutant, PCA to 50 components."],
+      ["Validation", "Protein-level split: all pairs of a protein share one fold. Five folds for cross-validation and tuning, one held-out test fold with 169 proteins."],
+      ["Model", "Gradient boosting (XGBoost), hyperparameters tuned per feature group with Optuna. An MLP serves as a comparison."]],
+    "set.physchem": "physicochemical & structural", "set.esm": "protein language model", "set.combined": "Physchem + ESM-2",
     "legend.old": "within-group split (leakage)",
-    "cmp.title": "Model comparison",
-    "cmp.lede": "All runs with the protein-level split, i.e. tested on proteins the model has never seen. Sorted by test R². Click a row to open its details.",
-    "cmp.fromLog": "from log.md",
-    "cmp.cols": ["Model", "Type", "Date", "CV RMSE", "Test RMSE", "Test R²", "Test MAE"],
-    "tl.title": "All runs over time",
-    "tl.lede": "Test R² in chronological order. The early runs (grey) used a within-group split, which put mutants of the same protein into both training and test. That is why they look better than they are.",
-    "tl.switch": "Switch to protein-level split", "tl.within": "within-group", "tl.best": "best", "tl.leak": "leakage",
+    "s3.title": "Model comparison",
+    "s3.lede": "All models with the protein-level split, evaluated on the test fold of unseen proteins. Click a bar or table row to open its details in the run explorer.",
+    "cap.fig1.no": "Fig. 1", "cap.fig1": "Coefficient of determination R² on the test fold per model, sorted descending. Colour = feature group.",
+    "cap.tab1.no": "Table 1", "cap.tab1": "Metrics of all models with the protein-level split. CV RMSE as mean ± standard deviation over 5 folds. Column headers are sortable.",
+    cols: ["Model", "Type", "Features", "Date", "CV RMSE", "Test RMSE", "Test MAE", "Test R²"],
+    notebook: "notebook",
+    "s4.title": "Progression of experiments",
+    "s4.lede": "Early runs used a within-group split, which placed mutants of the same protein in both training and test. The measured performance was inflated by protein leakage. After switching to the protein-level split, R² first fell to near 0 and then recovered with ESM-2 features.",
+    "cap.fig2.no": "Fig. 2", "cap.fig2": "Test R² of all runs in chronological order. Hollow circles: within-group split, not comparable to the other values.",
+    "tl.switch": "protein-level split", "tl.within": "within-group split", "tl.best": "best model", "tl.leak": "inflated",
     "tip.split": s => s === "protein" ? "protein-level split" : "within-group split",
+    "s5.title": "Robustness", "s5.lede": "Two checks: whether the ESM configuration is the right choice, and whether the split really separates independent proteins.",
     "abl.title": "ESM ablation",
-    "abl.lede": d => `Tested on ${d}: does max pooling instead of mean pooling, or PCA-100 instead of PCA-50, extract more signal from the ESM-2 embeddings?`,
-    "abl.chartTitle": "Test R² per variant", "abl.resultTitle": "Result", "abl.ref": "reference",
-    "abl.tk": [
-      "<b>Mean pooling + PCA-50 remains the best choice.</b> No variant beats it.",
-      "<b>Max pooling hurts</b>, mainly the ESM-only model (R² 0.120 → 0.102). The mutation signal lives in the average over all tokens.",
-      "<b>PCA-100 adds nothing.</b> The extra components explain more variance but no additional mutation signal.",
+    "abl.lede": d => `Run on ${d}. Does max pooling instead of mean pooling, or PCA-100 instead of PCA-50, extract more signal from the ESM-2 embeddings? All variants use the same hyperparameters, so only the embedding configuration changes.`,
+    "abl.ref": "reference",
+    "abl.findings": [
+      "<b>Mean pooling with PCA-50 remains the best configuration.</b> No variant beats it.",
+      "<b>Max pooling hurts</b>, mainly the ESM-only model (R² 0.120 → 0.102). The mutation signal is spread across all tokens.",
+      "<b>PCA-100 adds nothing.</b> The extra components explain variance but no additional mutation signal.",
       "<b>Combined beats ESM-only</b> in all three variants."],
-    "abl.note": "All variants use the same hyperparameters (<code>best_params_combined.json</code>) so that only the embedding change has an effect.",
+    "cap.fig3.no": "Fig. 3", "cap.fig3": "Test R² per embedding variant. Bold: reference configuration.",
+    "cap.tab2.no": "Table 2", "cap.tab2": "Results of the ESM ablation (hyperparameters from <code>best_params_combined.json</code>).",
+    ablCols: ["Variant", "Feature group", "Features", "CV RMSE", "Test RMSE", "Test R²"],
     "leak.title": "Leakage check",
-    "leak.lede": "Are test proteins secretly similar to training proteins? For each test protein, the highest 5-mer Jaccard similarity to any training protein is computed.",
-    "leak.stats": ["shared proteins train ∩ test", "median max. Jaccard", "test proteins clearly distant (< 0.3)", "proteins train / test"],
-    "leak.distTitle": "Test proteins by similarity to the training set",
-    "leak.bins": ["< 0.3 · distant", "0.3–0.5 · moderate", "≥ 0.5 · possibly homologous"],
+    "leak.lede": "Are test proteins secretly similar to training proteins, e.g. as homologs? For each test protein, the highest 5-mer Jaccard similarity to any training protein is computed.",
+    leakStats: ["proteins in train ∩ test", "median of max. Jaccard similarity", "test proteins clearly dissimilar (< 0.3)", "proteins train / test"],
+    leakBins: ["< 0.3 · dissimilar", "0.3–0.5 · moderate", "≥ 0.5 · possibly homologous"],
     "leak.binTip": (n, total, pct) => `${n} of ${total} test proteins (${pct} %)`,
-    "leak.callout": (n, v) => `The split is clean: no protein appears in both train and test. The ${n} more similar test proteins (${v} of them with Jaccard &gt; 0.8) are most likely homologs from other organisms, not a split error.`,
-    "det.title": "Run details", "det.lede": "A single run with CV folds, feature importance and hyperparameters.",
-    "det.groups": ["Protein-level split", "Within-group split (old)"],
+    "cap.fig4.no": "Fig. 4", "cap.fig4": "Distribution of test proteins by maximum sequence similarity to the training set.",
+    "leak.callout": (n, v) => `<b>The split is clean.</b> No protein appears in both train and test. The ${n} more similar test proteins (${v} of them with Jaccard &gt; 0.8) are most likely homologs from other organisms, not a split error.`,
+    "s6.title": "Run explorer", "s6.lede": "Individual runs in detail: error per CV fold, feature importance, features used and hyperparameters.",
+    detGroups: ["Protein-level split", "Within-group split (historical)"],
     "det.mutmut": "incl. mut→mut pairs", "det.testPairs": "test pairs", "det.pairs": "pairs",
-    "det.oldWarn": "Old split with protein leakage. These numbers are not comparable to the current runs.",
-    "det.logOnly": "Only the metrics from <code>experiments/log.md</code> exist for this run, no run JSON.",
-    "det.folds": "RMSE per CV fold", "det.foldsNote": "Each fold holds different proteins, hence the spread.",
-    "det.imp": n => `Feature importance (top ${n})`, "det.espShare": p => `ESM total: ${p} %`, "det.esmComp": "ESM component",
-    "det.physFeat": "Physchem features", "det.feat": "Features", "det.esmCols": n => `${n} ESM columns`, "det.esmColsPca": n => `${n} ESM columns (PCA)`,
+    "det.oldWarn": "Historical run with within-group split (protein leakage). These values are not comparable to the current runs.",
+    "det.logOnly": "Only the summary metrics from the experiment log exist for this run.",
+    "det.folds": "RMSE per fold", "det.foldsNote": "Each fold holds different proteins, hence the spread.",
+    "det.imp": n => `Feature importance (top ${n})`, "det.esmShare": p => `ESM total: ${p} %`, "det.esmComp": "ESM component",
+    "det.physFeat": "Physicochemical and structural features", "det.feat": "Features", "det.esmCols": n => `${n} ESM components`,
     "det.params": "Hyperparameters", "det.testFold": "Test fold", "det.share": "Share", "det.impTip": p => `${p} % of total importance`,
-    "todo.title": "Open items", "todo.lede": "All unchecked next steps from <code>experiments/log.md</code> (in the language they were written in).", "todo.none": "No open items in the log.",
-    "fig.title": "Figures", "fig.lede": "Plots from <code>reports/figures/</code>. Click to enlarge.",
-    "fig.cap": {
-      "esm_comparison.png": "Physchem vs. ESM-2 vs. Combined: RMSE and R² compared",
-      "esm_pred_vs_actual.png": "Predicted vs. measured (test set)",
-      "esm_ablation.png": "ESM ablation: pooling and PCA dimension",
+    "s7.title": "Appendix: figures", "s7.lede": "Supplementary plots from the experiments. Click to enlarge.",
+    figPrefix: "Fig. A",
+    figCap: {
+      "esm_comparison.png": "Physchem, ESM-2 and combined compared (RMSE and R²)",
+      "esm_pred_vs_actual.png": "Predicted vs. measured on the test fold",
+      "esm_ablation.png": "ESM ablation: pooling method and PCA dimension",
       "sequence_similarity_leakage_check.png": "Sequence similarity test → train (5-mer Jaccard)",
-      "tuning_physchem.png": "Optuna tuning: Physchem", "tuning_esm.png": "Optuna tuning: ESM-2", "tuning_combined.png": "Optuna tuning: Combined"},
-    "footer": "Generated with <code>python scripts/build_dashboard.py</code> from <code>experiments/runs/*.json</code> and <code>experiments/log.md</code>.",
+      "tuning_physchem.png": "Hyperparameter optimisation with Optuna: physchem",
+      "tuning_esm.png": "Hyperparameter optimisation with Optuna: ESM-2",
+      "tuning_combined.png": "Hyperparameter optimisation with Optuna: combined"},
+    "footer.left": "Master's thesis · Predicting Δlog<sub>10</sub> <i>k</i><sub>cat</sub> from point mutations",
+    "footer.right": d => `As of ${d}`,
   },
 };
 let lang = "de";
@@ -471,7 +538,7 @@ const SET = {
 
 const f3 = v => v == null ? "–" : v.toFixed(3);
 const f2 = v => v == null ? "–" : v.toFixed(2);
-const fmtDate = s => { const [y, m, d] = s.split("-"); return lang === "de" ? `${d}.${m}.${y.slice(2)}` : `${y}-${m}-${d}`; };
+const fmtDate = s => { const [y, m, d] = s.split("-"); return lang === "de" ? `${d}.${m}.${y}` : `${y}-${m}-${d}`; };
 const shortDate = s => { const [, m, d] = s.split("-"); return lang === "de" ? `${d}.${m}.` : `${m}/${d}`; };
 const num = n => n.toLocaleString(lang === "de" ? "de-DE" : "en-US");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -485,6 +552,7 @@ const byR2 = (a, b) => b.test.r2 - a.test.r2;
 const best = protein.slice().sort(byR2)[0];
 const bestOf = set => protein.filter(r => r.feature_set === set && r.model === "XGBoost").sort(byR2)[0];
 const oldBest = runs.filter(r => r.split === "within").sort(byR2)[0];
+const runLabel = r => r.label;
 
 /* ---------- Tooltip ---------- */
 const tip = $("tip");
@@ -501,11 +569,11 @@ function bindTip(el, html) {
   el.addEventListener("mousemove", e => showTip(typeof html === "function" ? html() : html, e));
   el.addEventListener("mouseleave", hideTip);
 }
-const runTip = r => `<b>${esc(r.label)}</b><br><span class="t-k">${esc(r.model)} · ${fmtDate(r.date)} · ${t("tip.split")(r.split)}</span><br>
+const runTip = r => `<b>${esc(runLabel(r))}</b><br><span class="t-k">${esc(r.model)} · ${fmtDate(r.date)} · ${t("tip.split")(r.split)}</span><br>
     Test R² <b>${f3(r.test.r2)}</b> · Test RMSE <b>${f3(r.test.rmse)}</b><br>
-    CV RMSE ${f3(r.cv.rmse)} <span class="t-k">± ${f3(r.cv.rmse_sd)}</span><br><span class="t-k mono">${esc(r.run_name)}</span>`;
+    CV RMSE ${f3(r.cv.rmse)} <span class="t-k">± ${f3(r.cv.rmse_sd)}</span>`;
 
-/* ---------- Balkendiagramm ---------- */
+/* ---------- Horizontales Balkendiagramm ---------- */
 function hbar(el, rows, opt) {
   const [lo, hi] = opt.domain, pct = v => (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo) * 100;
   const z = pct(Math.max(lo, 0));
@@ -530,49 +598,56 @@ function hbar(el, rows, opt) {
   });
 }
 
-function openRun(id) { $("run-select").value = id; renderDetail(id); $("details").scrollIntoView(); }
+function openRun(id) { $("run-select").value = id; renderDetail(id); $("runs").scrollIntoView(); }
 
 /* ---------- Abschnitte ---------- */
 function renderStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("nav-links").innerHTML = t("nav").map(([id, n, label]) => `<a href="#${id}"><span class="n">${n}</span>${label}</a>`).join("");
+  bindNav();
+  $("footer-right").textContent = DATA.generated ? t("footer.right")(fmtDate(DATA.generated)) : "";
 }
 
 function renderFacts() {
   const L = DATA.leakage, labels = t("facts");
-  const vals = [num(6221), num(1366), String(L.train_proteins + L.test_proteins), "5 + 1", String(runs.length)];
-  $("facts").innerHTML = vals.map((v, i) => `<span class="chip"><b>${v}</b> ${labels[i]}</span>`).join("");
+  const vals = [num(6221), num(1366), num(L.train_proteins + L.test_proteins), "5 + 1", String(runs.length)];
+  $("facts").innerHTML = vals.map((v, i) => `<div><dt>${labels[i]}</dt><dd>${v}</dd></div>`).join("");
 }
 
-function renderHero() {
+function renderResult() {
   const p = bestOf("physchem"), e = bestOf("esm");
   $("best").innerHTML = `
-    <div class="eyebrow">${t("over.eyebrow")}</div>
-    <div class="best-name"><span class="dot" style="background:${SET[best.feature_set].color}"></span><h2>${esc(best.label)}</h2><span class="tag">${esc(best.model)}</span></div>
-    <div class="big">
-      <div><div class="v">${f3(best.test.r2)}</div><div class="k">${t("over.r2")}</div></div>
-      <div><div class="v">${f3(best.test.rmse)}</div><div class="k">${t("over.rmse")}</div></div>
-      <div><div class="v">${f3(best.cv.rmse)} <span class="sd">± ${f3(best.cv.rmse_sd)}</span></div><div class="k">${t("over.cv")}</div></div>
+    <div class="eyebrow">${t("best.eyebrow")}</div>
+    <div class="best-name"><span class="dot" style="background:${SET[best.feature_set].color}"></span><h2>${esc(runLabel(best))}</h2><span class="tag">${esc(best.model)}</span></div>
+    <div class="kpis">
+      <div><span class="v">${f3(best.test.r2)}</span><span class="k">${t("best.r2")}</span></div>
+      <div><span class="v">${f3(best.test.rmse)}</span><span class="k">${t("best.rmse")}</span></div>
+      <div><span class="v">${f3(best.cv.rmse)} <span class="sd">± ${f3(best.cv.rmse_sd)}</span></span><span class="k">${t("best.cv")}</span></div>
     </div>
     <div class="explain">
-      <p>${t("over.explR2")(f3(best.test.r2), Math.round(best.test.r2 * 100))}</p>
-      <p>${t("over.explRmse")(f2(best.test.rmse), Math.round(Math.pow(10, best.test.rmse)))}</p>
+      <p>${t("best.explR2")(f3(best.test.r2), Math.round(best.test.r2 * 100))}</p>
+      <p>${t("best.explRmse")(f2(best.test.rmse), Math.round(Math.pow(10, best.test.rmse)))}</p>
     </div>
-    <p class="note">${t("over.runNote")(esc(best.run_name), fmtDate(best.date), best.n_features, best.n_features - best.n_esm, best.n_esm)}</p>`;
-  const tk = t("over.tk")(f3(p.test.r2), f3(e.test.r2), f3(best.test.r2), Math.round((best.esm_share || 0) * 100), f3(oldBest.test.r2), DATA.leakage.median_jaccard, f2(best.cv.rmse_sd));
-  $("takeaways").innerHTML = tk.map((x, i) => `<li><span class="n">${i + 1}</span><span>${x}</span></li>`).join("");
+    <p class="note">${t("best.run")(esc(best.run_name), fmtDate(best.date), best.n_features, best.n_features - best.n_esm, best.n_esm)}</p>`;
+  const fs = t("findings")(f3(p.test.r2), f3(e.test.r2), f3(best.test.r2), Math.round((best.esm_share || 0) * 100), f3(oldBest.test.r2), DATA.leakage.median_jaccard.toFixed(3), f2(best.cv.rmse_sd));
+  $("findings").innerHTML = fs.map(x => `<li>${x}</li>`).join("");
+}
+
+function renderSteps() {
+  $("steps").innerHTML = t("steps").map(([h, p], i) => `<div class="step"><span class="no">${String(i + 1).padStart(2, "0")}</span><h3>${h}</h3><p>${p}</p></div>`).join("");
 }
 
 function renderLegends() {
-  $("legend-sets").innerHTML = Object.entries(SET).map(([k, s]) => `<span><span class="dot" style="background:${s.color}"></span>${s.label} <span class="note">· ${t("set." + k)}</span></span>`).join("");
+  $("legend-sets").innerHTML = Object.entries(SET).map(([k, s]) => `<span><span class="dot" style="background:${s.color}"></span>${s.label} <span class="sub-note">· ${t("set." + k)}</span></span>`).join("");
   $("legend-timeline").innerHTML = Object.values(SET).map(s => `<span><span class="dot" style="background:${s.color}"></span>${s.label}</span>`).join("")
     + `<span><span class="hollow"></span>${t("legend.old")}</span>`;
 }
 
 function renderCompare() {
   const rows = protein.slice().sort(byR2).map(r => ({
-    label: r.label, sub: `${r.model} · ${fmtDate(r.date)}${r.source === "log" ? " · " + t("cmp.fromLog") : ""}`,
+    label: runLabel(r), sub: `${r.model} · ${fmtDate(r.date)}`,
     value: r.test.r2, color: SET[r.feature_set].color, hl: r === best, tip: () => runTip(r), onClick: () => openRun(r.id),
   }));
   hbar($("cmp-chart"), rows, { domain: [-0.05, 0.2], ticks: [-0.05, 0, 0.05, 0.1, 0.15, 0.2], fmt: f3, tickFmt: v => v.toFixed(2), axis: "Test R²" });
@@ -580,20 +655,21 @@ function renderCompare() {
 }
 
 const COLS = [
-  { k: "label", v: r => r.label, html: r => `<span class="dot" style="background:${SET[r.feature_set].color};margin-right:8px"></span>${esc(r.label)}` },
-  { k: "model", v: r => r.model },
+  { k: "label", v: r => runLabel(r), html: r => `<span class="dot" style="background:${SET[r.feature_set].color};margin-right:8px"></span>${esc(runLabel(r))}` },
+  { k: "model", v: r => r.model, html: r => `${esc(r.model)}${r.source === "log" ? ` <span class="pm">(${t("notebook")})</span>` : ""}` },
+  { k: "n", num: 1, v: r => r.n_features },
   { k: "date", v: r => r.timestamp || r.date, html: r => fmtDate(r.date) },
   { k: "cv", num: 1, v: r => r.cv.rmse, html: r => `${f3(r.cv.rmse)} <span class="pm">± ${f3(r.cv.rmse_sd)}</span>` },
   { k: "trmse", num: 1, v: r => r.test.rmse, html: r => f3(r.test.rmse) },
-  { k: "tr2", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
   { k: "mae", num: 1, v: r => r.test.mae ?? -1, html: r => f3(r.test.mae) },
+  { k: "tr2", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
 ];
 let sortK = "tr2", dir = -1;
 function renderTable() {
-  const table = $("cmp-table"), names = t("cmp.cols"), c = COLS.find(c => c.k === sortK);
+  const table = $("cmp-table"), names = t("cols"), c = COLS.find(c => c.k === sortK);
   const data = protein.slice().sort((a, b) => { const x = c.v(a), y = c.v(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
-  table.innerHTML = `<thead><tr>${COLS.map((c, i) => `<th class="${c.num ? "num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} tabindex="0">${names[i]}</th>`).join("")}</tr></thead>
-    <tbody>${data.map(r => `<tr data-id="${r.id}" class="${r === best ? "is-best" : ""}" tabindex="0">${COLS.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  table.innerHTML = `<thead><tr>${COLS.map((c, i) => `<th class="sortable${c.num ? " num" : ""}" data-k="${c.k}" ${c.k === sortK ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} tabindex="0">${names[i]}</th>`).join("")}</tr></thead>
+    <tbody>${data.map(r => `<tr data-id="${r.id}" class="clickable${r === best ? " is-best" : ""}" tabindex="0">${COLS.map(c => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.v(r))}</td>`).join("")}</tr>`).join("")}</tbody>`;
   table.querySelectorAll("th").forEach(th => {
     const go = () => { if (sortK === th.dataset.k) dir = -dir; else { sortK = th.dataset.k; dir = COLS.find(c => c.k === sortK).num ? -1 : 1; } renderTable(); };
     th.addEventListener("click", go);
@@ -606,8 +682,8 @@ function renderTable() {
 }
 
 function renderTimeline() {
-  const el = $("timeline"), W = Math.max(320, el.clientWidth), H = W < 520 ? 260 : 300;
-  const m = { l: 44, r: 16, t: 24, b: 40 };
+  const el = $("timeline"), W = Math.max(320, el.clientWidth), H = W < 520 ? 260 : 320;
+  const m = { l: 44, r: 16, t: 28, b: 40 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const lo = -0.05, hi = 0.4;
   const x = i => m.l + (runs.length === 1 ? iw / 2 : (i / (runs.length - 1)) * iw);
@@ -615,16 +691,16 @@ function renderTimeline() {
   const firstProt = runs.findIndex(r => r.split === "protein");
   const sepX = firstProt > 0 ? (x(firstProt - 1) + x(firstProt)) / 2 : null;
   let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Test R²">`;
-  if (sepX) s += `<rect x="${m.l}" y="${m.t}" width="${sepX - m.l}" height="${ih}" fill="var(--bg)"/>`;
+  if (sepX) s += `<rect x="${m.l}" y="${m.t}" width="${sepX - m.l}" height="${ih}" fill="var(--paper)"/>`;
   [0, 0.1, 0.2, 0.3, 0.4].forEach(v => {
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "var(--axis)" : "var(--line)"}" stroke-width="1"/>`;
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "var(--axis)" : "var(--rule)"}" stroke-width="1"/>`;
     s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v.toFixed(1)}</text>`;
   });
-  s += `<text x="${m.l}" y="12" font-size="11" fill="var(--muted)">Test R²</text>`;
+  s += `<text x="${m.l}" y="14" font-size="11" fill="var(--muted)">Test R²</text>`;
   if (sepX) {
-    s += `<line x1="${sepX}" x2="${sepX}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-width="1"/>`;
-    s += `<text x="${sepX + 6}" y="${m.t + 12}" font-size="11" fill="var(--ink-2)">${t("tl.switch")}</text>`;
-    s += `<text x="${m.l + 6}" y="${m.t + 12}" font-size="11" fill="var(--muted)">${t("tl.within")}</text>`;
+    s += `<line x1="${sepX}" x2="${sepX}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-width="1" stroke-dasharray="3 3"/>`;
+    s += `<text x="${sepX + 8}" y="${m.t + 14}" font-size="11" font-weight="600" fill="var(--ink-2)">${t("tl.switch")} →</text>`;
+    s += `<text x="${m.l + 8}" y="${m.t + 14}" font-size="11" fill="var(--muted)">${t("tl.within")}</text>`;
   }
   let lastDate = "";
   runs.forEach((r, i) => {
@@ -633,19 +709,20 @@ function renderTimeline() {
       lastDate = r.date;
     }
   });
+  const prot = runs.filter(r => r.split === "protein");
   runs.forEach(r => {
     const cx = x(r.idx), cy = y(r.test.r2);
     s += r.split === "within"
-      ? `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--surface)" stroke="var(--old)" stroke-width="2"/>`
-      : `<circle cx="${cx}" cy="${cy}" r="${r === best ? 7 : 5.5}" fill="${SET[r.feature_set].color}" stroke="var(--surface)" stroke-width="2"/>`;
+      ? `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--sheet)" stroke="var(--old)" stroke-width="2"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="${r === best ? 7 : 5.5}" fill="${SET[r.feature_set].color}" stroke="var(--sheet)" stroke-width="2"/>`;
     s += `<circle cx="${cx}" cy="${cy}" r="14" fill="transparent" data-id="${r.id}" style="cursor:pointer"/>`;
   });
   const lbl = (r, txt) => {
     const cx = x(r.idx), anchor = cx > W - 140 ? "end" : cx < m.l + 80 ? "start" : "middle";
-    return `<text x="${cx}" y="${y(r.test.r2) - 12}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${txt}</text>`;
+    return `<text x="${cx}" y="${y(r.test.r2) - 13}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--ink-2)">${txt}</text>`;
   };
   if (oldBest) s += lbl(oldBest, `${f3(oldBest.test.r2)} (${t("tl.leak")})`);
-  s += lbl(best, `${f3(best.test.r2)} ${t("tl.best")}`);
+  s += lbl(best, `${f3(best.test.r2)} · ${t("tl.best")}`);
   el.innerHTML = s + `</svg>`;
   el.querySelectorAll("circle[data-id]").forEach(c => {
     const r = runs.find(r => r.id === c.dataset.id);
@@ -658,18 +735,23 @@ function renderAblation() {
   const A = DATA.ablation;
   $("abl-lede").textContent = t("abl.lede")(fmtDate(A.date));
   hbar($("abl-chart"), A.rows.map(r => ({
-    label: r.label, sub: `${SET[r.set].label}${r.baseline ? " · " + t("abl.ref") : ""} · ${r.n} Features`, value: r.r2, color: SET[r.set].color, hl: r.baseline,
+    label: r.label, sub: `${SET[r.set].label}${r.baseline ? " · " + t("abl.ref") : ""}`, value: r.r2, color: SET[r.set].color, hl: r.baseline,
     tip: `<b>${SET[r.set].label}: ${esc(r.label)}</b><br>Test R² <b>${f3(r.r2)}</b> · Test RMSE ${f3(r.rmse)}<br>CV RMSE ${f3(r.cv)} <span class="t-k">± ${f3(r.cv_sd)}</span>`,
   })), { domain: [0, 0.16], ticks: [0, 0.05, 0.1, 0.15], fmt: f3, tickFmt: v => v.toFixed(2), axis: "Test R²" });
-  $("abl-takeaways").innerHTML = t("abl.tk").map(x => `<li><span class="n">→</span><span>${x}</span></li>`).join("");
+  $("abl-findings").innerHTML = t("abl.findings").map(x => `<li>${x}</li>`).join("");
+  const names = t("ablCols");
+  $("abl-table").innerHTML = `<thead><tr>${names.map((n, i) => `<th class="${i >= 2 ? "num" : ""}">${n}</th>`).join("")}</tr></thead><tbody>${A.rows.map(r =>
+    `<tr class="${r.baseline ? "is-best" : ""}"><td>${esc(r.label)}${r.baseline ? ` <span class="pm">(${t("abl.ref")})</span>` : ""}</td>
+     <td><span class="dot" style="background:${SET[r.set].color};margin-right:8px"></span>${SET[r.set].label}</td>
+     <td class="num">${r.n}</td><td class="num">${f3(r.cv)} <span class="pm">± ${f3(r.cv_sd)}</span></td><td class="num">${f3(r.rmse)}</td><td class="num">${f3(r.r2)}</td></tr>`).join("")}</tbody>`;
 }
 
 function renderLeakage() {
-  const L = DATA.leakage, total = L.test_proteins, sl = t("leak.stats"), bl = t("leak.bins");
+  const L = DATA.leakage, total = L.test_proteins, sl = t("leakStats"), bl = t("leakBins");
   $("leak-stats").innerHTML = [
     [`<span class="ok">${L.overlap} ✓</span>`, sl[0]],
     [L.median_jaccard.toFixed(3), sl[1]],
-    [`${(L.bins[0].n / total * 100).toFixed(1)} %`, sl[2]],
+    [`${(L.bins[0].n / total * 100).toFixed(1).replace(".", lang === "de" ? "," : ".")} %`, sl[2]],
     [`${L.train_proteins} / ${L.test_proteins}`, sl[3]],
   ].map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
   const colors = ["var(--s-physchem)", "var(--muted)", "var(--warn)"];
@@ -684,10 +766,10 @@ function renderLeakage() {
 const sel = $("run-select");
 sel.addEventListener("change", () => renderDetail(sel.value));
 function renderSelect() {
-  const cur = sel.value || best.id, g = t("det.groups");
+  const cur = sel.value || best.id, g = t("detGroups");
   sel.innerHTML = [["protein", g[0]], ["within", g[1]]].map(([k, label]) =>
     `<optgroup label="${label}">${runs.filter(r => r.split === k).slice().reverse().map(r =>
-      `<option value="${r.id}">${esc(r.label)} · ${r.model} · ${fmtDate(r.date)}</option>`).join("")}</optgroup>`).join("");
+      `<option value="${r.id}">${esc(runLabel(r))} · ${r.model} · ${fmtDate(r.date)}</option>`).join("")}</optgroup>`).join("");
   sel.value = cur;
   renderDetail(cur);
 }
@@ -700,28 +782,28 @@ function renderDetail(id) {
     [f3(r.test.mae), "Test MAE"],
   ];
   let h = `<div class="chips">
-      <span class="chip"><span class="dot" style="background:${SET[r.feature_set].color};margin-right:6px"></span>${SET[r.feature_set].label}</span>
+      <span class="chip"><span class="dot" style="background:${SET[r.feature_set].color}"></span>${SET[r.feature_set].label}</span>
       <span class="chip">${esc(r.model)}</span>
       <span class="chip">${t("tip.split")(r.split)}</span>
-      <span class="chip"><b>${r.n_features}</b> Features</span>
+      <span class="chip"><b>${r.n_features}</b> ${t("det.feat")}</span>
       ${r.include_mut_mut ? `<span class="chip">${t("det.mutmut")}</span>` : ""}
       ${r.test.n ? `<span class="chip"><b>${num(r.test.n)}</b> ${t("det.testPairs")}</span>` : ""}
       <span class="chip mono">${esc(r.run_name)}</span></div>`;
   if (r.split === "within") h += `<div class="warn-note">${t("det.oldWarn")}</div>`;
-  h += `<div class="metric-row">${tiles.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("")}</div>`;
+  h += `<div class="stat-row">${tiles.map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("")}</div>`;
   if (r.source === "log") {
     h += `<p class="note">${esc(runNote(r))}. ${t("det.logOnly")}</p>`;
     b.innerHTML = h; return;
   }
   h += `<div class="grid-2">
-      <div style="display:grid;gap:10px;min-width:0"><h3>${t("det.folds")}</h3><div id="d-folds"></div><p class="note">${t("det.foldsNote")}</p></div>
-      <div style="display:grid;gap:10px;min-width:0"><h3>${t("det.imp")(r.importance.length)}</h3>
-        ${r.n_esm ? `<div class="legend"><span><span class="dot" style="background:var(--s-physchem)"></span>Physchem</span><span><span class="dot" style="background:var(--s-esm)"></span>${t("det.esmComp")}</span>${r.esm_share != null ? `<span class="note">${t("det.espShare")(Math.round(r.esm_share * 100))}</span>` : ""}</div>` : ""}
+      <div class="stack-v"><h3>${t("det.folds")}</h3><div id="d-folds"></div><p class="note">${t("det.foldsNote")}</p></div>
+      <div class="stack-v"><h3>${t("det.imp")(r.importance.length)}</h3>
+        ${r.n_esm ? `<div class="legend"><span><span class="dot" style="background:var(--s-physchem)"></span>Physchem</span><span><span class="dot" style="background:var(--s-esm)"></span>${t("det.esmComp")}</span>${r.esm_share != null ? `<span class="sub-note">${t("det.esmShare")(Math.round(r.esm_share * 100))}</span>` : ""}</div>` : ""}
         <div id="d-imp"></div></div></div>`;
-  if (r.features.length) h += `<div style="display:grid;gap:8px"><h3>${t("det.physFeat")}</h3><div class="feat-chips">${r.features.map(f => `<code>${esc(f)}</code>`).join("")}${r.n_esm ? `<code>+ ${t("det.esmCols")(r.n_esm)}</code>` : ""}</div></div>`;
-  else if (r.n_esm) h += `<div style="display:grid;gap:8px"><h3>${t("det.feat")}</h3><div class="feat-chips"><code>${t("det.esmColsPca")(r.n_esm)}</code></div></div>`;
+  if (r.features.length) h += `<div class="stack-v"><h3>${t("det.physFeat")}</h3><div class="feat-chips">${r.features.map(f => `<code>${esc(f)}</code>`).join("")}${r.n_esm ? `<code>+ ${t("det.esmCols")(r.n_esm)}</code>` : ""}</div></div>`;
+  else if (r.n_esm) h += `<div class="stack-v"><h3>${t("det.feat")}</h3><div class="feat-chips"><code>${t("det.esmCols")(r.n_esm)}</code></div></div>`;
   const P = Object.entries(r.params || {});
-  if (P.length) h += `<div style="display:grid;gap:8px"><h3>${t("det.params")}</h3><div class="params">${P.map(([k, v]) =>
+  if (P.length) h += `<div class="stack-v"><h3>${t("det.params")}</h3><div class="params">${P.map(([k, v]) =>
     `<div><span>${esc(k)}</span><span>${typeof v === "number" ? (Number.isInteger(v) ? v : v < 0.001 ? v.toExponential(1) : v.toFixed(4)) : esc(Array.isArray(v) ? v.join("-") : v)}</span></div>`).join("")}</div></div>`;
   b.innerHTML = h;
   const top = Math.ceil(Math.max(...r.folds.map(f => f.rmse), r.test.rmse) * 4) / 4;
@@ -735,15 +817,9 @@ function renderDetail(id) {
     { domain: [0, topI], ticks: [0, topI / 2, topI], fmt: v => (v * 100).toFixed(1) + " %", tickFmt: v => Math.round(v * 100) + " %", axis: t("det.share"), mono: true });
 }
 
-function renderTodos() {
-  $("todos").innerHTML = DATA.todos.length
-    ? DATA.todos.map(x => `<li><span class="box"></span><span>${esc(x.text)}<span class="src">${esc(x.section)}</span></span></li>`).join("")
-    : `<li><span></span><span class="note">${t("todo.none")}</span></li>`;
-}
-
 function renderFigures() {
-  const cap = t("fig.cap");
-  $("figs").innerHTML = DATA.figures.map(f => `<figure class="fig"><img src="figures/${esc(f)}" alt="${esc(cap[f] || f)}" loading="lazy"><figcaption>${esc(cap[f] || f)}</figcaption></figure>`).join("");
+  const cap = t("figCap"), pre = t("figPrefix");
+  $("figs").innerHTML = DATA.figures.map((f, i) => `<figure><img src="figures/${esc(f)}" alt="${esc(cap[f] || f)}" loading="lazy"><figcaption><b>${pre}${i + 1}</b>${esc(cap[f] || f)}</figcaption></figure>`).join("");
 }
 $("figs").addEventListener("click", e => {
   if (e.target.tagName !== "IMG") return;
@@ -752,9 +828,20 @@ $("figs").addEventListener("click", e => {
 });
 addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".lightbox")?.remove(); });
 
+/* Aktives Kapitel in der Navigation */
+let io;
+function bindNav() {
+  const links = [...document.querySelectorAll(".nav-links a")];
+  io?.disconnect();
+  io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("section[id]").forEach(s => io.observe(s));
+}
+
 function renderAll() {
-  renderStatic(); renderFacts(); renderHero(); renderLegends(); renderCompare(); renderTimeline();
-  renderAblation(); renderLeakage(); renderSelect(); renderTodos(); renderFigures();
+  renderStatic(); renderFacts(); renderResult(); renderSteps(); renderLegends(); renderCompare(); renderTimeline();
+  renderAblation(); renderLeakage(); renderSelect(); renderFigures();
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
   lang = b.dataset.lang;
@@ -763,11 +850,4 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
 }));
 renderAll();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTimeline, 120); });
-
-/* Aktiver Abschnitt in der Navigation */
-const links = [...document.querySelectorAll(".nav a")];
-const io = new IntersectionObserver(es => es.forEach(en => {
-  if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
-}), { rootMargin: "-45% 0px -50% 0px" });
-document.querySelectorAll("section[id]").forEach(s => io.observe(s));
 </script>

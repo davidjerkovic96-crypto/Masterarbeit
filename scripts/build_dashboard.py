@@ -1,19 +1,18 @@
 """
-build_dashboard.py — Erzeugt reports/dashboard.html aus experiments/runs/*.json und experiments/log.md.
+build_dashboard.py — Erzeugt reports/dashboard.html aus experiments/runs/*.json.
 
 Usage:
     python scripts/build_dashboard.py
 
 Ergebnisse, die nur im Log stehen (Ensemble, ESM-Ablation, Leakage-Check), sind unten in
-LOG_ONLY_* gepflegt — bei neuen Notebook-Experimenten dort ergänzen.
+LOG_ONLY_RUNS, ABLATION und LEAKAGE gepflegt — bei neuen Notebook-Experimenten dort ergänzen.
 """
 import json
-import re
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = ROOT / "experiments" / "runs"
-LOG_PATH = ROOT / "experiments" / "log.md"
 TEMPLATE = ROOT / "reports" / "dashboard_template.html"
 OUT = ROOT / "reports" / "dashboard.html"
 
@@ -115,29 +114,18 @@ def _load_runs():
     return runs
 
 
-def _open_todos():
-    todos, section = [], ""
-    for line in LOG_PATH.read_text(encoding="utf-8").splitlines():
-        if line.startswith("## ") or line.startswith("### Run") or line.startswith("## Run"):
-            section = line.lstrip("# ").strip()
-        m = re.match(r"- \[ \] (.+)", line)
-        if m:
-            todos.append({"text": m.group(1).replace("**", ""), "section": section})
-    return todos
-
-
 def build():
     data = {
         "runs": _load_runs() + LOG_ONLY_RUNS,
         "ablation": ABLATION,
         "leakage": LEAKAGE,
-        "todos": _open_todos(),
+        "generated": date.today().isoformat(),
         "figures": sorted(p.name for p in (ROOT / "reports" / "figures").glob("*.png")),
     }
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", payload)
     OUT.write_text(html, encoding="utf-8")
-    print(f"Dashboard geschrieben: {OUT}  ({len(data['runs'])} Runs, {len(data['todos'])} offene Punkte)")
+    print(f"Dashboard geschrieben: {OUT}  ({len(data['runs'])} Runs, {len(data['figures'])} Abbildungen)")
 
 
 if __name__ == "__main__":

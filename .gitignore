@@ -9,7 +9,7 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# IDE
+# IDE / Editor
 .idea/
 .vscode/
 
@@ -17,16 +17,18 @@ __pycache__/
 env/
 .venv/
 
-# Data & Models
+# Daten & Modelle (zu groß für Git)
 data/
 models/
 *.pt
 *.pth
 *.ckpt
 
-# OS / Sonstiges
+# OS
 .DS_Store
 Thumbs.db
 
-# Claude Code (lokale Einstellungen)
-.claude/settings.local.json
+# Lokale Arbeitsdateien (nicht Teil des Projekts)
+.claude/
+CLAUDE.md
+docs/plans/

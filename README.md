@@ -10,7 +10,7 @@ Vorhersage, wie Aminosäure-Punktmutationen die katalytische Aktivität von Enzy
 
 ## Stand der Ergebnisse
 
-Interaktiv: **[Ergebnis-Dashboard](https://claude.ai/artifact/J4Kgobew24xeVajqxs6CA5)** bzw. `reports/dashboard.html`. Aktuellster Stand außerdem über `/status` / `experiments/log.md`. Überblick (protein-level Split, Test-Set):
+Interaktives Ergebnis-Dashboard: `reports/dashboard.html` (im Browser öffnen). Vollständiges Experiment-Protokoll: `experiments/log.md`. Überblick (protein-level Split, Test-Set):
 
 | Modell | Features | CV RMSE | Test RMSE | Test R² |
 |---|---|---|---|---|
@@ -69,9 +69,8 @@ reports/
 
 docs/
   splitting.md, feature_vectors.md, results.md, experiment_overview.md
-                             thesis-fertige Texte (Deutsch), via /thesis <topic>
+                             Texte für die Thesis (Deutsch)
   projektarbeit/             Zusammenfassung + Projektskizze (.docx)
-  plans/                     Design- und Umsetzungspläne
 
 archive/                     Altes / Einmal-Skripte — nicht Teil der Pipeline
 data/, models/               nicht in Git (groß): Datensatz, Embeddings, Strukturen,
@@ -95,10 +94,8 @@ python scripts/tune_hyperparams.py --feature-set combined --trials 100
 python scripts/build_dashboard.py
 ```
 
-Mit Claude Code gibt es dafür Kurzbefehle: `/status`, `/new-run`, `/tune`, `/report`, `/thesis`, `/new-approach` (Details in `CLAUDE.md`).
-
 ### Neues Feature hinzufügen
-1. Funktion in passendem Modul unter `pipeline/features/` ergänzen (oder neues Modul via `/new-approach`).
+1. Funktion in passendem Modul unter `pipeline/features/` ergänzen (oder neues Modul anlegen).
 2. Spaltennamen in `feature_cols` in `pipeline/config.py` eintragen.
 3. Beschreibung in `FEATURE_DESCRIPTIONS` in `scripts/generate_report.py` ergänzen.
 4. Run durchführen und in `experiments/log.md` dokumentieren.
