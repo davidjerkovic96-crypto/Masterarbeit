@@ -34,6 +34,7 @@ pipeline/                    Kernlogik (wird von Notebooks & Skripten importiert
   data.py                    1  Laden & Validieren der kcat-Werte
   features/
     classification.py        2  WT/Mutante erkennen, wt_aa / position / mut_aa
+    numbering.py             2  Positionsversatz Annotation ↔ Sequenz je Protein korrigieren
     physicochemical.py       2a Paarbildung + Delta-Features
     substitution.py          2d BLOSUM62 + Sequenzfenster-Features
     structural.py            2b SASA, Sekundärstruktur (AlphaFold2)
@@ -53,24 +54,28 @@ scripts/
   download_alphafold.py      AlphaFold2-Strukturen laden
   tune_hyperparams.py        Optuna-Tuning je Feature-Set
   train_nn.py                MLP trainieren
+  run_combined.py            Combined-Modell (108 Merkmale) trainieren + Run-JSON schreiben
+  eval_numbering_fix.py      A/B/C/D-Vergleich zur Nummerierungs-Korrektur
   build_dashboard.py         Ergebnis-Dashboard erzeugen (reports/dashboard.html)
+  compute_dashboard_stats.py Daten-/Fold-/Diagnose-Statistiken fürs Dashboard
+  compute_multimut_preview.py Vorschau Mehrfach-Mutanten (Kapitel 9 im Dashboard)
   generate_report.py         save_run_json() + alter HTML-Report
   generate_projektskizze.py  Projektskizze als .docx erzeugen
 
 experiments/
-  log.md                     Experiment-Log (alle Runs, Beobachtungen, Next Steps)
+  log.md                     Experiment-Log (nur lokal, nicht in Git)
   runs/                      ein JSON pro Run
 
 reports/
   dashboard.html             Ergebnis-Dashboard (im Browser öffnen)
   dashboard_template.html    Layout des Dashboards
+  dashboard_stats.json       Statistiken aus compute_dashboard_stats.py
+  multimut_preview.json      Vorschau aus compute_multimut_preview.py
   report.html                alter Report (nicht mehr gepflegt)
   figures/                   alle Plots (Tuning, ESM-Vergleich, Ablation, Leakage)
 
-docs/
-  splitting.md, feature_vectors.md, results.md, experiment_overview.md
-                             Texte für die Thesis (Deutsch)
-  projektarbeit/             Zusammenfassung + Projektskizze (.docx)
+docs/masterarbeit.md         gesamte Projektdoku, eine Datei (nur lokal, nicht in Git)
+  projektarbeit/             Projektskizze (.docx)
 
 archive/                     Altes / Einmal-Skripte — nicht Teil der Pipeline
 data/, models/               nicht in Git (groß): Datensatz, Embeddings, Strukturen,
