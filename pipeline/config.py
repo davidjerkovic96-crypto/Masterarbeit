@@ -22,6 +22,9 @@ CONFIG = {
         "learning_rate": 0.1,
     },
     "include_mut_mut": True,
+    # Positionsversaetze zwischen Mutations-Annotation und Sequenz je Protein korrigieren
+    # (pipeline/features/numbering.py). False = Stand der Runs bis 2026-11-19.
+    "correct_numbering": True,
     "split_strategy": "protein_level",  # UniprotID-level: all reactions of a protein stay in one split
     "run_name": "physchem_structural_7feat",
 }

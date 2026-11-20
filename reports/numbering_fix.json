@@ -1,0 +1,88 @@
+{
+ "params": {
+  "n_estimators": 111,
+  "max_depth": 3,
+  "min_child_weight": 2,
+  "learning_rate": 0.028201170043573694,
+  "subsample": 0.8102222452263889,
+  "colsample_bytree": 0.7161487779268797,
+  "colsample_bylevel": 0.574293008240156,
+  "reg_alpha": 0.15010371795322308,
+  "reg_lambda": 0.4498379745026999,
+  "gamma": 0.19449877434394108,
+  "random_state": 42,
+  "n_jobs": -1
+ },
+ "mismatch_before": 3549,
+ "mismatch_after": 739,
+ "n_pairs": 29693,
+ "results": [
+  {
+   "label": "A Baseline",
+   "n_train": 22907,
+   "n_test": 6786,
+   "cv_rmse": 1.2045,
+   "cv_std": 0.1578,
+   "test_rmse": 1.4882,
+   "test_r2": 0.0708,
+   "baseline_rmse": 1.5476,
+   "test_r2_wt_mut": -0.0676,
+   "n_test_wt_mut": 938
+  },
+  {
+   "label": "B Mismatch entfernt",
+   "n_train": 19782,
+   "n_test": 6362,
+   "cv_rmse": 1.2002,
+   "cv_std": 0.1811,
+   "test_rmse": 1.4884,
+   "test_r2": 0.0648,
+   "baseline_rmse": 1.5424,
+   "test_r2_wt_mut": -0.0652,
+   "n_test_wt_mut": 824
+  },
+  {
+   "label": "C Offset korrigiert",
+   "n_train": 22907,
+   "n_test": 6786,
+   "cv_rmse": 1.2037,
+   "cv_std": 0.1579,
+   "test_rmse": 1.4883,
+   "test_r2": 0.0707,
+   "baseline_rmse": 1.5476,
+   "test_r2_wt_mut": -0.0676,
+   "n_test_wt_mut": 938
+  },
+  {
+   "label": "D C + Rest entfernt",
+   "n_train": 22337,
+   "n_test": 6617,
+   "cv_rmse": 1.204,
+   "cv_std": 0.1658,
+   "test_rmse": 1.4932,
+   "test_r2": 0.0706,
+   "baseline_rmse": 1.5522,
+   "test_r2_wt_mut": -0.0702,
+   "n_test_wt_mut": 904
+  }
+ ],
+ "combined": {
+  "control": {
+   "label": "ohne Korrektur, alte Parameter",
+   "cv_rmse": 1.1593,
+   "cv_std": 0.1417,
+   "test_rmse": 1.4138,
+   "test_r2": 0.1614,
+   "n_test": 6786
+  },
+  "fixed": {
+   "label": "mit Korrektur, neu getunt",
+   "cv_rmse": 1.1438,
+   "cv_std": 0.1396,
+   "test_rmse": 1.4168,
+   "test_r2": 0.1579,
+   "n_test": 6786
+  },
+  "note": "Beide Laeufe auf identischem Test-Fold (6786 Paare). Die Kontrolle reproduziert den protokollierten Run vom 2026-03-26 exakt."
+ }
+}

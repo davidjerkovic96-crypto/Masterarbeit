@@ -69,7 +69,10 @@ def train_cv(pairs_df: pd.DataFrame, config: dict) -> list[dict]:
     n_folds = config["n_folds"]
     test_fold = config["test_fold"]
 
-    clean = pairs_df.dropna(subset=feature_cols + ["delta_log10kcat", "fold"]).copy()
+    # XGBoost behandelt fehlende Merkmalswerte nativ (lernt je Split eine Default-Richtung).
+    # Daher nur auf Zielgröße und Fold filtern — ein dropna über feature_cols würde Paare
+    # verwerfen, die das Modell verarbeiten kann (z. B. 55 Test-Paare ohne AlphaFold-SASA).
+    clean = pairs_df.dropna(subset=["delta_log10kcat", "fold"]).copy()
     train_val = clean[clean["fold"] < n_folds]
 
     cv_results = []
@@ -103,7 +106,8 @@ def train_final(pairs_df: pd.DataFrame, config: dict) -> tuple:
     n_folds = config["n_folds"]
     test_fold = config["test_fold"]
 
-    clean = pairs_df.dropna(subset=feature_cols + ["delta_log10kcat", "fold"]).copy()
+    # Siehe train_cv: XGBoost verarbeitet NaN nativ, deshalb kein dropna über feature_cols.
+    clean = pairs_df.dropna(subset=["delta_log10kcat", "fold"]).copy()
     train_val = clean[clean["fold"] < n_folds]
     test = clean[clean["fold"] == test_fold]
 
@@ -125,7 +129,9 @@ def per_feature_r2(pairs_df: pd.DataFrame, config: dict) -> dict:
     n_folds = config["n_folds"]
     test_fold = config["test_fold"]
 
-    clean = pairs_df.dropna(subset=feature_cols + ["delta_log10kcat", "fold"]).copy()
+    # LinearRegression verträgt kein NaN, filtert aber unten je Merkmal einzeln —
+    # ein globales dropna über alle feature_cols wäre unnötig streng.
+    clean = pairs_df.dropna(subset=["delta_log10kcat", "fold"]).copy()
     train_val = clean[clean["fold"] < n_folds]
     test = clean[clean["fold"] == test_fold]
 

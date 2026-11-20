@@ -40,6 +40,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from pipeline.config import CONFIG
 from pipeline.data import load_dataset, parse_and_validate_kcat
 from pipeline.features.classification import classify_entries
+from pipeline.features.numbering import correct_numbering
 from pipeline.features.physicochemical import build_pairs, compute_delta_features
 from pipeline.features.substitution import add_substitution_features
 from pipeline.features.structural import compute_structural_features
@@ -312,6 +313,8 @@ def main():
     df = load_dataset(str(ROOT / "data/df_kcat_final.pkl"))
     df = parse_and_validate_kcat(df)
     df = classify_entries(df)
+    if CONFIG.get("correct_numbering"):
+        df = correct_numbering(df)
     pairs_df = build_pairs(df, include_mut_mut=CONFIG["include_mut_mut"])
     pairs_df = compute_delta_features(pairs_df)
     pairs_df = add_substitution_features(pairs_df)

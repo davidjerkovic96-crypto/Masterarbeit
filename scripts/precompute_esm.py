@@ -30,8 +30,10 @@ import pandas as pd
 import torch
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+from pipeline.config import CONFIG
 from pipeline.data import load_dataset, parse_and_validate_kcat
 from pipeline.features.classification import classify_entries
+from pipeline.features.numbering import correct_numbering
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -235,6 +237,8 @@ def main():
     df = load_dataset(str(data_path))
     df = parse_and_validate_kcat(df)
     df = classify_entries(df)
+    if CONFIG.get("correct_numbering"):
+        df = correct_numbering(df)
 
     # 2. Collect unique sequences
     sequences = collect_unique_sequences(df)
