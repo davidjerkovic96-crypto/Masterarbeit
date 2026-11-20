@@ -22,6 +22,14 @@
   --s-combined: #1baf7a;
   --good: #1f7a3a;
   --warn: #b87700;
+  --warn-soft: rgba(184, 119, 0, 0.09);
+  --bad: #b3261e;
+  --bad-soft: rgba(179, 38, 30, 0.08);
+  --p-wt: #7a52c7;
+  --p-mm: #8fa3b8;
+  --f-train: #c9d6e8;
+  --f-val: #23477a;
+  --f-test: #b5651d;
   --shadow: 0 1px 2px rgba(20, 26, 36, 0.04), 0 4px 16px rgba(20, 26, 36, 0.04);
   --f-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
   --f-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -33,6 +41,8 @@
     --rule: #262c36; --axis: #3a414d; --accent: #93b4ea; --accent-soft: rgba(147, 180, 234, 0.1);
     --old: #5c6370; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
     --good: #4cc271; --warn: #f0b23a; --shadow: none; color-scheme: dark;
+    --warn-soft: rgba(240, 178, 58, 0.12); --bad: #f07167; --bad-soft: rgba(240, 113, 103, 0.12);
+    --p-wt: #a383e6; --p-mm: #6c7f93; --f-train: #2a3a52; --f-val: #93b4ea; --f-test: #e0904a;
   }
 }
 :root[data-theme="dark"] {
@@ -40,12 +50,52 @@
   --rule: #262c36; --axis: #3a414d; --accent: #93b4ea; --accent-soft: rgba(147, 180, 234, 0.1);
   --old: #5c6370; --s-physchem: #3987e5; --s-esm: #d95926; --s-combined: #199e70;
   --good: #4cc271; --warn: #f0b23a; --shadow: none; color-scheme: dark;
+  --warn-soft: rgba(240, 178, 58, 0.12); --bad: #f07167; --bad-soft: rgba(240, 113, 103, 0.12);
+  --p-wt: #a383e6; --p-mm: #6c7f93; --f-train: #2a3a52; --f-val: #93b4ea; --f-test: #e0904a;
 }
 
 * { box-sizing: border-box; }
 body { background: var(--paper); color: var(--ink); font: 15.5px/1.6 var(--f-sans); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); }
-.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; }
+/* Gerüst: links Inhaltsverzeichnis, rechts Inhalt; jedes Kapitel = Hauptspalte + Randspalte */
+.wrap { max-width: 1500px; margin: 0 auto; display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 0 44px;
+  padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); padding-block: 0 72px; }
+.wrap > main { min-width: 0; }
+.toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; max-height: 100vh; overflow-y: auto; padding-block: 30px 24px;
+  display: flex; flex-direction: column; gap: 22px; scrollbar-width: thin; }
+.toc-brand { display: grid; gap: 4px; }
+.toc-brand b { font-family: var(--f-serif); font-weight: 600; font-size: 1rem; line-height: 1.3; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.toc li a { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 5px 8px; text-decoration: none; color: var(--ink-2);
+  font-size: 0.86rem; line-height: 1.35; border-left: 2px solid transparent; border-radius: 0 5px 5px 0; }
+.toc li a .n { font-family: var(--f-mono); font-size: 0.74rem; color: var(--muted); padding-top: 1px; }
+.toc li a:hover { background: var(--accent-soft); color: var(--ink); }
+.toc li a.active { color: var(--ink); font-weight: 600; border-left-color: var(--accent); background: var(--accent-soft); }
+.toc-card { border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); padding: 12px 14px; display: grid; gap: 7px; font-size: 0.8rem; color: var(--ink-2); }
+.toc-card .t { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+.toc-card .row { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.toc-card .row b { color: var(--ink); font-weight: 600; }
+.toc .lang { margin-left: 0; padding-left: 0; }
+.blk { display: grid; grid-template-columns: minmax(0, 1fr) 264px; gap: 18px 36px; align-items: start; }
+.blk > .m { min-width: 0; display: grid; gap: 18px; }
+.blk > .side { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 1281px) { .blk > .m > .wide { margin-right: -300px; } }
+.mn { font-size: 0.84rem; color: var(--ink-2); line-height: 1.5; padding: 2px 0 2px 14px; border-left: 2px solid var(--rule); display: grid; gap: 4px; }
+.mn .h { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+.mn b { color: var(--ink); font-weight: 600; }
+.mn .big { font-family: var(--f-serif); font-size: 1.55rem; font-weight: 600; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mn.key { border-left-color: var(--accent); }
+.mn.warn { border-left-color: var(--warn); }
+.mn.bad { border-left-color: var(--bad); }
+@media (max-width: 1280px) {
+  .blk { grid-template-columns: minmax(0, 1fr); }
+  .blk > .side { position: static; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 24px; }
+}
+@media (max-width: 1000px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .toc { display: none; }
+}
+@media (min-width: 1001px) { .nav { display: none; } section { scroll-margin-top: 16px; } }
 h1, h2, h3 { font-family: var(--f-serif); text-wrap: balance; margin: 0; color: var(--ink); }
 h1 { font-size: clamp(1.85rem, 4.4vw, 2.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.012em; }
 h2 { font-size: 1.55rem; font-weight: 600; line-height: 1.25; }
@@ -188,6 +238,101 @@ svg text { font-family: var(--f-sans); }
 .note-box { font-size: 0.9rem; color: var(--ink-2); padding: 12px 16px; background: var(--accent-soft); border-radius: 6px; }
 .note-box b { color: var(--ink); }
 
+/* Daten & Folds */
+.pairs-demo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px 28px; align-items: center; }
+@media (max-width: 640px) { .pairs-demo { grid-template-columns: 1fr; } }
+.formula { font-family: var(--f-serif); font-size: 1.05rem; padding: 9px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); width: fit-content; max-width: 100%; }
+.deal { display: grid; gap: 10px; }
+.deck { display: flex; flex-wrap: wrap; gap: 4px; }
+.chipP { font-family: var(--f-mono); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); color: var(--ink-2); text-align: center; }
+.bins { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.bin { border: 1px solid var(--rule); border-radius: 6px; padding: 8px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.bin .bh { font-size: 0.74rem; font-weight: 600; color: var(--ink-2); }
+.bin.test { border-color: var(--f-test); }
+.bin.test .bh { color: var(--f-test); }
+@media (max-width: 640px) { .bins { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cvgrid { display: grid; grid-template-columns: 92px repeat(6, minmax(0, 1fr)); gap: 4px; font-size: 0.74rem; }
+.cvgrid .h { color: var(--muted); text-align: center; font-weight: 600; }
+.cvgrid .rl { color: var(--ink-2); align-self: center; }
+.cvgrid .c { height: 24px; border-radius: 4px; }
+.c.tr { background: var(--f-train); }
+.c.va { background: var(--f-val); }
+.c.ho { border: 1.5px dashed var(--f-test); }
+.c.te { background: var(--f-test); }
+.legend .sq { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+tr.is-test td { background: var(--warn-soft); }
+.tag.test { border-color: var(--f-test); color: var(--f-test); }
+.ref { position: absolute; top: 2px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--ink); }
+
+/* Feature-Vektor */
+.vecbar { display: flex; height: 46px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.vecbar a { display: grid; align-content: center; padding-inline: 10px; color: #fff; font-size: 0.76rem; font-weight: 600; line-height: 1.2; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-decoration: none; }
+.vecbar a small { font-weight: 400; opacity: 0.9; }
+.vecbar a:hover, .vecbar a:focus-visible { filter: brightness(1.1); outline: none; }
+.vec-scale { display: flex; gap: 2px; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; font-family: var(--f-mono); }
+.fcard-list { display: grid; }
+.fcard { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px 26px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.fcard:first-child { border-top: 1px solid var(--rule); }
+.fcard h4 { font-family: var(--f-mono); font-size: 0.86rem; font-weight: 500; grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fcard .d { font-size: 0.87rem; color: var(--ink-2); display: grid; gap: 4px; align-content: start; }
+.fcard .d .mm { font-size: 0.8rem; color: var(--muted); }
+.fcard .meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 0.78rem; color: var(--muted); align-content: start; font-variant-numeric: tabular-nums; }
+.fcard .meta b { color: var(--ink); font-weight: 500; text-align: right; }
+@media (max-width: 720px) { .fcard { grid-template-columns: 1fr; } }
+.seq-wrap { display: grid; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
+.seq, .seq-pos { display: flex; gap: 3px; font-family: var(--f-mono); }
+.seq span { flex: none; width: 28px; height: 32px; display: grid; place-items: center; border-radius: 4px; background: var(--paper); border: 1px solid var(--rule); font-size: 0.95rem; color: var(--ink-2); }
+.seq span.win { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.seq span.site { background: var(--p-wt); border-color: var(--p-wt); color: #fff; font-weight: 600; }
+.seq-pos span { flex: none; width: 28px; text-align: center; font-size: 0.62rem; color: var(--muted); }
+.calc { display: grid; font-size: 0.86rem; }
+.calc > div { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr) 70px; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--rule); padding-block: 6px; }
+.calc code { font-size: 0.8rem; }
+.calc .how { color: var(--muted); font-size: 0.8rem; }
+.calc .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+@media (max-width: 640px) { .calc > div { grid-template-columns: minmax(0, 1fr) auto; } .calc .how { grid-column: 1 / -1; order: 3; } }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.flow > div { padding: 12px 14px; border: 1px solid var(--rule); background: var(--paper); display: grid; gap: 3px; align-content: start; font-size: 0.8rem; color: var(--ink-2); }
+.flow > div + div { border-left: 0; }
+.flow > div:first-child { border-radius: 6px 0 0 6px; }
+.flow > div:last-child { border-radius: 0 6px 6px 0; background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--s-esm); }
+.flow .st { font-family: var(--f-mono); font-size: 0.7rem; color: var(--s-esm); }
+.flow b { color: var(--ink); font-weight: 600; font-size: 0.86rem; }
+.flow .dim { font-family: var(--f-mono); font-size: 0.74rem; color: var(--ink); }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr; } .flow > div + div { border-left: 1px solid var(--rule); border-top: 0; }
+  .flow > div:first-child { border-radius: 6px 6px 0 0; } .flow > div:last-child { border-radius: 0 0 6px 6px; } }
+
+/* Ausblick: 1–x Mutationen */
+.mm-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mm-flow > div { padding: 12px 14px; border: 1px solid var(--rule); background: var(--paper); display: grid; gap: 3px; align-content: start; font-size: 0.8rem; color: var(--ink-2); }
+.mm-flow > div + div { border-left: 0; }
+.mm-flow > div:first-child { border-radius: 6px 0 0 6px; }
+.mm-flow > div:last-child { border-radius: 0 6px 6px 0; background: var(--sheet); box-shadow: inset 0 0 0 1.5px var(--s-combined); }
+.mm-flow .st { font-family: var(--f-mono); font-size: 0.7rem; color: var(--s-combined); }
+.mm-flow b { color: var(--ink); font-weight: 600; font-size: 0.86rem; }
+.mm-flow .dim { font-family: var(--f-mono); font-size: 0.74rem; color: var(--ink); }
+@media (max-width: 900px) { .mm-flow { grid-template-columns: 1fr; } .mm-flow > div + div { border-left: 1px solid var(--rule); border-top: 0; }
+  .mm-flow > div:first-child { border-radius: 6px 6px 0 0; } .mm-flow > div:last-child { border-radius: 0 0 6px 6px; } }
+.mm-vec { display: grid; gap: 8px; }
+.mm-vec .r { display: grid; grid-template-columns: 112px minmax(0, 1fr) 54px; gap: 12px; align-items: center; }
+.mm-vec .rl { font-size: 0.8rem; color: var(--ink-2); }
+.mm-vec .rt { display: flex; height: 26px; gap: 2px; border-radius: 5px; overflow: hidden; }
+.mm-vec .rt span { display: grid; place-items: center; font-size: 0.72rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; }
+.mm-vec .rv { font-family: var(--f-mono); font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.mm-vec .new { box-shadow: inset 0 0 0 1.5px var(--good); }
+td.pool { font-weight: 600; background: var(--accent-soft); }
+tr.site-row td:first-child { font-family: var(--f-mono); }
+.rule-row td { color: var(--muted); font-size: 0.78rem; font-style: italic; }
+
+/* Diagnose */
+td.neg { color: var(--bad); font-weight: 600; }
+#test-stack div { display: flex; align-items: center; padding-left: 10px; font-size: 0.76rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; }
+td.pos { color: var(--good); }
+.findings li.w::before { background: var(--warn); }
+.findings li.b::before { background: var(--bad); }
+.note-box.warn { background: var(--warn-soft); }
+
 /* Run-Explorer */
 .detail-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 select { font: inherit; font-size: 0.92rem; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--axis); background: var(--sheet); color: var(--ink); max-width: 100%; }
@@ -239,37 +384,133 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
 </nav>
 
 <div class="wrap">
-  <header class="top">
-    <div class="eyebrow" data-i18n="head.eyebrow"></div>
-    <h1 data-i18n="head.title"></h1>
-    <p class="lede" data-i18n="head.lede"></p>
-    <div class="target"><span class="lbl" data-i18n="head.target"></span>
-      <span>Δlog<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub> = log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.mut"></sup> − log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.wt"></sup></span></div>
-    <dl class="facts" id="facts"></dl>
+  <aside class="toc" aria-label="Inhalt">
+    <div class="toc-brand"><span class="eyebrow" data-i18n="toc.eyebrow"></span><b data-i18n="toc.title"></b></div>
+    <ol id="toc-links"></ol>
+    <div class="toc-card" id="toc-card"></div>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-lang="de">DE</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </aside>
+  <main>
+  <header class="top blk">
+    <div class="m">
+      <div class="eyebrow" data-i18n="head.eyebrow"></div>
+      <h1 data-i18n="head.title"></h1>
+      <p class="lede" data-i18n="head.lede"></p>
+      <div class="target"><span class="lbl" data-i18n="head.target"></span>
+        <span>Δlog<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub> = log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.mut"></sup> − log<sub>10</sub>&thinsp;<i>k</i><sub>cat</sub><sup data-i18n="head.wt"></sup></span></div>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <div class="side" data-side="head"></div>
   </header>
 
-  <section id="ergebnis">
-    <div class="sec-head"><h2><span class="no">1</span><span data-i18n="s1.title"></span></h2></div>
-    <div class="result">
+  <section id="ergebnis" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">1</span><span data-i18n="s1.title"></span></h2></div>
       <div class="sheet best" id="best"></div>
       <div class="sheet stack-v">
         <h3 data-i18n="s1.findings"></h3>
         <ul class="findings" id="findings"></ul>
       </div>
     </div>
+    <div class="side" data-side="s1"></div>
   </section>
 
-  <section id="methodik">
-    <div class="sec-head">
-      <h2><span class="no">2</span><span data-i18n="s2.title"></span></h2>
-      <p class="lede" data-i18n="s2.lede"></p>
+  <section id="daten" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">2</span><span data-i18n="d.title"></span></h2><p class="lede" data-i18n="d.lede"></p></div>
+      <div class="sheet stack-v">
+        <h3><span class="no">2.1</span><span data-i18n="d.funnel"></span></h3>
+        <figure><div id="funnel"></div><figcaption><b data-i18n="d.funnelNo"></b><span data-i18n="d.funnelCap"></span></figcaption></figure>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">2.2</span><span data-i18n="d.pairs"></span></h3>
+        <div class="explain" data-i18n="d.pairsText"></div>
+        <div class="pairs-demo"><div id="pair-svg"></div><div class="stack-v" id="pair-text"></div></div>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">2.3</span><span data-i18n="d.target"></span></h3>
+        <figure><div class="legend" id="legend-pt"></div><div id="hist"></div><figcaption><b data-i18n="d.histNo"></b><span data-i18n="d.histCap"></span></figcaption></figure>
+        <div class="stat-row" id="target-stats"></div>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">2.4</span><span data-i18n="d.ppp"></span></h3>
+        <div class="grid-2">
+          <figure><div id="ppp"></div><figcaption><b data-i18n="d.pppNo"></b><span data-i18n="d.pppCap"></span></figcaption></figure>
+          <div class="explain" id="ppp-text"></div>
+        </div>
+      </div>
     </div>
-    <div class="sheet"><div class="steps" id="steps"></div></div>
+    <div class="side" data-side="daten"></div>
   </section>
 
-  <section id="vergleich">
+  <section id="folds" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">3</span><span data-i18n="f.title"></span></h2><p class="lede" data-i18n="f.lede"></p></div>
+      <div class="sheet stack-v">
+        <h3><span class="no">3.1</span><span data-i18n="f.how"></span></h3>
+        <div class="explain" data-i18n="f.howText"></div>
+        <div class="deal" id="deal"></div>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">3.2</span><span data-i18n="f.cv"></span></h3>
+        <div class="grid-2">
+          <figure><div class="cvgrid" id="cvgrid"></div><div class="legend" id="cv-legend"></div>
+            <figcaption><b data-i18n="f.cvNo"></b><span data-i18n="f.cvCap"></span></figcaption></figure>
+          <div class="explain" data-i18n="f.cvText"></div>
+        </div>
+      </div>
+      <div class="sheet stack-v wide">
+        <h3><span class="no">3.3</span><span data-i18n="f.dist"></span></h3>
+        <figure><div class="legend" id="legend-pt2"></div><div id="fold-bars"></div><figcaption><b data-i18n="f.barsNo"></b><span data-i18n="f.barsCap"></span></figcaption></figure>
+        <div class="table-wrap"><table id="fold-table"></table></div>
+        <p class="tcap"><b data-i18n="f.tabNo"></b><span data-i18n="f.tabCap"></span></p>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">3.4</span><span data-i18n="f.diff"></span></h3>
+        <figure><div class="legend" id="legend-diff"></div><div id="fold-diff"></div><figcaption><b data-i18n="f.diffNo"></b><span data-i18n="f.diffCap"></span></figcaption></figure>
+      </div>
+    </div>
+    <div class="side" data-side="folds"></div>
+  </section>
+
+  <section id="vektor" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">4</span><span data-i18n="v.title"></span></h2><p class="lede" data-i18n="v.lede"></p></div>
+      <div class="sheet stack-v">
+        <h3><span class="no">4.1</span><span data-i18n="v.anatomy"></span></h3>
+        <div class="vecbar" id="vecbar"></div>
+        <div class="vec-scale" id="vec-scale"></div>
+        <p class="note" data-i18n="v.anatomyNote"></p>
+      </div>
+      <div class="sheet stack-v" id="vec-phys">
+        <h3><span class="no">4.2</span><span data-i18n="v.phys"></span></h3>
+        <div class="explain" data-i18n="v.physText"></div>
+        <div class="fcard-list" id="fcards"></div>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">4.3</span><span data-i18n="v.example"></span></h3>
+        <div class="explain" id="ex-intro"></div>
+        <div class="seq-wrap"><div class="seq-pos" id="ex-pos"></div><div class="seq" id="ex-seq"></div></div>
+        <div class="calc" id="ex-calc"></div>
+        <div class="note-box" id="ex-mm"></div>
+      </div>
+      <div class="sheet stack-v" id="vec-esm">
+        <h3><span class="no">4.4</span><span data-i18n="v.esm"></span></h3>
+        <div class="explain" data-i18n="v.esmText"></div>
+        <div class="flow" id="esm-flow"></div>
+        <div class="calc" id="esm-parts"></div>
+      </div>
+    </div>
+    <div class="side" data-side="vektor"></div>
+  </section>
+
+  <section id="vergleich" class="blk">
+    <div class="m">
     <div class="sec-head">
-      <h2><span class="no">3</span><span data-i18n="s3.title"></span></h2>
+      <h2><span class="no">5</span><span data-i18n="s3.title"></span></h2>
       <p class="lede" data-i18n="s3.lede"></p>
     </div>
     <div class="sheet">
@@ -279,15 +520,48 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
         <figcaption><b data-i18n="cap.fig1.no"></b><span data-i18n="cap.fig1"></span></figcaption>
       </figure>
     </div>
-    <div class="sheet stack-v">
+    <div class="sheet wide stack-v">
       <p class="tcap"><b data-i18n="cap.tab1.no"></b><span data-i18n="cap.tab1"></span></p>
       <div class="table-wrap"><table id="cmp-table"></table></div>
     </div>
+    </div>
+    <div class="side" data-side="vergleich"></div>
   </section>
 
-  <section id="verlauf">
+  <section id="diagnose" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">6</span><span data-i18n="g.title"></span></h2><p class="lede" data-i18n="g.lede"></p></div>
+      <div class="sheet stack-v">
+        <h3><span class="no">6.1</span><span data-i18n="g.conf"></span></h3>
+        <div class="explain" id="conf-text"></div>
+        <figure><div class="legend" id="corr-legend"></div><div id="corr-chart"></div><figcaption><b data-i18n="g.corrNo"></b><span data-i18n="g.corrCap"></span></figcaption></figure>
+      </div>
+      <div class="sheet stack-v wide">
+        <h3><span class="no">6.2</span><span data-i18n="g.test"></span></h3>
+        <div class="explain" id="test-text"></div>
+        <div class="stackbar" id="test-stack" role="img"></div>
+        <div class="table-wrap"><table id="diag-table"></table></div>
+        <p class="tcap"><b data-i18n="g.tabNo"></b><span data-i18n="g.tabCap"></span></p>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">6.3</span><span data-i18n="g.sm"></span></h3>
+        <div class="explain" id="sm-text"></div>
+        <div class="stackbar" id="sm-stack" role="img"></div>
+        <div class="stat-row" id="sm-stats"></div>
+        <div id="sm-fix" class="stack-v"></div>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">6.4</span><span data-i18n="g.todo"></span></h3>
+        <ul class="findings" id="todo"></ul>
+      </div>
+    </div>
+    <div class="side" data-side="diagnose"></div>
+  </section>
+
+  <section id="verlauf" class="blk">
+    <div class="m">
     <div class="sec-head">
-      <h2><span class="no">4</span><span data-i18n="s4.title"></span></h2>
+      <h2><span class="no">7</span><span data-i18n="s4.title"></span></h2>
       <p class="lede" data-i18n="s4.lede"></p>
     </div>
     <div class="sheet">
@@ -297,15 +571,18 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
         <figcaption><b data-i18n="cap.fig2.no"></b><span data-i18n="cap.fig2"></span></figcaption>
       </figure>
     </div>
+    </div>
+    <div class="side" data-side="verlauf"></div>
   </section>
 
-  <section id="robustheit">
+  <section id="robustheit" class="blk">
+    <div class="m">
     <div class="sec-head">
-      <h2><span class="no">5</span><span data-i18n="s5.title"></span></h2>
+      <h2><span class="no">8</span><span data-i18n="s5.title"></span></h2>
       <p class="lede" data-i18n="s5.lede"></p>
     </div>
     <div class="sheet stack-v">
-      <h3><span class="no">5.1</span><span data-i18n="abl.title"></span></h3>
+      <h3><span class="no">8.1</span><span data-i18n="abl.title"></span></h3>
       <p class="note" id="abl-lede" style="max-width:none"></p>
       <div class="grid-2">
         <figure>
@@ -322,7 +599,7 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
       </div>
     </div>
     <div class="sheet stack-v">
-      <h3><span class="no">5.2</span><span data-i18n="leak.title"></span></h3>
+      <h3><span class="no">8.2</span><span data-i18n="leak.title"></span></h3>
       <p class="note" data-i18n="leak.lede" style="max-width:none"></p>
       <div class="stat-row" id="leak-stats"></div>
       <figure>
@@ -332,11 +609,45 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
       </figure>
       <div class="note-box" id="leak-callout"></div>
     </div>
+    </div>
+    <div class="side" data-side="robustheit"></div>
+  </section>
+
+  <section id="ausblick" class="blk">
+    <div class="m">
+      <div class="sec-head"><h2><span class="no">9</span><span data-i18n="mm.title"></span></h2><p class="lede" data-i18n="mm.lede"></p></div>
+      <div class="sheet stack-v wide">
+        <h3><span class="no">9.1</span><span data-i18n="mm.data"></span></h3>
+        <div class="explain" id="mm-data-text"></div>
+        <div class="grid-2">
+          <figure><div class="legend" id="mm-legend"></div><div id="mm-counts"></div>
+            <figcaption><b data-i18n="mm.cNo"></b><span data-i18n="mm.cCap"></span></figcaption></figure>
+          <figure><div class="legend" id="mm-pairs-legend"></div><div id="mm-pairs"></div>
+            <figcaption><b data-i18n="mm.pNo"></b><span data-i18n="mm.pCap"></span></figcaption></figure>
+        </div>
+        <div class="table-wrap"><table id="mm-pairs-table"></table></div>
+        <p class="tcap"><b data-i18n="mm.ptNo"></b><span data-i18n="mm.ptCap"></span></p>
+      </div>
+      <div class="sheet stack-v wide">
+        <h3><span class="no">9.2</span><span data-i18n="mm.idea"></span></h3>
+        <div class="explain" data-i18n="mm.ideaText"></div>
+        <div class="mm-flow" id="mm-flow"></div>
+        <div class="mm-vec" id="mm-vec"></div>
+        <div class="explain" id="mm-ex-intro" style="margin-top:4px"></div>
+        <div class="table-wrap"><table id="mm-table"></table></div>
+        <p class="tcap"><b data-i18n="mm.tNo"></b><span data-i18n="mm.tCap"></span></p>
+      </div>
+      <div class="sheet stack-v">
+        <h3><span class="no">9.3</span><span data-i18n="mm.open"></span></h3>
+        <ul class="findings" id="mm-open"></ul>
+      </div>
+    </div>
+    <div class="side" data-side="ausblick"></div>
   </section>
 
   <section id="runs">
     <div class="sec-head">
-      <h2><span class="no">6</span><span data-i18n="s6.title"></span></h2>
+      <h2><span class="no">10</span><span data-i18n="s6.title"></span></h2>
       <p class="lede" data-i18n="s6.lede"></p>
     </div>
     <div class="sheet" style="display:grid;gap:22px">
@@ -357,22 +668,157 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
   </section>
 
   <footer><span data-i18n="footer.left"></span><span id="footer-right"></span></footer>
+  </main>
 </div>
 <div id="tip" hidden></div>
 
 <script>
 const DATA = /*__DATA__*/null;
+const S = DATA.stats;
 
 /* ---------- Texte ---------- */
 const I18N = {
   de: {
-    nav: [["ergebnis", "1", "Ergebnis"], ["methodik", "2", "Methodik"], ["vergleich", "3", "Modellvergleich"], ["verlauf", "4", "Entwicklung"],
-          ["robustheit", "5", "Robustheit"], ["runs", "6", "Run-Explorer"], ["anhang", "A", "Anhang"]],
+    nav: [["ergebnis", "1", "Ergebnis"], ["daten", "2", "Daten & Paare"], ["folds", "3", "Splitting & Folds"], ["vektor", "4", "Feature-Vektor"],
+          ["vergleich", "5", "Modellvergleich"], ["diagnose", "6", "Diagnose"], ["verlauf", "7", "Entwicklung"], ["robustheit", "8", "Robustheit"],
+          ["ausblick", "9", "Ausblick: 1–x Mut."], ["runs", "10", "Run-Explorer"], ["anhang", "A", "Anhang"]],
     "head.eyebrow": "Masterarbeit · Ergebnisübersicht",
     "head.title": "Vorhersage von kcat-Änderungen durch Punktmutationen",
     "head.lede": "Wie stark verändert eine einzelne Aminosäure-Substitution (z.&nbsp;B. <code>R276A</code>) die Wechselzahl <i>k</i><sub>cat</sub> eines Enzyms? Untersucht wird, wie gut sich diese Änderung aus physikochemischen, strukturellen und sprachmodellbasierten Merkmalen vorhersagen lässt – getestet auf Proteinen, die das Modell nie gesehen hat.",
     "head.target": "Zielgröße", "head.mut": "Mut", "head.wt": "WT",
-    facts: ["WT–Mutante-Paare", "Enzym–Reaktions-Gruppen", "Proteine", "CV-Folds + Test-Fold", "dokumentierte Runs"],
+    facts: ["Paare (Modell-Input)", "davon WT→Mutante", "Proteine", "Enzym–Reaktions-Gruppen", "CV-Folds + Test-Fold", "dokumentierte Runs"],
+    "d.title": "Daten & Paarbildung",
+    "d.lede": "Aus einzelnen kcat-Messungen werden Paare gebildet. Jedes Paar vergleicht zwei Varianten desselben Enzyms bei derselben Reaktion.",
+    "d.funnel": "Vom Datensatz zu den Paaren", "d.count": "Anzahl",
+    "d.funnelNo": "Abb. 1", "d.funnelCap": "Filterkette von den Einträgen zu den Paaren. Es entstehen mehr Paare als Einträge, weil auch Mutanten untereinander verglichen werden.",
+    "d.pairs": "Zwei Paartypen",
+    "d.pairsText": "<p>Eine <b>Gruppe</b> ist ein Protein bei einer KEGG-Reaktion mit genau einem Wildtyp. Innerhalb jeder Gruppe entstehen zwei Arten von Paaren:</p><p><b>WT→Mut</b>: Wildtyp gegen jede Einzelpunkt-Mutante. Ziel = log<sub>10</sub> kcat(Mut) − log<sub>10</sub> kcat(WT).<br><b>Mut→Mut</b>: jede Mutante gegen jede andere. Die Mutante mit der kleineren Position ist die Referenz A, die andere das Ziel B. Ziel = log<sub>10</sub> kcat(B) − log<sub>10</sub> kcat(A).</p>",
+    "d.pairsAria": "Schema: ein Wildtyp und drei Mutanten ergeben drei WT→Mut- und drei Mut→Mut-Paare",
+    "d.pairCount": tp => `<div class="formula">n Mutanten → n + n(n−1)/2 Paare</div>
+      <p class="note">Durchgezogen: WT→Mut. Gestrichelt: Mut→Mut. Die Zahl der Mut→Mut-Paare wächst quadratisch mit der Zahl der Mutanten.</p>
+      <p class="note"><b>Beispiel ${tp.id}:</b> ${tp.wt_mut} Mutanten ergeben ${tp.wt_mut} WT→Mut- und ${num(tp.mut_mut)} Mut→Mut-Paare, zusammen ${num(tp.pairs)}.</p>`,
+    "d.target": "Verteilung der Zielgröße",
+    "d.histNo": "Abb. 2", "d.histCap": "Δlog<sub>10</sub> kcat aller Paare, gestapelt nach Paartyp (Klassen à 0,5; Werte außerhalb von −6 bis 4 am Rand gesammelt). Gestrichelt: Mittelwert je Typ.",
+    "d.histAria": "Histogramm der Zielgröße nach Paartyp",
+    "d.targetStats": ["Mittelwert WT→Mut", "Mittelwert Mut→Mut", "Paare mit Verlust über Faktor 10", "Paare mit Gewinn über Faktor 10"],
+    "d.ppp": "Paare pro Protein", "d.pairsWord": "Paare", "d.proteins": "Proteine",
+    "d.pppNo": "Abb. 3", "d.pppCap": "Anzahl Proteine nach der Zahl ihrer Paare.",
+    "d.pppText": p => `<p>Ein Protein hat im Median <b>${dec(p.median, 0)} Paare</b>, das paarreichste ${num(p.max)}.</p><p>Die <b>${p.proteins_for_50pct} paarreichsten Proteine</b> (${dec(p.proteins_for_50pct / p.n_proteins * 100, 1)} % aller Proteine) stellen die Hälfte aller Paare. Die zehn größten allein stellen ${pct(p.share_top10)} %.</p><p>Jedes Paar zählt in Training und Metrik gleich viel. Paarreiche Proteine bestimmen deshalb überproportional, was das Modell lernt und wie es bewertet wird.</p>`,
+    "side.daten": () => [
+      ["key", "Warum Paare?", "Absolute kcat-Werte unterscheiden sich zwischen Enzymen um viele Größenordnungen. Die Differenz innerhalb einer Gruppe hebt diese Unterschiede auf; gelernt wird nur der Effekt der Mutation."],
+      ["", "Anteil Mut→Mut", `<span class="big">${pct(fn("Mutante→Mutante") / fn("Paare gesamt"))} %</span> aller Paare vergleichen zwei Mutanten.`],
+      ["warn", "Zwei Verteilungen", `WT→Mut-Paare liegen im Mittel bei <b>${dec(S.target.wt_mut_mean, 2)}</b>: Mutationen verschlechtern das Enzym meistens. Mut→Mut-Paare streuen symmetrisch um <b>${dec(S.target.mut_mut_mean, 2)}</b>. Kapitel 6 zeigt, was das für die Modelle bedeutet.`],
+      ["", "Fehlende Strukturwerte", `${num(fn("Paare gesamt") - fn("davon ohne"))} Paare haben keine AlphaFold-Struktur. Sie bleiben im Datensatz; XGBoost behandelt fehlende Werte selbst.`]],
+    "f.title": "Splitting & Folds",
+    "f.lede": "Wie die Paare auf Training, Validierung und Test verteilt werden, und warum die Folds trotzdem unterschiedlich groß und unterschiedlich schwer sind.",
+    "f.how": "Zuteilung auf Proteinebene",
+    "f.howText": "<p>Die Zuteilung erfolgt pro <b>UniprotID</b>, nicht pro Paar (<code>pipeline/splitting.py</code>):</p><ol style=\"margin:0;padding-left:20px;display:grid;gap:4px\"><li>Alle Proteine werden mit festem Seed (42) zufällig gemischt.</li><li>Sie werden der Reihe nach wie Karten auf <b>6 Folds</b> ausgeteilt: Protein Nummer <i>i</i> kommt in Fold <i>i</i> mod 6.</li><li>Jedes Paar erbt den Fold seines Proteins, auch Paare aus anderen Reaktionen desselben Proteins.</li><li>Folds 0–4 dienen Kreuzvalidierung und Tuning. <b>Fold 5 ist das Test-Set</b> und wird erst bei der Schlussbewertung benutzt.</li></ol>",
+    "f.deck": "Gemischte Proteine, schematischer Ausschnitt:",
+    "f.dealNote": n => `So erhält jeder Fold ${n - 1}–${n} Proteine. Die Zahl der Paare pro Fold ist dadurch aber nicht ausgeglichen (Abschnitt 3.3).`,
+    "f.cv": "Kreuzvalidierung und Test",
+    "f.cvRows": ["CV-Runde 1", "CV-Runde 2", "CV-Runde 3", "CV-Runde 4", "CV-Runde 5", "Finales Modell"],
+    "f.cvLegend": ["Training", "Validierung", "zurückgehalten", "Test"],
+    "f.cvNo": "Abb. 4", "f.cvCap": "Jede CV-Runde validiert auf einem anderen Fold. Das finale Modell trainiert auf allen fünf CV-Folds und wird einmal auf Fold 5 getestet.",
+    "f.cvText": "<p><b>CV-RMSE</b> ist der Mittelwert über die fünf Validierungs-Folds. Damit werden Hyperparameter (Optuna) und Feature-Sets ausgewählt.</p><p><b>Test-RMSE und Test-R²</b> stammen aus einer einzigen Auswertung auf Fold 5. Sie schätzen, wie gut das Modell auf neue Proteine generalisiert.</p><p>Die PCA für die ESM-Features wird nur auf den CV-Folds gefittet, nie auf dem Test-Fold.</p>",
+    "f.dist": "Was in den Folds landet",
+    "f.barsNote": "Balken = Paare je Fold",
+    "f.barsNo": "Abb. 5", "f.barsCap": "Paare je Fold nach Paartyp. Alle Folds enthalten 169–170 Proteine, aber zwischen 3 539 und 6 786 Paare.",
+    "f.topTip": (a, b) => `größtes Protein: ${a} % der Paare · Top 5: ${b} %`,
+    "f.cols": ["Fold", "Rolle", "Proteine", "Gruppen", "Paare", "WT→Mut", "Mut→Mut", "Ø Ziel", "Std Ziel", "5.–95. Perzentil", "größtes Protein", "Top 5 Proteine"],
+    "f.tabNo": "Tab. 1", "f.tabCap": "Zusammensetzung der Folds (alle 29 693 Paare). „Größtes Protein“: Anteil der Paare im Fold, die vom paarreichsten Protein stammen.",
+    "f.diff": "Warum die Folds unterschiedlich schwer sind",
+    "f.diffLegend": ["Mittelwert-Baseline (≈ Streuung im Fold)", "bestes Modell"],
+    "f.diffNo": "Abb. 6", "f.diffCap": "RMSE je Fold: konstanter Mittelwert der übrigen Trainings-Folds gegen das beste Modell. Rechts die relative Fehlerreduktion.",
+    "f.diffAria": "RMSE je Fold, Baseline gegen Modell",
+    "side.folds": c => [
+      ["key", "Warum protein-level?", `Fenster-Features und ESM-Embeddings enthalten Sequenzkontext. Liegen Mutanten desselben Proteins in Train und Test, erkennt das Modell das Protein wieder. Der alte within-group Split ergab so R² ${f3(c.oldBest.test.r2)}.`],
+      ["warn", "Gleich viele Proteine, ungleich viele Paare", `Das Austeilen gleicht die Proteine aus. Ein Protein kann aber zwischen 1 und ${num(S.pairs_per_protein.max)} Paare haben.`],
+      ["key", "Lesart von Abb. 6", `Die Baseline-RMSE eines Folds ist praktisch seine Standardabweichung. Fold 1 (Std ${dec(S.folds[1].y_std, 2)}) ist leicht, der Test-Fold (Std ${dec(testFold.y_std, 2)}) am schwersten. Das Modell verbessert jeden Fold um ähnlich viel.`],
+      ["bad", "Test-Fold", `${c.tp.id} liefert ${pct(c.tp.share)} % der Test-Paare und streut selbst mit Std ${dec(c.tp.y_std, 2)}.`]],
+    "v.title": "Der Feature-Vektor",
+    "v.lede": "Jedes Paar wird zu einem Vektor aus 108 Zahlen. Dieses Kapitel erklärt, was jede Position bedeutet und wie sie berechnet wird.",
+    "v.anatomy": "Aufbau des Vektors (Combined-Modell, 108 Werte)",
+    "v.seg": [["7 Physchem", "Sequenz & Struktur"], ["50 ESM-Mean", "ganzes Protein"], ["50 ESM-Token", "Mutationsstelle"], ["1", "cos"]],
+    "v.anatomyNote": "Segmente anklicken, um zur Erklärung zu springen. Das Physchem-Modell nutzt nur die ersten 7 Werte, das ESM-Modell die letzten 101.",
+    "v.phys": "Physikochemische und strukturelle Merkmale (7)",
+    "v.physText": "<p>Die sieben Werte stammen aus der Wildtyp-Sequenz, der BLOSUM62-Matrix und der AlphaFold2-Struktur. Bei <b>WT→Mut</b>-Paaren beschreiben sie die Mutationsstelle. Bei <b>Mut→Mut</b>-Paaren gilt je Merkmal eine eigene Regel (graue Zeile). Rechts: Abdeckung, Wertebereich und Korrelation r mit dem Ziel.</p>",
+    "v.fmeta": ["Abdeckung", "Wertebereich", "Mittel WT→Mut / Mut→Mut", "r mit Ziel, alle Paare", "r innerhalb WT→Mut / Mut→Mut"],
+    "v.fdesc": {
+      window_blosum_conservation: ["Mittlerer BLOSUM62-Diagonalwert (Selbst-Score) der vier Nachbarn im Fenster ±2, ohne die Mutationsstelle.", "Mut→Mut: Wert(B) − Wert(A)", "BLOSUM62"],
+      rel_position: ["Position der Mutation geteilt durch die Sequenzlänge (0 = N-Terminus, 1 = C-Terminus).", "Mut→Mut: |pos(B) − pos(A)| / Länge, also ein Abstand", "Sequenz"],
+      window_mean_charge: ["Mittlere Ladung der Nachbarn im Fenster ±2 (R, K = +1; D, E = −1; sonst 0).", "Mut→Mut: Wert(B) − Wert(A)", "Sequenz"],
+      blosum62_score: ["BLOSUM62-Score des Austauschs WT → Mut. Negativ heißt: evolutionär seltener Austausch.", "Mut→Mut: Score(B) − Score(A)", "BLOSUM62"],
+      sasa_at_pos: ["Relative Lösungsmittel-Zugänglichkeit an der Mutationsstelle (0 = vergraben, 1 = an der Oberfläche); Shrake-Rupley, normiert nach Tien 2013.", "Mut→Mut: nur Position A", "AlphaFold2"],
+      sasa_window_mean: ["Mittlere relative SASA im Fenster ±3 um die Mutationsstelle.", "Mut→Mut: nur Position A", "AlphaFold2"],
+      ss_helix: ["1, wenn die Mutationsstelle in einer α-Helix liegt, sonst 0 (biotite annotate_sse).", "Mut→Mut: nur Position A", "AlphaFold2"]},
+    "v.example": "Rechenbeispiel aus dem Datensatz",
+    "v.exIntro": e => `<p>Protein <code>${e.uniprot}</code> (Reaktion <code>${e.kegg}</code>, ${e.seq_len} Aminosäuren), Mutation <b>${e.mutation}</b>: ${e.wt_aa} an Position ${e.position} wird zu ${e.mut_aa}. log<sub>10</sub> kcat sinkt von ${dec(e.wt_log10kcat, 2)} auf ${dec(e.mut_log10kcat, 2)}. Violett: Mutationsstelle. Blau umrandet: das Fenster ±2 für die Fenster-Merkmale.</p>`,
+    "v.how": e => howFor(e, { nb: "Nachbarn", sasa: p => `AlphaFold2, Rest ${p}`, sasaW: (a, b) => `Mittel über Reste ${a}–${Math.min(b, e.seq_len)}`, ss: e.features.ss_helix ? "Stelle liegt in einer α-Helix" : "Stelle liegt nicht in einer Helix" }),
+    "v.target": "Zielgröße",
+    "v.exMM": e => `<b>Und bei einem Mut→Mut-Paar?</b> Beispiel <code>${e.mutation}</code> aus Protein <code>${e.uniprot}</code> (${e.seq_len} Aminosäuren): A = ${e.wt_aa}${e.position}${e.mut_aa} und B = ${e.b_wt_aa}${e.b_position}${e.b_mut_aa}. Fenster-Merkmale und BLOSUM-Score sind Differenzen B − A (hier z.&nbsp;B. <code>blosum62_score</code> = ${dec(e.features.blosum62_score, 0)}). <code>rel_position</code> = |${e.b_position} − ${e.position}| / ${e.seq_len} = ${dec(e.features.rel_position, 3)}. SASA und Sekundärstruktur stammen nur von Position A. Zielgröße: ${dec(e.target, 3)}.`,
+    "v.esm": "ESM-2-Merkmale (101)",
+    "v.esmText": "<p>ESM-2 ist ein Protein-Sprachmodell, das auf Millionen Sequenzen trainiert wurde. Es liefert für jede Aminosäure einer Sequenz einen Vektor aus 1&nbsp;280 Zahlen, der ihre Umgebung beschreibt. Für jedes Paar werden <b>beide vollständigen Sequenzen</b> eingebettet (bei WT→Mut Wildtyp und Mutante, bei Mut→Mut A und B) und verglichen.</p>",
+    "v.flow": [["Eingabe", "2 Sequenzen", "WT & Mut"], ["ESM-2 650M", "Layer 33", "L × 1 280"], ["Pooling", "Mean / Token", "2 × 1 280"], ["Differenz", "Mut − WT", "2 × 1 280"], ["PCA", "je 50 Komp.", "50 + 50 + 1"]],
+    "v.esmParts": [["esm_mean_pc0…49", "PCA-50 von mean(Mut) − mean(WT): Wie verändert die Mutation die Repräsentation des ganzen Proteins? Erklärt 79 % der Varianz.", "50"],
+                   ["esm_tok_pc0…49", "PCA-50 von token(Mut) − token(WT) an der Mutationsstelle (bei Mut→Mut an Position B): lokale Veränderung. Erklärt 72 %.", "50"],
+                   ["esm_cosine_sim", "Kosinus-Ähnlichkeit der beiden Mean-Embeddings. Nahe 1 heißt: Die Mutation verändert das Gesamtbild kaum.", "1"]],
+    "side.vektor": () => [
+      ["warn", "Name täuscht", "<code>window_blosum_conservation</code> misst keine evolutionäre Konservierung. Es ist der mittlere BLOSUM62-Diagonalwert der Nachbarn: hoch bei seltenen Aminosäuren wie W (11) oder C (9), niedrig bei A, I, L, S, V (4)."],
+      ["warn", "Mut→Mut uneinheitlich", "Fenster- und BLOSUM-Merkmale sind Differenzen B − A, <code>rel_position</code> ein Abstand, SASA und Sekundärstruktur gelten nur für A. Kapitel 6 zeigt die Folgen."],
+      ["", "PCA ohne Test-Daten", "Die PCA wird auf den CV-Folds gefittet und dann auf den Test-Fold angewendet. So fließt keine Information aus dem Test-Set in die Merkmale."],
+      ["", "Weggelassen", "Getestet, aber nicht im finalen Set: Δhydro, Δvolume, Δcharge, Δpolarity, ΔpI, Gly/Pro, is_buried, ss_sheet und pLDDT (kaum Varianz)."]],
+    "g.title": "Diagnose",
+    "g.lede": "Woher kommt das gemessene Signal? Zwei Effekte heben die Kennzahlen an, ohne etwas über Mutationseffekte auszusagen. Berechnet mit dem Physchem-Modell (7 Merkmale, getunte Parameter).",
+    "g.conf": "Der Paartyp als verstecktes Merkmal",
+    "g.confText": c => `<p>WT→Mut-Paare haben im Mittel ein Ziel von ${dec(S.target.wt_mut_mean, 2)}, Mut→Mut-Paare von ${dec(S.target.mut_mut_mean, 2)}. Gleichzeitig unterscheiden sich mehrere Merkmale systematisch zwischen den Typen. <code>window_blosum_conservation</code> liegt bei WT→Mut im Mittel bei <b>${dec(c.wb.wt_mut_mean, 2)}</b> (ein Absolutwert), bei Mut→Mut bei <b>${dec(c.wb.mut_mut_mean, 2)}</b> (eine Differenz).</p><p>Das Merkmal verrät also den Paartyp. Über alle Paare korreliert es mit r = ${dec(c.wb.pooled, 2)} mit dem Ziel, <b>innerhalb</b> jedes Paartyps nur mit r = ${dec(c.wb.wt_mut, 2)}. Ein Modell, das nur den Paartyp kennt, erreicht bereits Test-R² <b>${f3(c.pt.all.r2)}</b>; das volle Physchem-Modell kommt auf ${f3(c.ph.all.r2)}.</p>`,
+    "g.corrLegend": ["alle Paare", "innerhalb WT→Mut", "innerhalb Mut→Mut"],
+    "g.corrNo": "Abb. 8", "g.corrCap": "Pearson-Korrelation jedes Merkmals mit dem Ziel, über alle Paare und getrennt nach Paartyp.",
+    "g.test": "Zusammensetzung des Test-Folds",
+    "g.testText": (tp, n) => `<p>Der Test-Fold enthält 169 Proteine. Ein einziges davon, <b>${tp.id}</b> (eine Reaktion, ${tp.wt_mut} Mutanten), stellt durch die quadratisch wachsenden Mut→Mut-Paare <b>${num(tp.pairs)} von ${num(n)}</b> Test-Paaren. Die Test-Metrik ist damit zu fast der Hälfte eine Aussage über dieses eine Enzym.</p>`,
+    "g.rest": "übrige 168 Proteine",
+    "g.cols": ["Modell", "Merkmale", "Test gesamt", "nur WT→Mut", "nur Mut→Mut", "nur {P}", "ohne {P}"],
+    "g.tabNo": "Tab. 3", "g.tabCap": "Test-R² auf Teilmengen des Test-Folds. Rot: schlechter als der konstante Mittelwert der Teilmenge (R² &lt; 0). Berechnet mit <code>scripts/compute_dashboard_stats.py</code>.",
+    "g.sm": "Annotation und Sequenz",
+    "g.smText": m => { const n = DATA.numbering; return `<p>Eine Mutations-Annotation wie <code>D362A</code> behauptet, an Position 362 stehe ein D. Gegen die hinterlegte Sequenz gepr\u00fcft traf das urspr\u00fcnglich bei <b>${num(n.mismatch_before)} Paaren (${pct(n.mismatch_before / n.n_pairs, 1)} %)</b> aus ${m.proteins_affected} der ${num(m.proteins_total)} Proteine <b>nicht</b> zu. Ursache ist eine abweichende Nummerierung \u2014 Vorl\u00e4uferprotein mit Signalpeptid oder Initiator-Methionin gegen reifes Protein. Der Versatz ist je Protein konstant.</p><p>Der Datensatz kennt das Problem: Die Spalte <code>comment on mutation</code> markiert diese Eintr\u00e4ge als \u201eMismatch\u201c und stimmt zu 99,8 % mit einer eigenen Pr\u00fcfung \u00fcberein. Ausgewertet wurde sie bis dahin nicht.</p><p>Betroffen sind f\u00fcnf der sieben physikochemischen Merkmale (<code>window_blosum_conservation</code>, <code>window_mean_charge</code>, <code>sasa_at_pos</code>, <code>sasa_window_mean</code>, <code>ss_helix</code>) sowie <code>esm_tok_at_pos</code>, da sie Sequenz bzw. Struktur an <code>position</code> auslesen. <code>blosum62_score</code> und <code>rel_position</code> stammen allein aus der Annotation und bleiben unber\u00fchrt. Die Zielgr\u00f6\u00dfe ist nicht betroffen, der Effekt wirkt also als Rauschen und nicht als systematische Verzerrung.</p>`; },
+    "g.smOk": "Annotation passt", "g.smBad": "Mismatch",
+    "g.smStats": ["betroffene Paare", "betroffene Proteine", "betroffene Merkmale", "Mittel Ziel: passend / betroffen"],
+    "g.smFix": "Reparatur statt Ausschluss",
+    "g.smFixText": n => { const r = Object.fromEntries(n.results.map(x => [x.label[0], x])), c = n.combined; return `<p>Der Versatz l\u00e4sst sich sch\u00e4tzen und korrigieren (<code>pipeline/features/numbering.py</code>). Akzeptiert wird ein Offset nur mit Beleg: ab zwei Mutationen, wenn er eindeutig ist und alle Annotationen des Proteins erkl\u00e4rt; bei nur einer Mutation ausschlie\u00dflich \u00b11, da ein freier Suchlauf \u00fcber 161 Offsets dort fast immer zuf\u00e4llig tr\u00e4fe. Das Initiator-Methionin als Ursache ist belegt: In dieser Gruppe passt 38-mal der Offset +1 bei einer Zufallserwartung von 2,8. Damit sinkt der Mismatch von <b>${num(n.mismatch_before)}</b> auf <b>${num(n.mismatch_after)}</b> Paare (${pct(n.mismatch_before / n.n_pairs, 1)} % \u2192 ${pct(n.mismatch_after / n.n_pairs, 1)} %).</p><p><b>Die Wirkung auf die G\u00fcte ist jedoch vernachl\u00e4ssigbar.</b> Beim Physchem-Modell sind Baseline und korrigierte Variante bei identischen Hyperparametern praktisch deckungsgleich (Test-R\u00b2 ${f3(r.A.test_r2)} gegen ${f3(r.C.test_r2)}, auf WT\u2192Mut-Paaren ${f3(r.A.test_r2_wt_mut)} gegen ${f3(r.C.test_r2_wt_mut)}). Beim Combined-Modell dasselbe Bild: Test-R\u00b2 ${f3(c.fixed.test_r2)} gegen ${f3(c.control.test_r2)} der unkorrigierten Kontrolle, auf identischem Test-Fold (${num(c.fixed.n_test)} Paare). Die Kreuzvalidierung verbessert sich (${dec(c.control.cv_rmse, 4)} \u2192 ${dec(c.fixed.cv_rmse, 4)}) \u2014 erwartbar, da auf diesen Daten getunt \u2014, das Test-Ergebnis nicht. Die Kontrolle reproduziert den protokollierten Run vom 26.03. exakt (RMSE 1,4138 / R\u00b2 0,1614), womit die Vergleichbarkeit belegt ist.</p><p>Die Deutung: XGBoost mit getunten Parametern ist gegen diesen Anteil verrauschter Merkmale robust. Die Korrektur ist methodisch richtig und beseitigt einen echten Datenfehler, ist aber <b>kein Hebel f\u00fcr die Modellg\u00fcte</b>. Die betroffenen Paare ersatzlos zu entfernen (Variante B) bringt ebenfalls nichts und kostet ${num(r.A.n_train - r.B.n_train)} Trainingspaare.</p>`; },
+    "g.smCols": ["Variante", "Train", "Test", "CV RMSE", "Test RMSE", "Test R\u00b2", "R\u00b2 nur WT\u2192Mut"],
+    "g.smTabNo": "Tab. 4", "g.smTabCap": "Nummerierungs-Korrektur, gerechnet mit scripts/eval_numbering_fix.py. Die Test-Mengen von B und D sind kleiner, ihre RMSE daher nicht direkt mit A und C vergleichbar. Hyperparameter aus best_params_physchem.json (f\u00fcr 6 Merkmale getunt, auf 7 angewandt). Variante A reproduziert den protokollierten Physchem-Run (RMSE 1,486 / R\u00b2 0,073).",
+    "g.smStatus": n => `<b>Seit 2026-11-20 aktiv</b> (<code>CONFIG["correct_numbering"]</code>). Die Statistiken in Abschnitt 2, 3, 4 und 6 sowie der Run <code>combined_numbering_fixed</code> nutzen die Korrektur; alle \u00e4lteren Runs in Abschnitt 5 und 7 stammen von davor. Da die gemessene Wirkung vernachl\u00e4ssigbar ist, bleiben sie vergleichbar.`,
+    "g.todo": "Was daraus folgt",
+    "g.todoItems": c => [
+      ["b", `<b>Metriken getrennt nach Paartyp berichten.</b> Auf den WT→Mut-Testpaaren, der eigentlichen Frage „Was macht diese Mutation?“, liegt das Physchem-Modell bei R² ${f3(c.ph.wt_mut.r2)}, also unter dem Mittelwert.`],
+      ["w", `<b>Proteine gleich gewichten.</b> Zum Beispiel Gewicht 1 / (Paare des Proteins) im Training, oder die Metrik zusätzlich als Mittel über Proteine berichten. Sonst dominiert ${c.tp.id}.`],
+      ["w", "<b>Mehrere Splits statt eines Test-Folds.</b> Den Split mit 5–10 Seeds wiederholen und Test-R² als Mittelwert ± Streuung angeben."],
+      ["w", "<b>Mut→Mut-Merkmale vereinheitlichen.</b> SASA und Sekundärstruktur ebenfalls als B − A bilden oder beide Positionen getrennt einspeisen."],
+      ["", "<b>Paartyp explizit machen.</b> Als eigenes Merkmal aufnehmen oder getrennte Modelle trainieren. Dann zeigt die Feature-Importance, was wirklich über den Paartyp hinaus beiträgt."],
+      ["b", `<b>Mismatch-Paare behandeln.</b> Die ${num(S.site_match.bad)} Paare mit nicht passender Annotation (6.3) entweder ausschließen oder als Merkmal kennzeichnen und den Effekt messen. Die Spalte <code>comment on mutation</code> liefert die Kennzeichnung bereits.`],
+      ["", "<b>Dokumentation korrigieren.</b> Die „vs. Baseline“-Werte im Log (Bezug 1,28) sind veraltet. Korrekt ist die Mittelwert-Baseline des Test-Folds."]],
+    "side.diagnose": c => [
+      ["bad", "Kernbefund", `Auf WT→Mut-Paaren erreicht das Physchem-Modell kein positives R², auch nicht mit expliziter Paartyp-Information. Der messbare Gewinn liegt vor allem bei Mut→Mut-Paaren und beim Unterscheiden der Paartypen.`],
+      ["key", "Warum nicht schlimm?", "Die Ergebnisse sind korrekt gemessen. Sie zeigen nur, <b>wo</b> das Signal herkommt. Für die Thesis ist das ein eigenes Ergebnis und ein klarer Ansatz für die nächsten Experimente."],
+      ["", "Gilt das auch für ESM?", "Diese Diagnose nutzt das Physchem-Modell, weil es ohne ESM-Embeddings schnell neu trainiert werden kann. Die gleiche Aufschlüsselung für ESM und Combined steht noch aus."]],
+    "toc.eyebrow": "Masterarbeit", "toc.title": "kcat-Änderungen durch Punktmutationen",
+    "toc.card": "Bestes Modell", "toc.base": "Mittelwert-Baseline", "toc.gain": "Fehler vs. Baseline",
+    "side.head": () => [
+      ["key", "Lesehilfe", "Die Zielgröße ist logarithmisch: <b>−1</b> heißt, die Mutante ist 10-mal langsamer als der Wildtyp; <b>+0,3</b> heißt etwa doppelt so schnell."],
+      ["", "Paare", "Verglichen werden Wildtyp→Mutante und Mutante→Mutante desselben Enzyms bei derselben Reaktion. Daher gibt es mehr Paare als Einträge."]],
+    "side.s1": c => [
+      ["key", `Was heißt R² = ${f3(c.best.test.r2)}?`, `Das Modell erklärt rund <b>${Math.round(c.best.test.r2 * 100)} %</b> der Varianz auf ungesehenen Proteinen. R² = 0 entspricht dem konstanten Mittelwert.`],
+      ["", "RMSE als Faktor", `RMSE ${dec(c.best.test.rmse, 2)} in log<sub>10</sub>-Einheiten entspricht einem typischen Fehler von etwa <b>Faktor ${Math.round(10 ** c.best.test.rmse)}</b> in <i>k</i><sub>cat</sub>. Der konstante Mittelwert liegt bei Faktor ${Math.round(10 ** c.base)}.`],
+      ["warn", "Korrigierte Baseline", `Das Experiment-Log verglich mit RMSE 1,28 aus dem alten Split. Auf dem Test-Fold liegt der Mittelwert bei <b>${dec(c.base, 3)}</b>. ${c.nBeat} von ${c.nAll} Modellen schlagen ihn, das beste um ${dec(c.gain, 1)} %.`]],
+    "side.vergleich": c => [
+      ["key", "Einordnung", `Der Abstand zwischen den Modellen ist klein. Ein Protein (${c.tp.id}) stellt ${pct(c.tp.share)} % des Test-Folds; Unterschiede in der dritten Nachkommastelle sind daher vorsichtig zu lesen.`],
+      ["", "Spalte „vs. Baseline“", `Relative RMSE-Änderung gegenüber dem konstanten Trainings-Mittelwert auf dem Test-Fold (RMSE ${dec(c.base, 3)}).`],
+      ["", "MLP vs. XGBoost", "Auf 12 tabellarischen Features liefern beide praktisch dasselbe Ergebnis."]],
+    "side.verlauf": c => [
+      ["warn", "Nicht vergleichbar", `Hohle Kreise wurden mit within-group Split gemessen. Ihr R² (bis ${f3(c.oldBest.test.r2)}) ist durch Protein-Leakage überhöht.`],
+      ["", "Wendepunkt", "Ab dem 25.03. nutzen alle Runs dieselben protein-level Folds (Seed 42) und sind direkt vergleichbar."]],
+    "side.robustheit": () => [
+      ["key", "Gleiche Hyperparameter", "In der Ablation ändert sich nur die Embedding-Konfiguration. So bleibt der Vergleich fair."],
+      ["", "Jaccard-Ähnlichkeit", "Anteil gemeinsamer 5-mere zweier Sequenzen. 0 = keine gemeinsamen Teilstücke, 1 = gleiche Zusammensetzung."]],
     "s1.title": "Zentrales Ergebnis", "s1.findings": "Kernaussagen",
     "best.eyebrow": "Bestes Modell · protein-level Split",
     "best.r2": "Test R²", "best.rmse": "Test RMSE", "best.cv": "CV RMSE (5 Folds)",
@@ -385,23 +831,20 @@ const I18N = {
       `<b>Der ursprüngliche within-group Split überschätzte die Güte.</b> R² ${old} sank nach Umstellung auf den protein-level Split auf nahezu 0.`,
       `<b>Kein Hinweis auf verdecktes Leakage.</b> Mediane maximale Sequenzähnlichkeit Test → Train: ${med} (5-mer Jaccard).`,
       `<b>Hohe Varianz zwischen den Folds</b> (CV-RMSE ± ${sd}). Die Güte hängt stark davon ab, welche Proteine im Testset liegen.`],
-    "s2.title": "Methodik", "s2.lede": "Von der kcat-Datenbank zur Vorhersage in vier Schritten.",
-    steps: [
-      ["Datensatz", "8&nbsp;312 kcat-Messungen. Wildtyp und Punktmutante desselben Enzyms und derselben Reaktion werden zu Paaren verknüpft; Zielgröße ist die Differenz der log<sub>10</sub>-Werte."],
-      ["Merkmale", "<b>Physchem:</b> BLOSUM62, Konservierung im Sequenzfenster, Ladung, relative Position, SASA und Sekundärstruktur aus AlphaFold2.<br><b>ESM-2:</b> Embeddings (650M, Mean-Pooling), Differenz WT → Mutante, PCA auf 50 Komponenten."],
-      ["Validierung", "Protein-level Split: Alle Paare eines Proteins liegen im selben Fold. Fünf Folds für Kreuzvalidierung und Tuning, ein separater Test-Fold mit 169 Proteinen."],
-      ["Modell", "Gradient Boosting (XGBoost), Hyperparameter je Merkmalsgruppe mit Optuna optimiert. Ein MLP dient als Vergleich."]],
     "set.physchem": "physikochemisch & strukturell", "set.esm": "Protein-Sprachmodell", "set.combined": "Physchem + ESM-2",
     "legend.old": "within-group Split (Leakage)",
     "s3.title": "Modellvergleich",
     "s3.lede": "Alle Modelle mit protein-level Split, ausgewertet auf dem Test-Fold mit ungesehenen Proteinen. Ein Klick auf einen Balken oder eine Tabellenzeile öffnet die Details im Run-Explorer.",
-    "cap.fig1.no": "Abb. 1", "cap.fig1": "Bestimmtheitsmaß R² auf dem Test-Fold je Modell, absteigend sortiert. Farbe = Merkmalsgruppe.",
-    "cap.tab1.no": "Tab. 1", "cap.tab1": "Kennzahlen aller Modelle mit protein-level Split. CV-RMSE als Mittelwert ± Standardabweichung über 5 Folds. Spaltenköpfe sind sortierbar.",
-    cols: ["Modell", "Typ", "Merkmale", "Datum", "CV RMSE", "Test RMSE", "Test MAE", "Test R²"],
+    "cap.fig1.no": "Abb. 7", "cap.fig1": "Bestimmtheitsmaß R² auf dem Test-Fold je Modell, absteigend sortiert. Farbe = Merkmalsgruppe.",
+    "cap.tab1.no": "Tab. 2", "cap.tab1": "Kennzahlen aller Modelle mit protein-level Split. CV-RMSE als Mittelwert ± Standardabweichung über 5 Folds. Spaltenköpfe sind sortierbar.",
+    cols: ["Modell", "Typ", "Merkmale", "Datum", "CV RMSE", "Test RMSE", "vs. Baseline", "Test MAE", "Test R²"],
+    findings2: c => [
+      `<b>${c.nBeat} von ${c.nAll} Modellen schlagen den konstanten Mittelwert.</b> Auf dem Test-Fold liegt er bei RMSE ${dec(c.base, 3)}; das beste Modell senkt den Fehler um ${dec(c.gain, 1)} %. Nur ${c.worse.map(r => r.label).join(", ")} (ungetunt) liegt darüber. Das Log nutzte fälschlich 1,28 aus dem alten Split.`,
+      `<b>Ein Protein prägt das Test-Ergebnis.</b> ${c.tp.id} stellt ${num(c.tp.pairs)} von ${num(testFold.pairs)} Test-Paaren (${pct(c.tp.share)} %). Details in Kapitel Diagnose.`],
     notebook: "Notebook",
     "s4.title": "Entwicklung der Experimente",
     "s4.lede": "Die frühen Runs nutzten einen within-group Split: Mutanten desselben Proteins lagen in Training und Test. Die so gemessene Güte war durch Protein-Leakage überhöht. Nach Umstellung auf den protein-level Split fiel R² zunächst auf nahe 0 und stieg durch ESM-2-Merkmale wieder an.",
-    "cap.fig2.no": "Abb. 2", "cap.fig2": "Test-R² aller Runs in chronologischer Reihenfolge. Hohle Kreise: within-group Split, nicht mit den übrigen Werten vergleichbar.",
+    "cap.fig2.no": "Abb. 9", "cap.fig2": "Test-R² aller Runs in chronologischer Reihenfolge. Hohle Kreise: within-group Split, nicht mit den übrigen Werten vergleichbar.",
     "tl.switch": "protein-level Split", "tl.within": "within-group Split", "tl.best": "bestes Modell", "tl.leak": "überschätzt",
     "tip.split": s => s === "protein" ? "protein-level Split" : "within-group Split",
     "s5.title": "Robustheit", "s5.lede": "Zwei Kontrollen: ob die ESM-Konfiguration optimal gewählt ist und ob der Split tatsächlich unabhängige Proteine trennt.",
@@ -413,15 +856,15 @@ const I18N = {
       "<b>Max-Pooling verschlechtert</b> vor allem das ESM-only-Modell (R² 0.120 → 0.102). Das Mutationssignal ist über alle Token verteilt.",
       "<b>PCA-100 bringt keinen Gewinn.</b> Die zusätzlichen Komponenten erklären Varianz, aber kein zusätzliches Mutationssignal.",
       "<b>Combined übertrifft ESM-only</b> in allen drei Varianten."],
-    "cap.fig3.no": "Abb. 3", "cap.fig3": "Test-R² je Embedding-Variante. Fett: Referenzkonfiguration.",
-    "cap.tab2.no": "Tab. 2", "cap.tab2": "Ergebnisse der ESM-Ablation (Hyperparameter aus <code>best_params_combined.json</code>).",
+    "cap.fig3.no": "Abb. 10", "cap.fig3": "Test-R² je Embedding-Variante. Fett: Referenzkonfiguration.",
+    "cap.tab2.no": "Tab. 4", "cap.tab2": "Ergebnisse der ESM-Ablation (Hyperparameter aus <code>best_params_combined.json</code>).",
     ablCols: ["Variante", "Merkmalsgruppe", "Merkmale", "CV RMSE", "Test RMSE", "Test R²"],
     "leak.title": "Leakage-Check",
     "leak.lede": "Ähneln Test-Proteine verdeckt den Trainings-Proteinen, etwa als Homologe? Für jedes Test-Protein wird die höchste 5-mer-Jaccard-Ähnlichkeit zu allen Trainings-Proteinen bestimmt.",
     leakStats: ["Proteine in Train ∩ Test", "Median der max. Jaccard-Ähnlichkeit", "Test-Proteine klar unähnlich (< 0.3)", "Proteine Train / Test"],
     leakBins: ["< 0.3 · unähnlich", "0.3–0.5 · moderat", "≥ 0.5 · möglicherweise homolog"],
     "leak.binTip": (n, total, pct) => `${n} von ${total} Test-Proteinen (${pct} %)`,
-    "cap.fig4.no": "Abb. 4", "cap.fig4": "Verteilung der Test-Proteine nach maximaler Sequenzähnlichkeit zum Trainingsset.",
+    "cap.fig4.no": "Abb. 11", "cap.fig4": "Verteilung der Test-Proteine nach maximaler Sequenzähnlichkeit zum Trainingsset.",
     "leak.callout": (n, v) => `<b>Der Split ist sauber.</b> Kein Protein liegt zugleich in Train und Test. Die ${n} ähnlicheren Test-Proteine (davon ${v} mit Jaccard &gt; 0.8) sind vermutlich Homologe aus anderen Organismen und kein Fehler im Split.`,
     "s6.title": "Run-Explorer", "s6.lede": "Einzelne Runs im Detail: Fehler je CV-Fold, Feature-Importance, verwendete Merkmale und Hyperparameter.",
     detGroups: ["Protein-level Split", "Within-group Split (historisch)"],
@@ -432,6 +875,42 @@ const I18N = {
     "det.imp": n => `Feature-Importance (Top ${n})`, "det.esmShare": p => `ESM gesamt: ${p} %`, "det.esmComp": "ESM-Komponente",
     "det.physFeat": "Physikochemische und strukturelle Merkmale", "det.feat": "Merkmale", "det.esmCols": n => `${n} ESM-Komponenten`,
     "det.params": "Hyperparameter", "det.testFold": "Test-Fold", "det.share": "Anteil", "det.impTip": p => `${p} % der gesamten Importance`,
+    "mm.title": "Ausblick: Erweiterung auf 1–x Mutationen",
+    "mm.lede": "Bisher wird genau eine Substitution je Paar betrachtet. Dieser Abschnitt prüft, unter welchen Bedingungen Mehrfach-Mutanten einbezogen werden können, ohne dass der Merkmalsvektor mit der Zahl der Mutationen wächst. Vorschau auf echten Daten, kein Trainingslauf.",
+    "mm.data": "Datenlage und Paarwachstum",
+    "mm.cLegend": ["mit Wildtyp in der Gruppe", "ohne Wildtyp"],
+    "mm.cNo": "Abb. 9", "mm.cCap": "Mutanten-Einträge nach Anzahl Substitutionen k. Nutzbar nur mit Wildtyp in derselben (Protein, Reaktion)-Gruppe.",
+    "mm.cAria": "Einträge je Anzahl Substitutionen",
+    "mm.k1": "heutige Datenbasis", "mm.scaled": "Balken gekürzt", "mm.tipUse": "nutzbar", "mm.axis": "Einträge",
+    "mm.dataText": m => { const r = m.pair_counts[0], p = m.pair_counts[3]; return `<p>Der Datensatz enthält <b>${num(m.totals.multi_with_wt)}</b> nutzbare Mehrfach-Mutanten über ${num(m.totals.multi_proteins)} Proteine: ${num(m.counts[1].with_wt)} Doppel-, ${num(m.counts[2].with_wt)} Dreifach-, ${num(m.counts[3].with_wt)} Vierfach-Mutanten, danach Einzelfälle bis k = ${m.totals.max_k}. Ein Deckel bei <b>k ≤ 4</b> erfasst ${pct((m.counts[1].with_wt + m.counts[2].with_wt + m.counts[3].with_wt) / m.totals.multi_with_wt)} %.</p><p>Maßgeblich ist jedoch die Zahl der <b>Paare</b>, nicht der Einträge: Ein neuer Mutant wird einmal gegen den Wildtyp und zusätzlich gegen jeden vorhandenen Mutanten seiner Gruppe gestellt. Bei k ≤ 4 wächst die Gesamtzahl von ${num(r.total)} auf <b>${num(p.total)}</b> Paare (<b>+${dec(p.growth_pct, 1)} %</b>), also etwa ${dec(p.d_total / m.totals.multi_with_wt, 1)} Paare je neuem Eintrag.</p><p>Von den ${num(p.d_total)} neuen Paaren sind nur <b>${num(p.d_wt_mut)}</b> WT→Mut-Paare (+${dec(p.growth_wt_mut_pct, 1)} %); die übrigen ${num(p.d_mut_mut)} (${pct(p.d_mut_mut / p.d_total)} %) sind Mut→Mut-Paare. Der Zugewinn verstärkt damit die Paarsorte, die laut <a href="#diagnose">Abschnitt 6</a> das messbare Signal ohnehin dominiert.</p>`; },
+    "mm.pLegend": ["WT→Mut", "Mut→Mut"],
+    "mm.pNo": "Abb. 10", "mm.pCap": "Paare nach Obergrenze k. Markierung: heutiger Stand (k ≤ 1).",
+    "mm.pAria": "Paare je Obergrenze k, nach Paartyp",
+    "mm.ptCols": ["Obergrenze", "WT→Mut", "Mut→Mut", "Paare gesamt", "vs. heute", "Proteine", "Test-Fold", "größtes Protein im Test"],
+    "mm.ptNo": "Tab. 5", "mm.ptCap": "Paarzahlen je Obergrenze k bei gleichem protein-level Split (Seed 42). Bei k ≤ 1 reproduziert die Rechnung die 29 693 Paare der Pipeline exakt. Die Spalten Test-Fold und größtes Protein zeigen, dass sich der Split mitverschiebt — siehe 9.3.",
+    "mm.today": "heute",
+    "mm.idea": "Konstante Vektorgröße durch Pooling",
+    "mm.ideaText": "<p>Eine Konkatenation der sieben Merkmale über k Stellen ergäbe 7·k Werte und damit variable Vektorlängen, die XGBoost nicht verarbeitet; ein Auffüllen bis k = 15 ergäbe 105 weitgehend leere Werte.</p><p>Stattdessen werden die Merkmale je Stelle berechnet — was die Pipeline bereits tut — und anschließend aggregiert: <code>blosum62_score</code> als <b>Summe</b>, da sich ungünstige Substitutionen addieren, die übrigen sechs als <b>Mittelwert</b>, da sie Lage und Umgebung der Stellen beschreiben. Hinzu kommen <code>n_mutations</code> und <code>mut_span</code>.</p><p><b>Bei k = 1 sind Summe und Mittelwert identisch mit dem heutigen Einzelwert.</b> Die Erweiterung ist damit rein additiv, alle bisherigen Ergebnisse bleiben gültig. ESM-2 erfordert keine Änderung: Das Modell liest die vollständige mutierte Sequenz, sodass <code>esm_mean</code> unverändert bleibt; nur <code>esm_tok_at_pos</code> wird über die k Stellen gemittelt. Der Vektor wächst von 108 auf 110 — unabhängig von k.</p>",
+    "mm.flow": [["Eingabe", "1 Mutante", "k Stellen"], ["je Stelle", "7 Merkmale", "k × 7"], ["Pooling", "Summe / Mittel", "7"], ["+ Kontext", "k & Spannweite", "7 + 2"]],
+    "mm.vecRows": [["heute", "Einzelpunkt"], ["erweitert", "1–x Mutationen"]],
+    "mm.vecSeg": ["Physchem", "ESM-2", "neu"],
+    "mm.vecNote": "Die 101 ESM-Werte bleiben identisch; neu sind allein <code>n_mutations</code> und <code>mut_span</code>.",
+    "mm.exCols": ["Stelle", "Position"],
+    "mm.pooled": "gepoolt → Modell",
+    "mm.ruleRow": "Pooling-Regel",
+    "mm.exIntro": e => `<p><b>Rechenbeispiel.</b> Protein <code>${e.uniprot}</code> (${esc(e.organism || "")}, Reaktion <code>${e.kegg}</code>, ${num(e.seq_len)} Aminosäuren), Mutante <b>${esc(e.mutation)}</b>: log<sub>10</sub> kcat sinkt von ${dec(e.wt_log10kcat, 2)} auf ${dec(e.mut_log10kcat, 2)}, Zielgröße <b>${dec(e.target, 3)}</b> (Faktor ${Math.round(10 ** -e.target)} langsamer). <code>ss_helix</code> = ${dec(e.pooled.ss_helix, 2)} ist ein Zwischenwert, der bei Einzelpunkt-Mutationen nicht auftreten kann; <code>mut_span</code> = ${dec(e.extra.mut_span, 3)} zeigt, dass alle vier Stellen dieselbe Region betreffen.</p>`,
+    "mm.tNo": "Tab. 6", "mm.tCap": "Merkmale je Mutationsstelle und Pooling-Ergebnis, berechnet mit den unveränderten Pipeline-Funktionen (scripts/compute_multimut_preview.py).",
+    "mm.open": "Vorbedingungen für den Test",
+    "mm.openItems": m => { const p = m.pair_counts[3], r = m.pair_counts[0]; return [
+      ["b", `<b>Split festnageln.</b> <code>build_protein_level_cv_folds</code> permutiert <code>pairs_df["UniprotID"].unique()</code>. Mehrfach-Mutanten bringen ${p.new_proteins} neue Proteine mit (${num(r.proteins)} → ${num(p.proteins)}), wodurch sich die Permutation und damit die Fold-Zuordnung jedes Proteins ändert. Messbar in Tab. 4: Der Test-Fold schwankt zwischen ${num(Math.min(...m.pair_counts.map(x => x.test_pairs)))} und ${num(Math.max(...m.pair_counts.map(x => x.test_pairs)))} Paaren, das dominierende Test-Protein wechselt (${r.test_top_id} mit ${pct(r.test_top_share)} % → ${p.test_top_id} mit ${pct(p.test_top_share)} %). Die Zuordnung UniprotID → Fold ist zu speichern und wiederzuverwenden, sonst ist der Vergleich mit Abschnitt 5 wertlos. Nebenbefund: Die Schwankung belegt die Fragilität eines einzelnen Splits.`],
+      ["b", `<b>Nur WT→Mut erweitern</b> (<code>include_mut_mut = False</code>). Es bleiben ${num(p.d_wt_mut)} neue Paare statt ${num(p.d_total)} — weniger, aber ohne Verstärkung des Paartyp-Störsignals.`],
+      ["w", "<b>Nach k aufschlüsseln.</b> Sonst bleibt offen, ob ein Gewinn von den neuen Daten stammt oder davon, dass Mehrfach-Mutanten stärkere Effekte aufweisen."],
+      ["w", "<b><code>n_mutations</code> auf Störsignal prüfen.</b> Mehr Mutationen gehen mit stärkeren Effekten einher; die Diagnose aus 6.1 ist für dieses Merkmal zu wiederholen."],
+      ["", "<b>Nur Substitutionen.</b> Deletionen und Insertionen (109 Einträge) verschieben die Positionsnummern und passen nicht zu positionsbasierten Merkmalen."]]; },
+    "side.ausblick": c => [
+      ["key", "Warum Pooling?", "7 Merkmale × k Stellen ergäbe variable Vektorlängen. Pooling hält die Dimension fest, ohne auf das Maximum aufzufüllen, und ist bei k = 1 identisch mit dem heutigen Wert."],
+      ["bad", "Der Knackpunkt", "Mehr Einträge heißt überproportional mehr Paare, weil Mut→Mut quadratisch wächst. 87 % des Zugewinns landen dort, wo das Signal ohnehin sitzt."],
+      ["warn", "Status", "Vorschau auf echten Daten. Die Ergebnisse in Abschnitt 1–8 enthalten diese Mutanten nicht."]],
     "s7.title": "Anhang: Abbildungen", "s7.lede": "Ergänzende Plots aus den Experimenten. Zum Vergrößern anklicken.",
     figPrefix: "Abb. A",
     figCap: {
@@ -446,13 +925,146 @@ const I18N = {
     "footer.right": d => `Stand: ${d}`,
   },
   en: {
-    nav: [["ergebnis", "1", "Result"], ["methodik", "2", "Method"], ["vergleich", "3", "Comparison"], ["verlauf", "4", "Progression"],
-          ["robustheit", "5", "Robustness"], ["runs", "6", "Run explorer"], ["anhang", "A", "Appendix"]],
+    nav: [["ergebnis", "1", "Result"], ["daten", "2", "Data & pairs"], ["folds", "3", "Splitting & folds"], ["vektor", "4", "Feature vector"],
+          ["vergleich", "5", "Comparison"], ["diagnose", "6", "Diagnosis"], ["verlauf", "7", "Progression"], ["robustheit", "8", "Robustness"],
+          ["ausblick", "9", "Outlook: 1–x mut."], ["runs", "10", "Run explorer"], ["anhang", "A", "Appendix"]],
     "head.eyebrow": "Master's thesis · Results overview",
     "head.title": "Predicting kcat Changes from Point Mutations",
     "head.lede": "How much does a single amino-acid substitution (e.g. <code>R276A</code>) change an enzyme's turnover number <i>k</i><sub>cat</sub>? This work examines how well that change can be predicted from physicochemical, structural and language-model features, tested on proteins the model has never seen.",
     "head.target": "Target", "head.mut": "mut", "head.wt": "WT",
-    facts: ["WT–mutant pairs", "enzyme–reaction groups", "proteins", "CV folds + test fold", "documented runs"],
+    facts: ["pairs (model input)", "of which WT→mutant", "proteins", "enzyme–reaction groups", "CV folds + test fold", "documented runs"],
+    "d.title": "Data & pairing",
+    "d.lede": "Individual kcat measurements are turned into pairs. Each pair compares two variants of the same enzyme for the same reaction.",
+    "d.funnel": "From the dataset to the pairs", "d.count": "count",
+    "d.funnelNo": "Fig. 1", "d.funnelCap": "Filter chain from entries to pairs. There are more pairs than entries because mutants are also compared with each other.",
+    "d.pairs": "Two pair types",
+    "d.pairsText": "<p>A <b>group</b> is one protein for one KEGG reaction with exactly one wild type. Each group yields two kinds of pairs:</p><p><b>WT→mut</b>: wild type against every single-point mutant. Target = log<sub>10</sub> kcat(mut) − log<sub>10</sub> kcat(WT).<br><b>Mut→mut</b>: every mutant against every other. The mutant at the lower position is reference A, the other is target B. Target = log<sub>10</sub> kcat(B) − log<sub>10</sub> kcat(A).</p>",
+    "d.pairsAria": "Diagram: one wild type and three mutants give three WT→mut and three mut→mut pairs",
+    "d.pairCount": tp => `<div class="formula">n mutants → n + n(n−1)/2 pairs</div>
+      <p class="note">Solid: WT→mut. Dashed: mut→mut. The number of mut→mut pairs grows quadratically with the number of mutants.</p>
+      <p class="note"><b>Example ${tp.id}:</b> ${tp.wt_mut} mutants give ${tp.wt_mut} WT→mut and ${num(tp.mut_mut)} mut→mut pairs, ${num(tp.pairs)} in total.</p>`,
+    "d.target": "Distribution of the target",
+    "d.histNo": "Fig. 2", "d.histCap": "Δlog<sub>10</sub> kcat of all pairs, stacked by pair type (bins of 0.5; values outside −6 to 4 collected at the edges). Dashed: mean per type.",
+    "d.histAria": "Histogram of the target by pair type",
+    "d.targetStats": ["mean WT→mut", "mean mut→mut", "pairs losing more than 10×", "pairs gaining more than 10×"],
+    "d.ppp": "Pairs per protein", "d.pairsWord": "pairs", "d.proteins": "proteins",
+    "d.pppNo": "Fig. 3", "d.pppCap": "Number of proteins by how many pairs they contribute.",
+    "d.pppText": p => `<p>The median protein has <b>${dec(p.median, 0)} pairs</b>; the largest has ${num(p.max)}.</p><p>The <b>${p.proteins_for_50pct} largest proteins</b> (${dec(p.proteins_for_50pct / p.n_proteins * 100, 1)} % of all proteins) supply half of all pairs. The top ten alone supply ${pct(p.share_top10)} %.</p><p>Every pair counts the same in training and in the metric, so pair-rich proteins have an outsized say in what the model learns and how it is scored.</p>`,
+    "side.daten": () => [
+      ["key", "Why pairs?", "Absolute kcat values differ between enzymes by orders of magnitude. The difference within a group removes that; the model learns only the effect of the mutation."],
+      ["", "Share of mut→mut", `<span class="big">${pct(fn("Mutante→Mutante") / fn("Paare gesamt"))} %</span> of all pairs compare two mutants.`],
+      ["warn", "Two distributions", `WT→mut pairs average <b>${dec(S.target.wt_mut_mean, 2)}</b>: mutations mostly make the enzyme worse. Mut→mut pairs scatter symmetrically around <b>${dec(S.target.mut_mut_mean, 2)}</b>. Chapter 6 shows what this means for the models.`],
+      ["", "Missing structure values", `${num(fn("Paare gesamt") - fn("davon ohne"))} pairs have no AlphaFold structure. They stay in the data; XGBoost handles missing values itself.`]],
+    "f.title": "Splitting & folds",
+    "f.lede": "How pairs are assigned to training, validation and test, and why the folds still differ in size and difficulty.",
+    "f.how": "Assignment at protein level",
+    "f.howText": "<p>Assignment works per <b>UniprotID</b>, not per pair (<code>pipeline/splitting.py</code>):</p><ol style=\"margin:0;padding-left:20px;display:grid;gap:4px\"><li>All proteins are shuffled with a fixed seed (42).</li><li>They are dealt out like cards to <b>6 folds</b>: protein number <i>i</i> goes to fold <i>i</i> mod 6.</li><li>Every pair inherits its protein's fold, including pairs from other reactions of the same protein.</li><li>Folds 0–4 are used for cross-validation and tuning. <b>Fold 5 is the test set</b> and is only used for the final evaluation.</li></ol>",
+    "f.deck": "Shuffled proteins, schematic excerpt:",
+    "f.dealNote": n => `Each fold thus receives ${n - 1}–${n} proteins. The number of pairs per fold is not balanced, though (section 3.3).`,
+    "f.cv": "Cross-validation and test",
+    "f.cvRows": ["CV round 1", "CV round 2", "CV round 3", "CV round 4", "CV round 5", "Final model"],
+    "f.cvLegend": ["training", "validation", "held out", "test"],
+    "f.cvNo": "Fig. 4", "f.cvCap": "Each CV round validates on a different fold. The final model trains on all five CV folds and is tested once on fold 5.",
+    "f.cvText": "<p><b>CV RMSE</b> is the mean over the five validation folds. It is used to choose hyperparameters (Optuna) and feature sets.</p><p><b>Test RMSE and test R²</b> come from a single evaluation on fold 5. They estimate how well the model generalises to new proteins.</p><p>The PCA for the ESM features is fitted on the CV folds only, never on the test fold.</p>",
+    "f.dist": "What ends up in each fold",
+    "f.barsNote": "bars = pairs per fold",
+    "f.barsNo": "Fig. 5", "f.barsCap": "Pairs per fold by pair type. Every fold holds 169–170 proteins but between 3,539 and 6,786 pairs.",
+    "f.topTip": (a, b) => `largest protein: ${a} % of pairs · top 5: ${b} %`,
+    "f.cols": ["Fold", "Role", "Proteins", "Groups", "Pairs", "WT→mut", "Mut→mut", "Mean target", "SD target", "5th–95th pct.", "Largest protein", "Top 5 proteins"],
+    "f.tabNo": "Table 1", "f.tabCap": "Fold composition (all 29,693 pairs). “Largest protein”: share of the fold's pairs that come from its most pair-rich protein.",
+    "f.diff": "Why the folds differ in difficulty",
+    "f.diffLegend": ["mean baseline (≈ spread in the fold)", "best model"],
+    "f.diffNo": "Fig. 6", "f.diffCap": "RMSE per fold: constant mean of the remaining training folds against the best model. Right: relative error reduction.",
+    "f.diffAria": "RMSE per fold, baseline against model",
+    "side.folds": c => [
+      ["key", "Why protein level?", `Window features and ESM embeddings carry sequence context. If mutants of one protein sit in both train and test, the model recognises the protein. The old within-group split gave R² ${f3(c.oldBest.test.r2)} this way.`],
+      ["warn", "Equal proteins, unequal pairs", `Dealing balances proteins. But a protein can have anywhere from 1 to ${num(S.pairs_per_protein.max)} pairs.`],
+      ["key", "Reading Fig. 6", `A fold's baseline RMSE is practically its standard deviation. Fold 1 (SD ${dec(S.folds[1].y_std, 2)}) is easy, the test fold (SD ${dec(testFold.y_std, 2)}) is hardest. The model improves every fold by a similar amount.`],
+      ["bad", "Test fold", `${c.tp.id} supplies ${pct(c.tp.share)} % of test pairs and itself scatters with SD ${dec(c.tp.y_std, 2)}.`]],
+    "v.title": "The feature vector",
+    "v.lede": "Each pair becomes a vector of 108 numbers. This chapter explains what every position means and how it is computed.",
+    "v.anatomy": "Layout of the vector (combined model, 108 values)",
+    "v.seg": [["7 physchem", "sequence & structure"], ["50 ESM mean", "whole protein"], ["50 ESM token", "mutation site"], ["1", "cos"]],
+    "v.anatomyNote": "Click a segment to jump to its explanation. The physchem model uses only the first 7 values, the ESM model the last 101.",
+    "v.phys": "Physicochemical and structural features (7)",
+    "v.physText": "<p>The seven values come from the wild-type sequence, the BLOSUM62 matrix and the AlphaFold2 structure. For <b>WT→mut</b> pairs they describe the mutation site. For <b>mut→mut</b> pairs each feature has its own rule (grey line). Right: coverage, value range and correlation r with the target.</p>",
+    "v.fmeta": ["coverage", "range", "mean WT→mut / mut→mut", "r with target, all pairs", "r within WT→mut / mut→mut"],
+    "v.fdesc": {
+      window_blosum_conservation: ["Mean BLOSUM62 diagonal value (self-score) of the four neighbours in a ±2 window, excluding the mutation site.", "Mut→mut: value(B) − value(A)", "BLOSUM62"],
+      rel_position: ["Mutation position divided by sequence length (0 = N-terminus, 1 = C-terminus).", "Mut→mut: |pos(B) − pos(A)| / length, i.e. a distance", "sequence"],
+      window_mean_charge: ["Mean charge of the neighbours in a ±2 window (R, K = +1; D, E = −1; else 0).", "Mut→mut: value(B) − value(A)", "sequence"],
+      blosum62_score: ["BLOSUM62 score of the WT → mut substitution. Negative means an evolutionarily rare exchange.", "Mut→mut: score(B) − score(A)", "BLOSUM62"],
+      sasa_at_pos: ["Relative solvent accessibility at the mutation site (0 = buried, 1 = surface); Shrake-Rupley, normalised after Tien 2013.", "Mut→mut: position A only", "AlphaFold2"],
+      sasa_window_mean: ["Mean relative SASA in a ±3 window around the mutation site.", "Mut→mut: position A only", "AlphaFold2"],
+      ss_helix: ["1 if the mutation site lies in an α-helix, else 0 (biotite annotate_sse).", "Mut→mut: position A only", "AlphaFold2"]},
+    "v.example": "Worked example from the dataset",
+    "v.exIntro": e => `<p>Protein <code>${e.uniprot}</code> (reaction <code>${e.kegg}</code>, ${e.seq_len} residues), mutation <b>${e.mutation}</b>: ${e.wt_aa} at position ${e.position} becomes ${e.mut_aa}. log<sub>10</sub> kcat drops from ${dec(e.wt_log10kcat, 2)} to ${dec(e.mut_log10kcat, 2)}. Violet: mutation site. Blue outline: the ±2 window for the window features.</p>`,
+    "v.how": e => howFor(e, { nb: "neighbours", sasa: p => `AlphaFold2, residue ${p}`, sasaW: (a, b) => `mean over residues ${a}–${Math.min(b, e.seq_len)}`, ss: e.features.ss_helix ? "site lies in an α-helix" : "site is not in a helix" }),
+    "v.target": "Target",
+    "v.exMM": e => `<b>And for a mut→mut pair?</b> Example <code>${e.mutation}</code> from protein <code>${e.uniprot}</code> (${e.seq_len} residues): A = ${e.wt_aa}${e.position}${e.mut_aa} and B = ${e.b_wt_aa}${e.b_position}${e.b_mut_aa}. Window features and the BLOSUM score are differences B − A (here e.g. <code>blosum62_score</code> = ${dec(e.features.blosum62_score, 0)}). <code>rel_position</code> = |${e.b_position} − ${e.position}| / ${e.seq_len} = ${dec(e.features.rel_position, 3)}. SASA and secondary structure come from position A only. Target: ${dec(e.target, 3)}.`,
+    "v.esm": "ESM-2 features (101)",
+    "v.esmText": "<p>ESM-2 is a protein language model trained on millions of sequences. For every residue of a sequence it returns a vector of 1,280 numbers that describes its context. For each pair, <b>both complete sequences</b> are embedded (wild type and mutant for WT→mut, A and B for mut→mut) and compared.</p>",
+    "v.flow": [["Input", "2 sequences", "WT & mut"], ["ESM-2 650M", "layer 33", "L × 1,280"], ["Pooling", "mean / token", "2 × 1,280"], ["Difference", "mut − WT", "2 × 1,280"], ["PCA", "50 comp. each", "50 + 50 + 1"]],
+    "v.esmParts": [["esm_mean_pc0…49", "PCA-50 of mean(mut) − mean(WT): how the mutation changes the representation of the whole protein. Explains 79 % of variance.", "50"],
+                   ["esm_tok_pc0…49", "PCA-50 of token(mut) − token(WT) at the mutation site (position B for mut→mut): the local change. Explains 72 %.", "50"],
+                   ["esm_cosine_sim", "Cosine similarity of the two mean embeddings. Close to 1 means the mutation barely changes the overall picture.", "1"]],
+    "side.vektor": () => [
+      ["warn", "Misleading name", "<code>window_blosum_conservation</code> does not measure evolutionary conservation. It is the mean BLOSUM62 diagonal value of the neighbours: high for rare residues such as W (11) or C (9), low for A, I, L, S, V (4)."],
+      ["warn", "Mut→mut inconsistent", "Window and BLOSUM features are differences B − A, <code>rel_position</code> is a distance, SASA and secondary structure apply to A only. Chapter 6 shows the consequences."],
+      ["", "PCA without test data", "The PCA is fitted on the CV folds and then applied to the test fold, so no information from the test set enters the features."],
+      ["", "Left out", "Tested but not in the final set: Δhydro, Δvolume, Δcharge, Δpolarity, ΔpI, Gly/Pro, is_buried, ss_sheet and pLDDT (hardly any variance)."]],
+    "g.title": "Diagnosis",
+    "g.lede": "Where does the measured signal come from? Two effects raise the metrics without saying anything about mutation effects. Computed with the physchem model (7 features, tuned parameters).",
+    "g.conf": "Pair type as a hidden feature",
+    "g.confText": c => `<p>WT→mut pairs have a mean target of ${dec(S.target.wt_mut_mean, 2)}, mut→mut pairs ${dec(S.target.mut_mut_mean, 2)}. At the same time several features differ systematically between the types. <code>window_blosum_conservation</code> averages <b>${dec(c.wb.wt_mut_mean, 2)}</b> for WT→mut (an absolute value) and <b>${dec(c.wb.mut_mut_mean, 2)}</b> for mut→mut (a difference).</p><p>The feature therefore reveals the pair type. Across all pairs it correlates with the target at r = ${dec(c.wb.pooled, 2)}, <b>within</b> each pair type only at r = ${dec(c.wb.wt_mut, 2)}. A model that knows only the pair type already reaches test R² <b>${f3(c.pt.all.r2)}</b>; the full physchem model reaches ${f3(c.ph.all.r2)}.</p>`,
+    "g.corrLegend": ["all pairs", "within WT→mut", "within mut→mut"],
+    "g.corrNo": "Fig. 8", "g.corrCap": "Pearson correlation of each feature with the target, across all pairs and split by pair type.",
+    "g.test": "Composition of the test fold",
+    "g.testText": (tp, n) => `<p>The test fold holds 169 proteins. A single one, <b>${tp.id}</b> (one reaction, ${tp.wt_mut} mutants), contributes <b>${num(tp.pairs)} of ${num(n)}</b> test pairs through the quadratically growing mut→mut pairs. Almost half of the test metric is therefore a statement about this one enzyme.</p>`,
+    "g.rest": "other 168 proteins",
+    "g.cols": ["Model", "Features", "Test overall", "WT→mut only", "mut→mut only", "{P} only", "without {P}"],
+    "g.tabNo": "Table 3", "g.tabCap": "Test R² on subsets of the test fold. Red: worse than the subset's constant mean (R² &lt; 0). Computed with <code>scripts/compute_dashboard_stats.py</code>.",
+    "g.sm": "Annotation versus sequence",
+    "g.smText": m => { const n = DATA.numbering; return `<p>A mutation annotation such as <code>D362A</code> claims position 362 holds a D. Checked against the stored sequence this originally failed for <b>${num(n.mismatch_before)} pairs (${pct(n.mismatch_before / n.n_pairs, 1)} %)</b> from ${m.proteins_affected} of ${num(m.proteins_total)} proteins. The cause is divergent numbering \u2014 precursor protein with signal peptide or initiator methionine versus mature protein. The offset is constant per protein.</p><p>The dataset is aware of this: the <code>comment on mutation</code> column flags these entries as \u201cMismatch\u201d and agrees with our own check in 99.8 % of cases. It had not been used.</p><p>Five of the seven physicochemical features are affected (<code>window_blosum_conservation</code>, <code>window_mean_charge</code>, <code>sasa_at_pos</code>, <code>sasa_window_mean</code>, <code>ss_helix</code>) plus <code>esm_tok_at_pos</code>, since they read sequence or structure at <code>position</code>. <code>blosum62_score</code> and <code>rel_position</code> come from the annotation alone and are unaffected. The target is not affected, so the effect acts as noise rather than systematic bias.</p>`; },
+    "g.smOk": "annotation matches", "g.smBad": "mismatch",
+    "g.smStats": ["affected pairs", "affected proteins", "affected features", "mean target: matching / affected"],
+    "g.smFix": "Repair instead of exclusion",
+    "g.smFixText": n => { const r = Object.fromEntries(n.results.map(x => [x.label[0], x])), c = n.combined; return `<p>The offset can be estimated and corrected (<code>pipeline/features/numbering.py</code>). An offset is accepted only with evidence: from two mutations onwards if it is unique and explains all of the protein's annotations; with a single mutation only \u00b11, since a free search over 161 offsets would almost always match by chance there. The initiator methionine as the cause is documented: in that group offset +1 fits 38 times against a chance expectation of 2.8. Mismatches drop from <b>${num(n.mismatch_before)}</b> to <b>${num(n.mismatch_after)}</b> pairs (${pct(n.mismatch_before / n.n_pairs, 1)} % \u2192 ${pct(n.mismatch_after / n.n_pairs, 1)} %).</p><p><b>The effect on performance, however, is negligible.</b> For the physchem model, baseline and corrected variant are practically identical under the same hyperparameters (test R\u00b2 ${f3(r.A.test_r2)} versus ${f3(r.C.test_r2)}; on WT\u2192mut pairs ${f3(r.A.test_r2_wt_mut)} versus ${f3(r.C.test_r2_wt_mut)}). The combined model shows the same picture: test R\u00b2 ${f3(c.fixed.test_r2)} against ${f3(c.control.test_r2)} for the uncorrected control, on an identical test fold (${num(c.fixed.n_test)} pairs). Cross-validation improves (${dec(c.control.cv_rmse, 4)} \u2192 ${dec(c.fixed.cv_rmse, 4)}) \u2014 expected, since tuning ran on this data \u2014 while the test result does not. The control reproduces the logged run of 2026-03-26 exactly (RMSE 1.4138 / R\u00b2 0.1614), which establishes comparability.</p><p>The reading: XGBoost with tuned parameters is robust against this share of noisy features. The correction is methodologically right and removes a genuine data error, but it is <b>not a lever for model performance</b>. Dropping the affected pairs (variant B) achieves nothing either and costs ${num(r.A.n_train - r.B.n_train)} training pairs.</p>`; },
+    "g.smCols": ["Variant", "train", "test", "CV RMSE", "test RMSE", "test R\u00b2", "R\u00b2 WT\u2192mut only"],
+    "g.smTabNo": "Tab. 4", "g.smTabCap": "Numbering correction, computed with scripts/eval_numbering_fix.py. The test sets of B and D are smaller, so their RMSE is not directly comparable with A and C. Hyperparameters from best_params_physchem.json (tuned for 6 features, applied to 7). Variant A reproduces the logged physchem run (RMSE 1.486 / R\u00b2 0.073).",
+    "g.smStatus": n => `<b>Active since 2026-11-20</b> (<code>CONFIG["correct_numbering"]</code>). The statistics in sections 2, 3, 4 and 6 and the run <code>combined_numbering_fixed</code> use the correction; all older runs in sections 5 and 7 predate it. Since the measured effect is negligible, they remain comparable.`,
+    "g.todo": "What follows",
+    "g.todoItems": c => [
+      ["b", `<b>Report metrics per pair type.</b> On the WT→mut test pairs, the actual question “what does this mutation do?”, the physchem model scores R² ${f3(c.ph.wt_mut.r2)}, below the mean.`],
+      ["w", `<b>Weight proteins equally.</b> For example weight 1 / (pairs of the protein) in training, or also report the metric averaged over proteins. Otherwise ${c.tp.id} dominates.`],
+      ["w", "<b>Several splits instead of one test fold.</b> Repeat the split with 5–10 seeds and report test R² as mean ± spread."],
+      ["w", "<b>Make mut→mut features consistent.</b> Build SASA and secondary structure as B − A too, or feed both positions separately."],
+      ["", "<b>Make the pair type explicit.</b> Add it as a feature or train separate models. Feature importance then shows what really contributes beyond the pair type."],
+      ["b", `<b>Handle mismatch pairs.</b> Either exclude the ${num(S.site_match.bad)} pairs whose annotation does not match the sequence (6.3) or flag them as a feature and measure the effect. The <code>comment on mutation</code> column already provides the flag.`],
+      ["", "<b>Fix the documentation.</b> The “vs baseline” values in the log (reference 1.28) are out of date. The correct reference is the test-fold mean baseline."]],
+    "side.diagnose": c => [
+      ["bad", "Core finding", "On WT→mut pairs the physchem model reaches no positive R², even with explicit pair-type information. The measurable gain lies mainly in mut→mut pairs and in telling the pair types apart."],
+      ["key", "Why this is fine", "The results are measured correctly. They only show <b>where</b> the signal comes from. For the thesis that is a result in itself and a clear lead for the next experiments."],
+      ["", "Does this hold for ESM?", "This diagnosis uses the physchem model because it retrains quickly without ESM embeddings. The same breakdown for ESM and combined is still open."]],
+    "toc.eyebrow": "Master's thesis", "toc.title": "kcat changes from point mutations",
+    "toc.card": "Best model", "toc.base": "Mean baseline", "toc.gain": "Error vs. baseline",
+    "side.head": () => [
+      ["key", "Reading the target", "The target is logarithmic: <b>−1</b> means the mutant is 10 times slower than the wild type; <b>+0.3</b> means roughly twice as fast."],
+      ["", "Pairs", "Wild type→mutant and mutant→mutant of the same enzyme and reaction are compared, so there are more pairs than entries."]],
+    "side.s1": c => [
+      ["key", `What does R² = ${f3(c.best.test.r2)} mean?`, `The model explains about <b>${Math.round(c.best.test.r2 * 100)} %</b> of the variance on unseen proteins. R² = 0 equals always predicting the mean.`],
+      ["", "RMSE as a factor", `RMSE ${dec(c.best.test.rmse, 2)} in log<sub>10</sub> units is a typical error of about a <b>factor of ${Math.round(10 ** c.best.test.rmse)}</b> in <i>k</i><sub>cat</sub>. The constant mean sits at a factor of ${Math.round(10 ** c.base)}.`],
+      ["warn", "Corrected baseline", `The experiment log compared against RMSE 1.28 from the old split. On the test fold the mean scores <b>${dec(c.base, 3)}</b>. ${c.nBeat} of ${c.nAll} models beat it, the best by ${dec(c.gain, 1)} %.`]],
+    "side.vergleich": c => [
+      ["key", "Context", `The gap between models is small. One protein (${c.tp.id}) makes up ${pct(c.tp.share)} % of the test fold, so differences in the third decimal should be read with care.`],
+      ["", "“vs. baseline” column", `Relative RMSE change against the constant training mean on the test fold (RMSE ${dec(c.base, 3)}).`],
+      ["", "MLP vs. XGBoost", "On 12 tabular features both give practically the same result."]],
+    "side.verlauf": c => [
+      ["warn", "Not comparable", `Hollow circles were measured with the within-group split. Their R² (up to ${f3(c.oldBest.test.r2)}) is inflated by protein leakage.`],
+      ["", "Turning point", "From 25 March on, all runs use the same protein-level folds (seed 42) and are directly comparable."]],
+    "side.robustheit": () => [
+      ["key", "Same hyperparameters", "The ablation changes only the embedding configuration, which keeps the comparison fair."],
+      ["", "Jaccard similarity", "Share of 5-mers two sequences have in common. 0 = no shared fragments, 1 = identical composition."]],
     "s1.title": "Main result", "s1.findings": "Key findings",
     "best.eyebrow": "Best model · protein-level split",
     "best.r2": "Test R²", "best.rmse": "Test RMSE", "best.cv": "CV RMSE (5 folds)",
@@ -465,23 +1077,20 @@ const I18N = {
       `<b>The original within-group split overestimated performance.</b> R² ${old} dropped to almost 0 after switching to the protein-level split.`,
       `<b>No sign of hidden leakage.</b> Median maximum sequence similarity test → train: ${med} (5-mer Jaccard).`,
       `<b>High variance between folds</b> (CV RMSE ± ${sd}). Performance depends strongly on which proteins end up in the test set.`],
-    "s2.title": "Method", "s2.lede": "From the kcat database to a prediction in four steps.",
-    steps: [
-      ["Dataset", "8,312 kcat measurements. Wild type and point mutant of the same enzyme and reaction are linked into pairs; the target is the difference of their log<sub>10</sub> values."],
-      ["Features", "<b>Physchem:</b> BLOSUM62, conservation in a sequence window, charge, relative position, SASA and secondary structure from AlphaFold2.<br><b>ESM-2:</b> embeddings (650M, mean pooling), difference WT → mutant, PCA to 50 components."],
-      ["Validation", "Protein-level split: all pairs of a protein share one fold. Five folds for cross-validation and tuning, one held-out test fold with 169 proteins."],
-      ["Model", "Gradient boosting (XGBoost), hyperparameters tuned per feature group with Optuna. An MLP serves as a comparison."]],
     "set.physchem": "physicochemical & structural", "set.esm": "protein language model", "set.combined": "Physchem + ESM-2",
     "legend.old": "within-group split (leakage)",
     "s3.title": "Model comparison",
     "s3.lede": "All models with the protein-level split, evaluated on the test fold of unseen proteins. Click a bar or table row to open its details in the run explorer.",
-    "cap.fig1.no": "Fig. 1", "cap.fig1": "Coefficient of determination R² on the test fold per model, sorted descending. Colour = feature group.",
-    "cap.tab1.no": "Table 1", "cap.tab1": "Metrics of all models with the protein-level split. CV RMSE as mean ± standard deviation over 5 folds. Column headers are sortable.",
-    cols: ["Model", "Type", "Features", "Date", "CV RMSE", "Test RMSE", "Test MAE", "Test R²"],
+    "cap.fig1.no": "Fig. 7", "cap.fig1": "Coefficient of determination R² on the test fold per model, sorted descending. Colour = feature group.",
+    "cap.tab1.no": "Table 2", "cap.tab1": "Metrics of all models with the protein-level split. CV RMSE as mean ± standard deviation over 5 folds. Column headers are sortable.",
+    cols: ["Model", "Type", "Features", "Date", "CV RMSE", "Test RMSE", "vs. baseline", "Test MAE", "Test R²"],
+    findings2: c => [
+      `<b>${c.nBeat} of ${c.nAll} models beat the constant mean.</b> On the test fold it scores RMSE ${dec(c.base, 3)}; the best model cuts the error by ${dec(c.gain, 1)} %. Only ${c.worse.map(r => r.label).join(", ")} (untuned) is above it. The log wrongly used 1.28 from the old split.`,
+      `<b>One protein shapes the test result.</b> ${c.tp.id} contributes ${num(c.tp.pairs)} of ${num(testFold.pairs)} test pairs (${pct(c.tp.share)} %). Details in the diagnosis chapter.`],
     notebook: "notebook",
     "s4.title": "Progression of experiments",
     "s4.lede": "Early runs used a within-group split, which placed mutants of the same protein in both training and test. The measured performance was inflated by protein leakage. After switching to the protein-level split, R² first fell to near 0 and then recovered with ESM-2 features.",
-    "cap.fig2.no": "Fig. 2", "cap.fig2": "Test R² of all runs in chronological order. Hollow circles: within-group split, not comparable to the other values.",
+    "cap.fig2.no": "Fig. 9", "cap.fig2": "Test R² of all runs in chronological order. Hollow circles: within-group split, not comparable to the other values.",
     "tl.switch": "protein-level split", "tl.within": "within-group split", "tl.best": "best model", "tl.leak": "inflated",
     "tip.split": s => s === "protein" ? "protein-level split" : "within-group split",
     "s5.title": "Robustness", "s5.lede": "Two checks: whether the ESM configuration is the right choice, and whether the split really separates independent proteins.",
@@ -493,15 +1102,15 @@ const I18N = {
       "<b>Max pooling hurts</b>, mainly the ESM-only model (R² 0.120 → 0.102). The mutation signal is spread across all tokens.",
       "<b>PCA-100 adds nothing.</b> The extra components explain variance but no additional mutation signal.",
       "<b>Combined beats ESM-only</b> in all three variants."],
-    "cap.fig3.no": "Fig. 3", "cap.fig3": "Test R² per embedding variant. Bold: reference configuration.",
-    "cap.tab2.no": "Table 2", "cap.tab2": "Results of the ESM ablation (hyperparameters from <code>best_params_combined.json</code>).",
+    "cap.fig3.no": "Fig. 10", "cap.fig3": "Test R² per embedding variant. Bold: reference configuration.",
+    "cap.tab2.no": "Table 4", "cap.tab2": "Results of the ESM ablation (hyperparameters from <code>best_params_combined.json</code>).",
     ablCols: ["Variant", "Feature group", "Features", "CV RMSE", "Test RMSE", "Test R²"],
     "leak.title": "Leakage check",
     "leak.lede": "Are test proteins secretly similar to training proteins, e.g. as homologs? For each test protein, the highest 5-mer Jaccard similarity to any training protein is computed.",
     leakStats: ["proteins in train ∩ test", "median of max. Jaccard similarity", "test proteins clearly dissimilar (< 0.3)", "proteins train / test"],
     leakBins: ["< 0.3 · dissimilar", "0.3–0.5 · moderate", "≥ 0.5 · possibly homologous"],
     "leak.binTip": (n, total, pct) => `${n} of ${total} test proteins (${pct} %)`,
-    "cap.fig4.no": "Fig. 4", "cap.fig4": "Distribution of test proteins by maximum sequence similarity to the training set.",
+    "cap.fig4.no": "Fig. 11", "cap.fig4": "Distribution of test proteins by maximum sequence similarity to the training set.",
     "leak.callout": (n, v) => `<b>The split is clean.</b> No protein appears in both train and test. The ${n} more similar test proteins (${v} of them with Jaccard &gt; 0.8) are most likely homologs from other organisms, not a split error.`,
     "s6.title": "Run explorer", "s6.lede": "Individual runs in detail: error per CV fold, feature importance, features used and hyperparameters.",
     detGroups: ["Protein-level split", "Within-group split (historical)"],
@@ -512,6 +1121,42 @@ const I18N = {
     "det.imp": n => `Feature importance (top ${n})`, "det.esmShare": p => `ESM total: ${p} %`, "det.esmComp": "ESM component",
     "det.physFeat": "Physicochemical and structural features", "det.feat": "Features", "det.esmCols": n => `${n} ESM components`,
     "det.params": "Hyperparameters", "det.testFold": "Test fold", "det.share": "Share", "det.impTip": p => `${p} % of total importance`,
+    "mm.title": "Outlook: extending to 1–x mutations",
+    "mm.lede": "So far exactly one substitution per pair is considered. This section examines under which conditions multi-point mutants can be included without the feature vector growing with the number of mutations. A preview on real data, not a training run.",
+    "mm.data": "Data basis and pair growth",
+    "mm.cLegend": ["with wild type in the group", "without wild type"],
+    "mm.cNo": "Fig. 9", "mm.cCap": "Mutant entries by number of substitutions k. Usable only with a wild type in the same (protein, reaction) group.",
+    "mm.cAria": "Entries by number of substitutions",
+    "mm.k1": "current data basis", "mm.scaled": "bar truncated", "mm.tipUse": "usable", "mm.axis": "entries",
+    "mm.dataText": m => { const r = m.pair_counts[0], p = m.pair_counts[3]; return `<p>The dataset holds <b>${num(m.totals.multi_with_wt)}</b> usable multi-point mutants across ${num(m.totals.multi_proteins)} proteins: ${num(m.counts[1].with_wt)} double, ${num(m.counts[2].with_wt)} triple, ${num(m.counts[3].with_wt)} quadruple, then isolated cases up to k = ${m.totals.max_k}. A cap at <b>k ≤ 4</b> captures ${pct((m.counts[1].with_wt + m.counts[2].with_wt + m.counts[3].with_wt) / m.totals.multi_with_wt)} %.</p><p>What matters, however, is the number of <b>pairs</b>, not entries: a new mutant is paired once against the wild type and additionally against every mutant already in its group. At k ≤ 4 the total grows from ${num(r.total)} to <b>${num(p.total)}</b> pairs (<b>+${dec(p.growth_pct, 1)} %</b>), roughly ${dec(p.d_total / m.totals.multi_with_wt, 1)} pairs per new entry.</p><p>Of those ${num(p.d_total)} new pairs only <b>${num(p.d_wt_mut)}</b> are WT→mut pairs (+${dec(p.growth_wt_mut_pct, 1)} %); the remaining ${num(p.d_mut_mut)} (${pct(p.d_mut_mut / p.d_total)} %) are mut→mut pairs. The gain therefore reinforces the pair type that, per <a href="#diagnose">section 6</a>, already dominates the measurable signal.</p>`; },
+    "mm.pLegend": ["WT→mut", "mut→mut"],
+    "mm.pNo": "Fig. 10", "mm.pCap": "Pairs by cap k. Marker: current state (k ≤ 1).",
+    "mm.pAria": "Pairs by cap k, split by pair type",
+    "mm.ptCols": ["Cap", "WT→mut", "mut→mut", "pairs total", "vs today", "proteins", "test fold", "largest protein in test"],
+    "mm.ptNo": "Tab. 5", "mm.ptCap": "Pair counts by cap k under the same protein-level split (seed 42). At k ≤ 1 the calculation reproduces the pipeline's 29,693 pairs exactly. The test-fold and largest-protein columns show that the split shifts along with it — see 9.3.",
+    "mm.today": "today",
+    "mm.idea": "Constant vector size through pooling",
+    "mm.ideaText": "<p>Concatenating the seven features across k sites would give 7·k values and thus variable vector lengths, which XGBoost cannot handle; padding up to k = 15 would give 105 largely empty values.</p><p>Instead the features are computed per site — which the pipeline already does — and then aggregated: <code>blosum62_score</code> as a <b>sum</b>, since unfavourable substitutions add up, the other six as a <b>mean</b>, since they describe where the sites sit and what surrounds them. <code>n_mutations</code> and <code>mut_span</code> are added.</p><p><b>At k = 1, sum and mean are identical to today's single value.</b> The extension is therefore purely additive and all existing results remain valid. ESM-2 requires no change: the model reads the full mutated sequence, so <code>esm_mean</code> stays as it is; only <code>esm_tok_at_pos</code> is averaged over the k sites. The vector grows from 108 to 110 — independent of k.</p>",
+    "mm.flow": [["input", "1 mutant", "k sites"], ["per site", "7 features", "k × 7"], ["pooling", "sum / mean", "7"], ["+ context", "k & span", "7 + 2"]],
+    "mm.vecRows": [["today", "single point"], ["extended", "1–x mutations"]],
+    "mm.vecSeg": ["physchem", "ESM-2", "new"],
+    "mm.vecNote": "The 101 ESM values stay identical; only <code>n_mutations</code> and <code>mut_span</code> are new.",
+    "mm.exCols": ["Site", "Position"],
+    "mm.pooled": "pooled → model",
+    "mm.ruleRow": "pooling rule",
+    "mm.exIntro": e => `<p><b>Worked example.</b> Protein <code>${e.uniprot}</code> (${esc(e.organism || "")}, reaction <code>${e.kegg}</code>, ${num(e.seq_len)} amino acids), mutant <b>${esc(e.mutation)}</b>: log<sub>10</sub> kcat drops from ${dec(e.wt_log10kcat, 2)} to ${dec(e.mut_log10kcat, 2)}, target <b>${dec(e.target, 3)}</b> (${Math.round(10 ** -e.target)}× slower). <code>ss_helix</code> = ${dec(e.pooled.ss_helix, 2)} is an intermediate value that cannot occur for single-point mutations; <code>mut_span</code> = ${dec(e.extra.mut_span, 3)} shows all four sites affect the same region.</p>`,
+    "mm.tNo": "Tab. 6", "mm.tCap": "Features per mutation site and the pooling result, computed with the unchanged pipeline functions (scripts/compute_multimut_preview.py).",
+    "mm.open": "Preconditions for the test",
+    "mm.openItems": m => { const p = m.pair_counts[3], r = m.pair_counts[0]; return [
+      ["b", `<b>Pin the split.</b> <code>build_protein_level_cv_folds</code> permutes <code>pairs_df["UniprotID"].unique()</code>. Multi-point mutants bring in ${p.new_proteins} new proteins (${num(r.proteins)} → ${num(p.proteins)}), changing the permutation and hence every protein's fold. Measurable in Tab. 4: the test fold swings between ${num(Math.min(...m.pair_counts.map(x => x.test_pairs)))} and ${num(Math.max(...m.pair_counts.map(x => x.test_pairs)))} pairs, and the dominant test protein changes (${r.test_top_id} at ${pct(r.test_top_share)} % → ${p.test_top_id} at ${pct(p.test_top_share)} %). The UniprotID → fold mapping must be stored and reused, otherwise the comparison with section 5 is worthless. Side finding: the swing demonstrates the fragility of a single split.`],
+      ["b", `<b>Extend WT→mut only</b> (<code>include_mut_mut = False</code>). That leaves ${num(p.d_wt_mut)} new pairs instead of ${num(p.d_total)} — fewer, but without reinforcing the pair-type confounder.`],
+      ["w", "<b>Break results down by k.</b> Otherwise it stays open whether a gain comes from the new data or from multi-point mutants having stronger effects."],
+      ["w", "<b>Check <code>n_mutations</code> for confounding.</b> More mutations go with stronger effects; the diagnosis from 6.1 should be repeated for this feature."],
+      ["", "<b>Substitutions only.</b> Deletions and insertions (109 entries) shift the position numbering and do not fit position-based features."]]; },
+    "side.ausblick": c => [
+      ["key", "Why pooling?", "7 features × k sites would give variable vector lengths. Pooling fixes the dimension without padding to the maximum, and at k = 1 it is identical to today's value."],
+      ["bad", "The catch", "More entries means disproportionately more pairs, because mut→mut grows quadratically. 87 % of the gain lands where the signal already sits."],
+      ["warn", "Status", "A preview on real data. The results in sections 1–8 do not include these mutants."]],
     "s7.title": "Appendix: figures", "s7.lede": "Supplementary plots from the experiments. Click to enlarge.",
     figPrefix: "Fig. A",
     figCap: {
@@ -606,14 +1251,44 @@ function renderStatic() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
   $("nav-links").innerHTML = t("nav").map(([id, n, label]) => `<a href="#${id}"><span class="n">${n}</span>${label}</a>`).join("");
+  $("toc-links").innerHTML = t("nav").map(([id, n, label]) => `<li><a href="#${id}"><span class="n">${n}</span><span>${label}</span></a></li>`).join("");
   bindNav();
   $("footer-right").textContent = DATA.generated ? t("footer.right")(fmtDate(DATA.generated)) : "";
 }
 
+/* Kennzahlen aus dashboard_stats.json (scripts/compute_dashboard_stats.py) */
+const fn = key => S.funnel.find(f => f.label.startsWith(key)).n;
+const testFold = S.folds.find(f => f.role === "test");
+const BASE = testFold.baseline_rmse;                       // konstanter Trainings-Mittelwert auf dem Test-Fold
+const gainPct = r => (BASE - r.test.rmse) / BASE * 100;
+const gainFmt = g => `${g >= 0 ? "−" : "+"}${dec(Math.abs(g), 1)} %`;   // Fehleränderung ggü. Baseline
+const dec = (v, d) => v == null ? "–" : (lang === "de" ? v.toFixed(d).replace(".", ",") : v.toFixed(d));
+const pct = (v, d = 0) => dec(v * 100, d);
+
 function renderFacts() {
-  const L = DATA.leakage, labels = t("facts");
-  const vals = [num(6221), num(1366), num(L.train_proteins + L.test_proteins), "5 + 1", String(runs.length)];
+  const labels = t("facts");
+  const vals = [num(fn("Paare gesamt")), num(fn("WT→Mutante")), num(S.pairs_per_protein.n_proteins), num(fn("Gruppen mit")), "5 + 1", String(runs.length)];
   $("facts").innerHTML = vals.map((v, i) => `<div><dt>${labels[i]}</dt><dd>${v}</dd></div>`).join("");
+}
+
+/* Randnotizen: I18N-Eintrag "side.<key>" liefert [[Klasse, Überschrift, HTML], …] */
+function sideCtx() {
+  const tp = S.diagnostics.top_protein;
+  const worse = protein.filter(r => gainPct(r) < 0);
+  return { best, base: BASE, tp, gain: gainPct(best), oldBest, nBeat: protein.length - worse.length, nAll: protein.length, worse };
+}
+function renderSides() {
+  const ctx = sideCtx();
+  document.querySelectorAll("[data-side]").forEach(el => {
+    const f = I18N[lang]["side." + el.dataset.side];
+    el.innerHTML = f ? f(ctx).map(([cls, h, html]) => `<div class="mn ${cls}"><span class="h">${h}</span><div>${html}</div></div>`).join("") : "";
+  });
+  $("toc-card").innerHTML = `<span class="t">${t("toc.card")}</span>
+    <div class="row"><span>${esc(best.label)}</span></div>
+    <div class="row"><span>Test R²</span><b>${f3(best.test.r2)}</b></div>
+    <div class="row"><span>Test RMSE</span><b>${f3(best.test.rmse)}</b></div>
+    <div class="row"><span>${t("toc.base")}</span><b>${f3(BASE)}</b></div>
+    <div class="row"><span>${t("toc.gain")}</span><b>${gainFmt(ctx.gain)}</b></div>`;
 }
 
 function renderResult() {
@@ -632,11 +1307,257 @@ function renderResult() {
     </div>
     <p class="note">${t("best.run")(esc(best.run_name), fmtDate(best.date), best.n_features, best.n_features - best.n_esm, best.n_esm)}</p>`;
   const fs = t("findings")(f3(p.test.r2), f3(e.test.r2), f3(best.test.r2), Math.round((best.esm_share || 0) * 100), f3(oldBest.test.r2), DATA.leakage.median_jaccard.toFixed(3), f2(best.cv.rmse_sd));
-  $("findings").innerHTML = fs.map(x => `<li>${x}</li>`).join("");
+  $("findings").innerHTML = [...t("findings2")(sideCtx()), ...fs].map(x => `<li>${x}</li>`).join("");
 }
 
-function renderSteps() {
-  $("steps").innerHTML = t("steps").map(([h, p], i) => `<div class="step"><span class="no">${String(i + 1).padStart(2, "0")}</span><h3>${h}</h3><p>${p}</p></div>`).join("");
+/* ---------- Kapitel 2: Daten ---------- */
+const PT = { wt_mut: { label: "WT→Mut", color: "var(--p-wt)" }, mut_mut: { label: "Mut→Mut", color: "var(--p-mm)" } };
+const ptLegend = () => Object.values(PT).map(p => `<span><span class="sq" style="background:${p.color}"></span>${p.label}</span>`).join("");
+
+function renderData() {
+  const F = S.funnel, lab = f => lang === "en" ? f.label_en : f.label;
+  const isPair = f => /Paare/.test(f.label);
+  hbar($("funnel"), F.map(f => ({
+    label: lab(f), value: f.n, color: isPair(f) ? (f.label.startsWith("WT") ? "var(--p-wt)" : f.label.startsWith("Mut") ? "var(--p-mm)" : "var(--accent)") : "var(--axis)",
+    hl: f.label.startsWith("Paare gesamt"), tip: `<b>${esc(lab(f))}</b><br>${num(f.n)}`,
+  })), { domain: [0, 30000], ticks: [0, 10000, 20000, 30000], fmt: num, tickFmt: v => num(v), axis: t("d.count") });
+
+  // Schema: eine Gruppe mit WT und 3 Mutanten
+  const nodes = [["WT", 125, 30, "var(--ink)"], ["M1", 40, 150, "var(--p-wt)"], ["M2", 125, 190, "var(--p-wt)"], ["M3", 210, 150, "var(--p-wt)"]];
+  const P = Object.fromEntries(nodes.map(([n, x, y]) => [n, [x, y]]));
+  const edge = (a, b, c, dash) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${c}" stroke-width="2" ${dash ? 'stroke-dasharray="4 3"' : ""}/>`;
+  $("pair-svg").innerHTML = `<svg class="chart-svg" viewBox="0 0 250 225" role="img" aria-label="${esc(t("d.pairsAria"))}">
+    ${["M1", "M2", "M3"].map(m => edge("WT", m, "var(--p-wt)")).join("")}
+    ${[["M1", "M2"], ["M1", "M3"], ["M2", "M3"]].map(([a, b]) => edge(a, b, "var(--p-mm)", 1)).join("")}
+    ${nodes.map(([n, x, y, c]) => `<circle cx="${x}" cy="${y}" r="19" fill="var(--sheet)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${n}</text>`).join("")}
+  </svg>`;
+  $("pair-text").innerHTML = t("d.pairCount")(S.diagnostics.top_protein);
+
+  // Histogramm der Zielgröße
+  const T = S.target, E = T.edges, el = $("hist");
+  const W = Math.max(320, el.clientWidth || 640), H = 250, m = { l: 48, r: 10, t: 14, b: 38 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, nb = E.length - 1;
+  const maxC = Math.max(...T.hist.wt_mut.map((v, i) => v + T.hist.mut_mut[i]));
+  const top = Math.ceil(maxC / 2000) * 2000;
+  const x = v => m.l + (v - E[0]) / (E[nb] - E[0]) * iw, y = v => m.t + ih - v / top * ih, bw = iw / nb;
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("d.histAria"))}">`;
+  for (let v = 0; v <= top; v += 2000) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${num(v)}</text>`;
+  for (let i = 0; i < nb; i++) {
+    const a = T.hist.mut_mut[i], b = T.hist.wt_mut[i];
+    s += `<rect x="${x(E[i]) + 1}" y="${y(a)}" width="${bw - 2}" height="${ih - (y(a) - m.t)}" fill="var(--p-mm)"><title>${E[i]} … ${E[i + 1]}: Mut→Mut ${num(a)}</title></rect>`;
+    s += `<rect x="${x(E[i]) + 1}" y="${y(a + b)}" width="${bw - 2}" height="${y(a) - y(a + b)}" fill="var(--p-wt)"><title>${E[i]} … ${E[i + 1]}: WT→Mut ${num(b)}</title></rect>`;
+  }
+  [-6, -4, -2, 0, 2, 4].forEach(v => s += `<text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${v}</text>`);
+  s += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)"/>`;
+  [["wt_mut_mean", "var(--p-wt)", "WT→Mut"], ["mut_mut_mean", "var(--ink-2)", "Mut→Mut"]].forEach(([k, c, l], i) => {
+    s += `<line x1="${x(T[k])}" x2="${x(T[k])}" y1="${m.t}" y2="${m.t + ih}" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    s += `<text x="${x(T[k]) + (i ? 6 : -6)}" y="${m.t + 12}" text-anchor="${i ? "start" : "end"}" font-size="10.5" font-weight="600" fill="${c}">Ø ${l} ${dec(T[k], 2)}</text>`;
+  });
+  s += `<text x="${W - m.r}" y="${H - 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">Δlog₁₀ kcat</text></svg>`;
+  el.innerHTML = s;
+  $("legend-pt").innerHTML = ptLegend();
+  const ts = t("d.targetStats");
+  $("target-stats").innerHTML = [[dec(T.wt_mut_mean, 2), ts[0]], [dec(T.mut_mut_mean, 2), ts[1]], [pct(T.share_lt_m1) + " %", ts[2]], [pct(T.share_gt_p1) + " %", ts[3]]]
+    .map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
+
+  // Paare pro Protein
+  const PP = S.pairs_per_protein, maxB = Math.max(...PP.buckets.map(b => b.n));
+  hbar($("ppp"), PP.buckets.map(b => ({ label: b.label + " " + t("d.pairsWord"), value: b.n, color: "var(--accent)", tip: `<b>${b.label} ${t("d.pairsWord")}</b><br>${b.n} ${t("d.proteins")}` })),
+    { domain: [0, Math.ceil(maxB / 100) * 100], ticks: [0, 100, 200, 300].filter(v => v <= Math.ceil(maxB / 100) * 100), fmt: v => String(v), axis: t("d.proteins") });
+  $("ppp-text").innerHTML = t("d.pppText")(PP);
+}
+
+/* ---------- Kapitel 4: Feature-Vektor ---------- */
+const BLOSUM_DIAG = { A: 4, R: 5, N: 6, D: 6, C: 9, Q: 5, E: 5, G: 6, H: 8, I: 4, L: 4, K: 5, M: 5, F: 6, P: 7, S: 4, T: 5, W: 11, Y: 7, V: 4 };
+const CHARGE = { R: 1, K: 1, D: -1, E: -1 };
+function exNeighbors(e) {
+  const c = e.context, s = e.context_mut_idx;
+  return [-2, -1, 1, 2].map(o => c[s + o]).filter(Boolean);
+}
+const howFor = (e, L) => {
+  const nb = exNeighbors(e);
+  return {
+    window_blosum_conservation: `${L.nb} ${nb.join(", ")} → (${nb.map(a => BLOSUM_DIAG[a]).join(" + ")}) / ${nb.length}`,
+    rel_position: `${e.position} / ${e.seq_len}`,
+    window_mean_charge: `${L.nb} ${nb.join(", ")} → (${nb.map(a => CHARGE[a] || 0).join(" + ").replace(/\+ -/g, "− ")}) / ${nb.length}`,
+    blosum62_score: `BLOSUM62[${e.wt_aa}, ${e.mut_aa}]`,
+    sasa_at_pos: L.sasa(e.position), sasa_window_mean: L.sasaW(e.position - 3, e.position + 3), ss_helix: L.ss,
+  };
+};
+function renderVector() {
+  const seg = t("v.seg"), segs = [[16, "var(--s-physchem)", "#vec-phys"], [50, "var(--s-esm)", "#vec-esm"], [50, "color-mix(in srgb, var(--s-esm) 72%, var(--ink))", "#vec-esm"], [5, "var(--ink-2)", "#vec-esm"]];
+  $("vecbar").innerHTML = segs.map(([n, c, href], i) => `<a href="${href}" style="flex:${n};background:${c}" title="${esc(seg[i][0])}">${seg[i][0]}<small>${seg[i][1]}</small></a>`).join("");
+  $("vec-scale").innerHTML = [["1–7", 16], ["8–57", 50], ["58–107", 50], ["108", 5]].map(([l, n]) => `<span style="flex:${n};padding-left:2px">${l}</span>`).join("");
+
+  // Merkmalskarten
+  const W = Object.fromEntries(S.diagnostics.within_type_corr.map(w => [w.name, w]));
+  const FS = Object.fromEntries(S.features.map(f => [f.name, f]));
+  const D = t("v.fdesc"), M = t("v.fmeta"), sgn = v => v == null ? "–" : (v > 0 ? "+" : "") + dec(v, 2);
+  $("fcards").innerHTML = S.config.feature_cols.map((name, i) => {
+    const f = FS[name], w = W[name], d = D[name];
+    return `<div class="fcard"><h4><span class="pm">${i + 1}</span>${esc(name)}<span class="tag">${d[2]}</span></h4>
+      <div class="d"><span>${d[0]}</span><span class="mm">${d[1]}</span></div>
+      <div class="meta"><span>${M[0]}</span><b>${pct(f.coverage, 1)} %</b><span>${M[1]}</span><b>${dec(f.min, 2)} … ${dec(f.max, 2)}</b>
+        <span>${M[2]}</span><b>${dec(w.wt_mut_mean, 2)} / ${dec(w.mut_mut_mean, 2)}</b>
+        <span>${M[3]}</span><b>${sgn(w.pooled)}</b><span>${M[4]}</span><b>${sgn(w.wt_mut)} / ${sgn(w.mut_mut)}</b></div></div>`;
+  }).join("");
+
+  // Rechenbeispiel
+  const e = S.examples[0], ctx = e.context, site = e.context_mut_idx;
+  $("ex-intro").innerHTML = t("v.exIntro")(e);
+  $("ex-pos").innerHTML = [...ctx].map((_, i) => `<span>${e.context_start + i}</span>`).join("");
+  $("ex-seq").innerHTML = [...ctx].map((aa, i) => `<span class="${i === site ? "site" : Math.abs(i - site) <= 2 ? "win" : ""}">${aa}</span>`).join("");
+  const H = t("v.how")(e);
+  $("ex-calc").innerHTML = S.config.feature_cols.map(n => `<div><code>${esc(n)}</code><span class="how">${H[n]}</span><span class="v">${dec(e.features[n], n === "rel_position" ? 3 : 2)}</span></div>`).join("")
+    + `<div><b>${t("v.target")}</b><span class="how">${dec(e.mut_log10kcat, 3)} − ${dec(e.wt_log10kcat, 3)}</span><span class="v">${dec(e.target, 3)}</span></div>`;
+  $("ex-mm").innerHTML = t("v.exMM")(S.examples[1]);
+
+  // ESM
+  $("esm-flow").innerHTML = t("v.flow").map(([a, b, c], i) => `<div><span class="st">${String(i + 1).padStart(2, "0")} · ${a}</span><b>${b}</b><span class="dim">${c}</span></div>`).join("");
+  $("esm-parts").innerHTML = t("v.esmParts").map(([n, d, k]) => `<div><code>${n}</code><span class="how">${d}</span><span class="v">${k}</span></div>`).join("");
+}
+
+/* ---------- Kapitel 6: Diagnose ---------- */
+function renderDiagnose() {
+  const G = S.diagnostics, W = G.within_type_corr, tp = G.top_protein, wb = W.find(w => w.name === "window_blosum_conservation");
+  const res = lab => G.models.find(m => m.label.startsWith(lab)).res;
+  $("conf-text").innerHTML = t("g.confText")({ wb, pt: res("Nur Paartyp"), ph: res("Physchem (7)") });
+
+  // gruppierte Balken: Korrelation je Feature
+  const series = [["pooled", "var(--muted)"], ["wt_mut", "var(--p-wt)"], ["mut_mut", "var(--p-mm)"]], L = t("g.corrLegend");
+  $("corr-legend").innerHTML = series.map(([k, c], i) => `<span><span class="sq" style="background:${c}"></span>${L[i]}</span>`).join("");
+  const el = $("corr-chart"), Wd = Math.max(320, el.clientWidth || 640), lw = Math.min(210, Wd * 0.38), gh = 40, m = { l: lw, r: 40, t: 6, b: 28 };
+  const H = m.t + m.b + gh * W.length, lo = -0.3, hi = 0.2, x = v => m.l + (v - lo) / (hi - lo) * (Wd - m.l - m.r);
+  let s = `<svg class="chart-svg" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(t("g.corrCap"))}">`;
+  [-0.3, -0.2, -0.1, 0, 0.1, 0.2].forEach(v => s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${v === 0 ? "var(--axis)" : "var(--rule)"}"/><text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dec(v, 1)}</text>`);
+  W.forEach((w, i) => {
+    const y0 = m.t + gh * i;
+    s += `<text x="${m.l - 10}" y="${y0 + gh / 2 + 4}" text-anchor="end" font-size="11" font-family="var(--f-mono)" fill="var(--ink)">${esc(w.name)}</text>`;
+    series.forEach(([k, c], j) => {
+      const v = w[k] ?? 0, a = x(Math.min(0, v)), b = x(Math.max(0, v));
+      s += `<rect x="${a}" y="${y0 + 6 + j * 9}" width="${Math.max(b - a, 1)}" height="8" rx="1.5" fill="${c}"><title>${esc(w.name)} · ${L[j]}: r = ${dec(w[k], 3)}</title></rect>`;
+    });
+  });
+  s += `<text x="${Wd - m.r}" y="${H - 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">Pearson r</text></svg>`;
+  el.innerHTML = s;
+
+  // Test-Fold-Zusammensetzung
+  $("test-text").innerHTML = t("g.testText")(tp, G.test_subset_n.all);
+  const st = $("test-stack"), share = tp.share;
+  st.setAttribute("aria-label", `${tp.id}: ${pct(share)} %`);
+  st.innerHTML = `<div style="flex:${share};background:var(--f-test)">${tp.id} · ${pct(share)} %</div><div style="flex:${1 - share};background:var(--axis);color:var(--ink)">${t("g.rest")} · ${pct(1 - share)} %</div>`;
+
+  // Tabelle: Modelle × Teilmengen
+  const keys = ["all", "wt_mut", "mut_mut", "top_protein", "rest"], C = t("g.cols").map(c => c.replace("{P}", tp.id));
+  const cell = v => `<td class="num ${v.r2 < 0 ? "neg" : ""}">${f3(v.r2)}</td>`;
+  $("diag-table").innerHTML = `<thead><tr><th>${C[0]}</th><th class="num">${C[1]}</th>${keys.map((k, i) => `<th class="num">${C[i + 2]}<br><span class="pm">n = ${num(G.test_subset_n[k])}</span></th>`).join("")}</tr></thead>
+    <tbody>${G.models.map(md => `<tr class="${md.label.startsWith("Physchem (7)") ? "is-best" : ""}"><td>${esc(lang === "en" ? md.label_en : md.label)}</td><td class="num">${md.n}</td>${keys.map(k => cell(md.res[k])).join("")}</tr>`).join("")}</tbody>`;
+
+  // Annotation vs. Sequenz
+  const SM = S.site_match;
+  if (SM) {
+    $("sm-text").innerHTML = t("g.smText")(SM);
+    const st2 = $("sm-stack");
+    st2.setAttribute("aria-label", `${t("g.smBad")}: ${pct(SM.bad_share, 1)} %`);
+    st2.innerHTML = `<div style="flex:${1 - SM.bad_share};background:var(--good)">${t("g.smOk")} · ${pct(1 - SM.bad_share, 1)} %</div>`
+      + `<div style="flex:${SM.bad_share};background:var(--bad)">${t("g.smBad")} · ${pct(SM.bad_share, 1)} %</div>`;
+    const SL = t("g.smStats");
+    $("sm-stats").innerHTML = [
+      [`${num(SM.bad)}`, SL[0]],
+      [`${SM.proteins_affected} / ${num(SM.proteins_total)}`, SL[1]],
+      [`${SM.features_affected.length} / 7`, SL[2]],
+      [`${dec(SM.y_mean_ok, 2)} / ${dec(SM.y_mean_bad, 2)}`, SL[3]],
+    ].map(([v, k]) => `<div class="stat"><span class="v">${v}</span><span class="k">${k}</span></div>`).join("");
+  }
+
+  // Reparatur statt Ausschluss
+  const NF = DATA.numbering;
+  if (NF && SM) {
+    const C2 = t("g.smCols");
+    $("sm-fix").innerHTML = `<h3 style="font-size:1rem;margin-top:8px">${t("g.smFix")}</h3>
+      <div class="explain">${t("g.smFixText")(NF)}</div>
+      <div class="table-wrap"><table><thead><tr>${C2.map((c, i) => `<th class="${i ? "num" : ""}">${c}</th>`).join("")}</tr></thead>
+      <tbody>${NF.results.map(r => `<tr class="${r.label[0] === "C" ? "is-best" : ""}">
+        <td>${esc(r.label)}</td><td class="num">${num(r.n_train)}</td><td class="num">${num(r.n_test)}</td>
+        <td class="num">${dec(r.cv_rmse, 4)}<span class="pm"> ± ${dec(r.cv_std, 3)}</span></td>
+        <td class="num">${dec(r.test_rmse, 4)}</td>
+        <td class="num ${r.test_r2 < 0 ? "neg" : ""}">${f3(r.test_r2)}</td>
+        <td class="num ${r.test_r2_wt_mut < 0 ? "neg" : ""}">${f3(r.test_r2_wt_mut)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="tcap"><b>${t("g.smTabNo")}</b>${t("g.smTabCap")}</p>
+      <div class="note-box warn">${t("g.smStatus")(NF)}</div>`;
+  }
+
+  $("todo").innerHTML = t("g.todoItems")({ ph: res("Physchem (7)"), tp }).map(([c, h]) => `<li class="${c}">${h}</li>`).join("");
+}
+
+/* ---------- Kapitel 3: Folds ---------- */
+function renderFolds() {
+  // Austeilen (schematisch)
+  const ids = ["P12", "P07", "P31", "P02", "P25", "P18", "P09", "P33", "P04", "P21", "P15", "P28", "P01", "P11", "P26", "P19", "P06", "P30"];
+  const bins = Array.from({ length: 6 }, (_, f) => ids.filter((_, i) => i % 6 === f));
+  $("deal").innerHTML = `<span class="note">${t("f.deck")}</span><div class="deck">${ids.map(p => `<span class="chipP">${p}</span>`).join("")}</div>
+    <div class="bins">${bins.map((b, f) => `<div class="bin${f === 5 ? " test" : ""}"><span class="bh">Fold ${f}${f === 5 ? " · Test" : ""}</span>${b.map(p => `<span class="chipP">${p}</span>`).join("")}<span class="chipP">…</span></div>`).join("")}</div>
+    <p class="note">${t("f.dealNote")(S.folds[0].proteins)}</p>`;
+
+  // CV-Schema
+  const rows = t("f.cvRows");
+  let g = `<span></span>${[0, 1, 2, 3, 4, 5].map(f => `<span class="h">F${f}</span>`).join("")}`;
+  rows.forEach((r, i) => {
+    g += `<span class="rl">${r}</span>` + [0, 1, 2, 3, 4, 5].map(f => {
+      const cls = f === 5 ? (i === 5 ? "te" : "ho") : (i === 5 ? "tr" : f === i ? "va" : "tr");
+      return `<span class="c ${cls}"></span>`;
+    }).join("");
+  });
+  $("cvgrid").innerHTML = g;
+  const cl = t("f.cvLegend");
+  $("cv-legend").innerHTML = [["var(--f-train)", cl[0]], ["var(--f-val)", cl[1]], ["", cl[2]], ["var(--f-test)", cl[3]]]
+    .map(([c, l]) => `<span><span class="sq" style="${c ? `background:${c}` : "border:1.5px dashed var(--f-test)"}"></span>${l}</span>`).join("");
+
+  // Paare je Fold (gestapelt)
+  const FO = S.folds, maxP = Math.max(...FO.map(f => f.pairs)), dom = Math.ceil(maxP / 1000) * 1000;
+  $("legend-pt2").innerHTML = ptLegend() + `<span class="sub-note">${t("f.barsNote")}</span>`;
+  $("fold-bars").innerHTML = `<div class="hbar">${FO.map(f => `<div class="hbar-row" data-f="${f.fold}">
+      <div class="hbar-label${f.role === "test" ? " hl" : ""}">Fold ${f.fold}<span class="sub">${f.role === "test" ? "Test" : "CV"} · ${f.proteins} ${t("d.proteins")}</span></div>
+      <div class="track"><div class="bar" style="left:0;width:${f.wt_mut / dom * 100}%;background:var(--p-wt);border-radius:4px 0 0 4px"></div>
+        <div class="bar" style="left:${f.wt_mut / dom * 100}%;width:${f.mut_mut / dom * 100}%;background:var(--p-mm);border-radius:0 4px 4px 0"></div>
+        <span class="bar-val" style="left:calc(${f.pairs / dom * 100}% + 6px)">${num(f.pairs)}</span></div></div>`).join("")}
+    <div class="hbar-axis"><div class="axis-title">${t("d.pairsWord")}</div><div class="ticks">${Array.from({ length: dom / 1000 + 1 }, (_, i) => i * 1000).filter(v => v % 2000 === 0).map(v => `<span style="left:${v / dom * 100}%">${num(v)}</span>`).join("")}</div></div></div>`;
+  $("fold-bars").querySelectorAll(".hbar-row").forEach(row => {
+    const f = FO[+row.dataset.f];
+    bindTip(row, `<b>Fold ${f.fold}</b> · ${f.proteins} ${t("d.proteins")}<br>WT→Mut ${num(f.wt_mut)} · Mut→Mut ${num(f.mut_mut)}<br>${t("f.topTip")(pct(f.top_protein_share), pct(f.top5_protein_share))}`);
+  });
+
+  // Tabelle
+  const C = t("f.cols");
+  $("fold-table").innerHTML = `<thead><tr>${C.map((c, i) => `<th class="${i >= 2 ? "num" : ""}">${c}</th>`).join("")}</tr></thead><tbody>${FO.map(f => `<tr class="${f.role === "test" ? "is-test" : ""}">
+    <td>Fold ${f.fold}</td><td><span class="tag${f.role === "test" ? " test" : ""}">${f.role === "test" ? "Test" : "CV"}</span></td>
+    <td class="num">${f.proteins}</td><td class="num">${f.groups}</td><td class="num">${num(f.pairs)}</td><td class="num">${num(f.wt_mut)}</td><td class="num">${num(f.mut_mut)}</td>
+    <td class="num">${dec(f.y_mean, 2)}</td><td class="num">${dec(f.y_std, 2)}</td><td class="num">${dec(f.y_q[0], 1)} … ${dec(f.y_q[4], 1)}</td>
+    <td class="num">${pct(f.top_protein_share)} %</td><td class="num">${pct(f.top5_protein_share)} %</td></tr>`).join("")}</tbody>`;
+
+  // Baseline vs. Modell je Fold (aus dem besten Run, gleiche Folds)
+  const rows2 = FO.map(f => {
+    const mr = f.role === "test" ? best.test : (best.folds || []).find(x => x.fold === f.fold);
+    return { f, base: f.baseline_rmse, model: mr ? mr.rmse : null };
+  });
+  const el = $("fold-diff"), W = Math.max(320, el.clientWidth || 640), rh = 34, m = { l: 74, r: 64, t: 8, b: 30 }, H = m.t + m.b + rh * rows2.length;
+  const lo = 0.8, hi = 1.7, x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r);
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("f.diffAria"))}">`;
+  [0.8, 1.0, 1.2, 1.4, 1.6].forEach(v => s += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--rule)"/><text x="${x(v)}" y="${H - m.b + 16}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dec(v, 1)}</text>`);
+  rows2.forEach((r, i) => {
+    const cy = m.t + rh * i + rh / 2, isT = r.f.role === "test";
+    s += `<text x="${m.l - 10}" y="${cy + 4}" text-anchor="end" font-size="11.5" font-weight="${isT ? 600 : 400}" fill="var(--ink)">Fold ${r.f.fold}${isT ? " · Test" : ""}</text>`;
+    if (r.model != null) {
+      s += `<line x1="${x(r.model)}" x2="${x(r.base)}" y1="${cy}" y2="${cy}" stroke="var(--axis)" stroke-width="3"/>`;
+      s += `<circle cx="${x(r.model)}" cy="${cy}" r="6" fill="var(--s-combined)"><title>${esc(best.label)}: RMSE ${f3(r.model)}</title></circle>`;
+      s += `<text x="${W - m.r + 8}" y="${cy + 4}" font-size="11" font-weight="600" fill="var(--ink-2)">−${dec((r.base - r.model) / r.base * 100, 1)} %</text>`;
+    }
+    s += `<circle cx="${x(r.base)}" cy="${cy}" r="6" fill="var(--sheet)" stroke="var(--ink-2)" stroke-width="2"><title>Baseline: RMSE ${f3(r.base)} (Std ${f3(r.f.y_std)})</title></circle>`;
+  });
+  s += `<text x="${W - m.r}" y="${H - 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">RMSE</text></svg>`;
+  el.innerHTML = s;
+  const dl = t("f.diffLegend");
+  $("legend-diff").innerHTML = `<span><span class="legend-hollow" style="width:10px;height:10px;border-radius:50%;border:2px solid var(--ink-2);display:inline-block"></span>${dl[0]}</span><span><span class="dot" style="background:var(--s-combined)"></span>${dl[1]}: ${esc(best.label)}</span>`;
 }
 
 function renderLegends() {
@@ -661,6 +1582,7 @@ const COLS = [
   { k: "date", v: r => r.timestamp || r.date, html: r => fmtDate(r.date) },
   { k: "cv", num: 1, v: r => r.cv.rmse, html: r => `${f3(r.cv.rmse)} <span class="pm">± ${f3(r.cv.rmse_sd)}</span>` },
   { k: "trmse", num: 1, v: r => r.test.rmse, html: r => f3(r.test.rmse) },
+  { k: "gain", num: 1, v: r => gainPct(r), html: r => gainFmt(gainPct(r)) },
   { k: "mae", num: 1, v: r => r.test.mae ?? -1, html: r => f3(r.test.mae) },
   { k: "tr2", num: 1, v: r => r.test.r2, html: r => f3(r.test.r2) },
 ];
@@ -699,8 +1621,8 @@ function renderTimeline() {
   s += `<text x="${m.l}" y="14" font-size="11" fill="var(--muted)">Test R²</text>`;
   if (sepX) {
     s += `<line x1="${sepX}" x2="${sepX}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--axis)" stroke-width="1" stroke-dasharray="3 3"/>`;
-    s += `<text x="${sepX + 8}" y="${m.t + 14}" font-size="11" font-weight="600" fill="var(--ink-2)">${t("tl.switch")} →</text>`;
-    s += `<text x="${m.l + 8}" y="${m.t + 14}" font-size="11" fill="var(--muted)">${t("tl.within")}</text>`;
+    s += `<text x="${sepX + 8}" y="${m.t + ih - 8}" font-size="11" font-weight="600" fill="var(--ink-2)">${t("tl.switch")} →</text>`;
+    s += `<text x="${m.l + 8}" y="${m.t + ih - 8}" font-size="11" fill="var(--muted)">${t("tl.within")}</text>`;
   }
   let lastDate = "";
   runs.forEach((r, i) => {
@@ -817,6 +1739,86 @@ function renderDetail(id) {
     { domain: [0, topI], ticks: [0, topI / 2, topI], fmt: v => (v * 100).toFixed(1) + " %", tickFmt: v => Math.round(v * 100) + " %", axis: t("det.share"), mono: true });
 }
 
+/* ---------- Kapitel 9: Ausblick 1–x Mutationen ---------- */
+function renderMultimut() {
+  const M = DATA.multimut;
+  if (!M) { $("ausblick").style.display = "none"; return; }
+
+  // Einträge je k (gestapelt: nutzbar / nicht paarbar)
+  const C = M.counts, L = t("mm.cLegend");
+  $("mm-legend").innerHTML = [["var(--s-combined)", L[0]], ["var(--axis)", L[1]]]
+    .map(([c, l]) => `<span><span class="sq" style="background:${c}"></span>${l}</span>`).join("");
+  const multi = C.filter(c => c.k >= 2), dom = Math.ceil(Math.max(...multi.map(c => c.entries)) / 100) * 100;
+  $("mm-counts").innerHTML = `<div class="hbar">${C.map(c => {
+    // k = 1 sprengt die Skala (5 437) — Balken gekürzt, Zahl steht daneben
+    const cut = c.k === 1, w = v => Math.min(v / dom * 100, 100);
+    return `<div class="hbar-row" data-k="${c.k}">
+      <div class="hbar-label${cut ? "" : " hl"}">k = ${c.k}<span class="sub">${cut ? t("mm.k1") : `${c.proteins} ${t("d.proteins")}`}</span></div>
+      <div class="track"><div class="bar" style="left:0;width:${cut ? 100 : w(c.with_wt)}%;background:var(--s-combined);border-radius:4px 0 0 4px${cut ? ";opacity:.45" : ""}"></div>
+        ${cut ? "" : `<div class="bar" style="left:${w(c.with_wt)}%;width:${w(c.entries - c.with_wt)}%;background:var(--axis);border-radius:0 4px 4px 0"></div>`}
+        <span class="bar-val" style="${cut ? "right:8px;color:var(--ink)" : `left:calc(${w(c.entries)}% + 6px)`}">${num(c.with_wt)}${cut ? " · " + t("mm.scaled") : ""}</span></div></div>`;
+  }).join("")}
+    <div class="hbar-axis"><div class="axis-title">${t("mm.axis")}</div><div class="ticks">${Array.from({ length: dom / 100 + 1 }, (_, i) => i * 100).filter(v => v % 200 === 0).map(v => `<span style="left:${v / dom * 100}%">${num(v)}</span>`).join("")}</div></div></div>`;
+  $("mm-counts").querySelectorAll(".hbar-row").forEach(row => {
+    const c = C.find(x => x.k === +row.dataset.k);
+    bindTip(row, `<b>k = ${c.k}</b><br>${t("mm.tipUse")}: ${num(c.with_wt)} / ${num(c.entries)}<br>${c.proteins} ${t("d.proteins")}`);
+  });
+  $("mm-data-text").innerHTML = t("mm.dataText")(M);
+
+  // Paare je Obergrenze k (gestapelt WT→Mut / Mut→Mut)
+  const PC = M.pair_counts, PL = t("mm.pLegend");
+  $("mm-pairs-legend").innerHTML = [["var(--p-wt)", PL[0]], ["var(--p-mm)", PL[1]]]
+    .map(([c, l]) => `<span><span class="sq" style="background:${c}"></span>${l}</span>`).join("");
+  const pdom = Math.ceil(Math.max(...PC.map(c => c.total)) / 5000) * 5000;
+  $("mm-pairs").innerHTML = `<div class="hbar">${PC.map(c => `<div class="hbar-row" data-k="${c.kmax}">
+      <div class="hbar-label${c.kmax === 1 ? "" : " hl"}">k ≤ ${c.kmax}<span class="sub">${c.kmax === 1 ? t("mm.today") : "+" + dec(c.growth_pct, 1) + " %"}</span></div>
+      <div class="track"><div class="bar" style="left:0;width:${c.wt_mut / pdom * 100}%;background:var(--p-wt);border-radius:4px 0 0 4px"></div>
+        <div class="bar" style="left:${c.wt_mut / pdom * 100}%;width:${c.mut_mut / pdom * 100}%;background:var(--p-mm);border-radius:0 4px 4px 0"></div>
+        ${c.kmax === 1 ? "" : `<div class="ref" style="left:${PC[0].total / pdom * 100}%"></div>`}
+        <span class="bar-val" style="left:calc(${c.total / pdom * 100}% + 6px)">${num(c.total)}</span></div></div>`).join("")}
+    <div class="hbar-axis"><div class="axis-title">${t("d.pairsWord")}</div><div class="ticks">${Array.from({ length: pdom / 5000 + 1 }, (_, i) => i * 5000).map(v => `<span style="left:${v / pdom * 100}%">${num(v)}</span>`).join("")}</div></div></div>`;
+  $("mm-pairs").querySelectorAll(".hbar-row").forEach(row => {
+    const c = PC.find(x => x.kmax === +row.dataset.k);
+    bindTip(row, `<b>k ≤ ${c.kmax}</b><br>${PL[0]} ${num(c.wt_mut)} · ${PL[1]} ${num(c.mut_mut)}<br>${t("d.pairsWord")}: ${num(c.total)}${c.kmax > 1 ? ` (+${num(c.d_total)})` : ""}`);
+  });
+  const PT = t("mm.ptCols");
+  $("mm-pairs-table").innerHTML = `<thead><tr>${PT.map((c, i) => `<th class="${i ? "num" : ""}">${c}</th>`).join("")}</tr></thead><tbody>${PC.map(c => `<tr class="${c.kmax === 1 ? "is-ref" : ""}" data-ref="${c.kmax === 1 ? t("mm.today") : ""}">
+    <td>k ≤ ${c.kmax}</td><td class="num">${num(c.wt_mut)}</td><td class="num">${num(c.mut_mut)}</td><td class="num">${num(c.total)}</td>
+    <td class="num">${c.kmax === 1 ? "–" : "+" + dec(c.growth_pct, 1) + " %"}</td><td class="num">${num(c.proteins)}</td>
+    <td class="num">${num(c.test_pairs)}</td><td class="num">${c.test_top_id} · ${pct(c.test_top_share)} %</td></tr>`).join("")}</tbody>`;
+
+  // Ablauf + Vektorgröße
+  $("mm-flow").innerHTML = t("mm.flow").map(([a, b, c], i) =>
+    `<div><span class="st">${String(i + 1).padStart(2, "0")} · ${a}</span><b>${b}</b><span class="dim">${c}</span></div>`).join("");
+  const V = M.vector, RL = t("mm.vecRows"), SG = t("mm.vecSeg"), tot = V.pooled.total;
+  const seg = (n, c, lbl, cls = "") => `<span style="flex:${n};background:${c}" class="${cls}">${lbl}</span>`;
+  $("mm-vec").innerHTML = `
+    <div class="r"><span class="rl">${RL[0][0]}<br><span class="pm">${RL[0][1]}</span></span>
+      <div class="rt">${seg(V.today.physchem, "var(--s-physchem)", `${V.today.physchem} ${SG[0]}`)}${seg(V.today.esm, "var(--s-esm)", `${V.today.esm} ${SG[1]}`)}${seg(tot - V.today.total, "transparent", "")}</div>
+      <span class="rv">${V.today.total}</span></div>
+    <div class="r"><span class="rl">${RL[1][0]}<br><span class="pm">${RL[1][1]}</span></span>
+      <div class="rt">${seg(V.pooled.physchem, "var(--s-physchem)", `${V.pooled.physchem} ${SG[0]}`)}${seg(V.pooled.extra, "var(--good)", `+${V.pooled.extra}`, "new")}${seg(V.pooled.esm, "var(--s-esm)", `${V.pooled.esm} ${SG[1]}`)}</div>
+      <span class="rv">${tot}</span></div>
+    <p class="note" style="max-width:none">${t("mm.vecNote")}</p>`;
+
+  // Rechenbeispiel: Merkmale je Stelle + Pooling
+  const e = M.example;
+  if (e) {
+    $("mm-ex-intro").innerHTML = t("mm.exIntro")(e);
+    const F = S.config.feature_cols, EC = t("mm.exCols"), dg = n => n === "rel_position" || n === "mut_span" ? 3 : 2;
+    $("mm-table").innerHTML = `<thead><tr><th>${EC[0]}</th><th class="num">${EC[1]}</th>${F.map(f =>
+        `<th class="num"><span class="mono">${esc(f)}</span></th>`).join("")}<th class="num mono">n_mut</th><th class="num mono">mut_span</th></tr></thead><tbody>
+      ${e.sites.map(s => `<tr class="site-row"><td>${esc(s.label)}</td><td class="num">${s.position}</td>${F.map(f =>
+        `<td class="num">${dec(s.features[f], dg(f))}</td>`).join("")}<td class="num pm">–</td><td class="num pm">–</td></tr>`).join("")}
+      <tr class="rule-row"><td>${t("mm.ruleRow")}</td><td></td>${F.map(f =>
+        `<td class="num">${e.pool_rule[f] === "sum" ? "Σ" : "Ø"}</td>`).join("")}<td class="num">k</td><td class="num">max−min</td></tr>
+      <tr><td colspan="2"><b>${t("mm.pooled")}</b></td>${F.map(f =>
+        `<td class="num pool">${dec(e.pooled[f], dg(f))}</td>`).join("")}<td class="num pool">${e.extra.n_mutations}</td><td class="num pool">${dec(e.extra.mut_span, 3)}</td></tr>
+      </tbody>`;
+  }
+  $("mm-open").innerHTML = t("mm.openItems")(M).map(([cls, html]) => `<li class="${cls}">${html}</li>`).join("");
+}
+
 function renderFigures() {
   const cap = t("figCap"), pre = t("figPrefix");
   $("figs").innerHTML = DATA.figures.map((f, i) => `<figure><img src="figures/${esc(f)}" alt="${esc(cap[f] || f)}" loading="lazy"><figcaption><b>${pre}${i + 1}</b>${esc(cap[f] || f)}</figcaption></figure>`).join("");
@@ -831,7 +1833,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") document.querySelecto
 /* Aktives Kapitel in der Navigation */
 let io;
 function bindNav() {
-  const links = [...document.querySelectorAll(".nav-links a")];
+  const links = [...document.querySelectorAll(".nav-links a, #toc-links a")];
   io?.disconnect();
   io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
@@ -840,8 +1842,8 @@ function bindNav() {
 }
 
 function renderAll() {
-  renderStatic(); renderFacts(); renderResult(); renderSteps(); renderLegends(); renderCompare(); renderTimeline();
-  renderAblation(); renderLeakage(); renderSelect(); renderFigures();
+  renderStatic(); renderFacts(); renderSides(); renderResult(); renderData(); renderFolds(); renderVector(); renderDiagnose(); renderLegends(); renderCompare(); renderTimeline();
+  renderAblation(); renderLeakage(); renderMultimut(); renderSelect(); renderFigures();
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
   lang = b.dataset.lang;
@@ -849,5 +1851,5 @@ document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click
   renderAll();
 }));
 renderAll();
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTimeline, 120); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { renderTimeline(); renderData(); renderFolds(); }, 120); });
 </script>

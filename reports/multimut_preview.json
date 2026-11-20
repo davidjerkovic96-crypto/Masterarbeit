@@ -1,0 +1,249 @@
+{
+ "counts": [
+  {
+   "k": 1,
+   "entries": 5884,
+   "with_wt": 5437,
+   "proteins": 1017
+  },
+  {
+   "k": 2,
+   "entries": 548,
+   "with_wt": 488,
+   "proteins": 246
+  },
+  {
+   "k": 3,
+   "entries": 190,
+   "with_wt": 157,
+   "proteins": 90
+  },
+  {
+   "k": 4,
+   "entries": 58,
+   "with_wt": 54,
+   "proteins": 37
+  },
+  {
+   "k": 5,
+   "entries": 39,
+   "with_wt": 30,
+   "proteins": 19
+  },
+  {
+   "k": 6,
+   "entries": 24,
+   "with_wt": 22,
+   "proteins": 13
+  },
+  {
+   "k": 7,
+   "entries": 20,
+   "with_wt": 19,
+   "proteins": 10
+  },
+  {
+   "k": 8,
+   "entries": 4,
+   "with_wt": 4,
+   "proteins": 4
+  },
+  {
+   "k": 9,
+   "entries": 4,
+   "with_wt": 4,
+   "proteins": 4
+  },
+  {
+   "k": 10,
+   "entries": 3,
+   "with_wt": 3,
+   "proteins": 2
+  },
+  {
+   "k": 12,
+   "entries": 1,
+   "with_wt": 1,
+   "proteins": 1
+  },
+  {
+   "k": 15,
+   "entries": 2,
+   "with_wt": 2,
+   "proteins": 1
+  }
+ ],
+ "totals": {
+  "single_with_wt": 5437,
+  "multi_entries": 893,
+  "multi_with_wt": 784,
+  "multi_proteins": 296,
+  "max_k": 15,
+  "gain_pct": 14.4
+ },
+ "pair_counts": [
+  {
+   "kmax": 1,
+   "wt_mut": 5437,
+   "mut_mut": 24256,
+   "total": 29693,
+   "proteins": 1017,
+   "test_pairs": 6786,
+   "test_top_id": "P00469",
+   "test_top_share": 0.4312,
+   "d_total": 0,
+   "d_wt_mut": 0,
+   "d_mut_mut": 0,
+   "growth_pct": 0.0,
+   "growth_wt_mut_pct": 0.0,
+   "new_proteins": 0
+  },
+  {
+   "kmax": 2,
+   "wt_mut": 5925,
+   "mut_mut": 27627,
+   "total": 33552,
+   "proteins": 1055,
+   "test_pairs": 5034,
+   "test_top_id": "P13375",
+   "test_top_share": 0.0596,
+   "d_total": 3859,
+   "d_wt_mut": 488,
+   "d_mut_mut": 3371,
+   "growth_pct": 13.0,
+   "growth_wt_mut_pct": 9.0,
+   "new_proteins": 38
+  },
+  {
+   "kmax": 3,
+   "wt_mut": 6082,
+   "mut_mut": 28607,
+   "total": 34689,
+   "proteins": 1063,
+   "test_pairs": 8705,
+   "test_top_id": "P00469",
+   "test_top_share": 0.3539,
+   "d_total": 4996,
+   "d_wt_mut": 645,
+   "d_mut_mut": 4351,
+   "growth_pct": 16.8,
+   "growth_wt_mut_pct": 11.9,
+   "new_proteins": 46
+  },
+  {
+   "kmax": 4,
+   "wt_mut": 6136,
+   "mut_mut": 29042,
+   "total": 35178,
+   "proteins": 1068,
+   "test_pairs": 5696,
+   "test_top_id": "O75874",
+   "test_top_share": 0.0779,
+   "d_total": 5485,
+   "d_wt_mut": 699,
+   "d_mut_mut": 4786,
+   "growth_pct": 18.5,
+   "growth_wt_mut_pct": 12.9,
+   "new_proteins": 51
+  }
+ ],
+ "example": {
+  "uniprot": "P23368",
+  "kegg": "R00214_f",
+  "organism": "Homo sapiens",
+  "mutation": "K57S/E59N/K73E/D102S",
+  "seq_len": 584,
+  "wt_log10kcat": 2.078,
+  "mut_log10kcat": 0.699,
+  "target": -1.379,
+  "sites": [
+   {
+    "label": "K57S",
+    "position": 57,
+    "features": {
+     "window_blosum_conservation": 5.75,
+     "rel_position": 0.0976,
+     "window_mean_charge": -0.25,
+     "blosum62_score": 0.0,
+     "sasa_at_pos": 0.4973,
+     "sasa_window_mean": 0.4217,
+     "ss_helix": 0.0
+    }
+   },
+   {
+    "label": "E59N",
+    "position": 59,
+    "features": {
+     "window_blosum_conservation": 4.75,
+     "rel_position": 0.101,
+     "window_mean_charge": 0.25,
+     "blosum62_score": 0.0,
+     "sasa_at_pos": 0.0466,
+     "sasa_window_mean": 0.404,
+     "ss_helix": 0.0
+    }
+   },
+   {
+    "label": "K73E",
+    "position": 73,
+    "features": {
+     "window_blosum_conservation": 5.0,
+     "rel_position": 0.125,
+     "window_mean_charge": 0.25,
+     "blosum62_score": 1.0,
+     "sasa_at_pos": 0.7744,
+     "sasa_window_mean": 0.4771,
+     "ss_helix": 1.0
+    }
+   },
+   {
+    "label": "D102S",
+    "position": 102,
+    "features": {
+     "window_blosum_conservation": 4.75,
+     "rel_position": 0.1747,
+     "window_mean_charge": -0.25,
+     "blosum62_score": 0.0,
+     "sasa_at_pos": 0.3612,
+     "sasa_window_mean": 0.1912,
+     "ss_helix": 1.0
+    }
+   }
+  ],
+  "pooled": {
+   "window_blosum_conservation": 5.0625,
+   "rel_position": 0.1246,
+   "window_mean_charge": 0.0,
+   "blosum62_score": 1.0,
+   "sasa_at_pos": 0.4199,
+   "sasa_window_mean": 0.3735,
+   "ss_helix": 0.5
+  },
+  "extra": {
+   "n_mutations": 4,
+   "mut_span": 0.0771
+  },
+  "pool_rule": {
+   "window_blosum_conservation": "mean",
+   "rel_position": "mean",
+   "window_mean_charge": "mean",
+   "blosum62_score": "sum",
+   "sasa_at_pos": "mean",
+   "sasa_window_mean": "mean",
+   "ss_helix": "mean"
+  }
+ },
+ "vector": {
+  "today": {
+   "physchem": 7,
+   "esm": 101,
+   "total": 108
+  },
+  "pooled": {
+   "physchem": 7,
+   "extra": 2,
+   "esm": 101,
+   "total": 110
+  }
+ }
+}

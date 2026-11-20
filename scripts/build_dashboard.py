@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = ROOT / "experiments" / "runs"
 TEMPLATE = ROOT / "reports" / "dashboard_template.html"
 OUT = ROOT / "reports" / "dashboard.html"
+STATS = ROOT / "reports" / "dashboard_stats.json"
+MULTIMUT = ROOT / "reports" / "multimut_preview.json"
+NUMBERING = ROOT / "reports" / "numbering_fix.json"
 
 # Ergebnisse aus Notebook-Experimenten, die (noch) kein Run-JSON haben — Quelle: experiments/log.md
 LOG_ONLY_RUNS = [
@@ -114,11 +117,30 @@ def _load_runs():
     return runs
 
 
+def _load_stats():
+    """Datensatz-/Fold-Statistiken aus scripts/compute_dashboard_stats.py (None, falls noch nicht erzeugt)."""
+    if not STATS.exists():
+        print(f"Hinweis: {STATS.name} fehlt — erst scripts/compute_dashboard_stats.py ausführen")
+        return None
+    return json.loads(STATS.read_text(encoding="utf-8"))
+
+
+def _load_multimut():
+    """Vorschau 1–x Mutationen aus scripts/compute_multimut_preview.py (None, falls noch nicht erzeugt)."""
+    if not MULTIMUT.exists():
+        print(f"Hinweis: {MULTIMUT.name} fehlt — erst scripts/compute_multimut_preview.py ausführen")
+        return None
+    return json.loads(MULTIMUT.read_text(encoding="utf-8"))
+
+
 def build():
     data = {
         "runs": _load_runs() + LOG_ONLY_RUNS,
         "ablation": ABLATION,
         "leakage": LEAKAGE,
+        "stats": _load_stats(),
+        "multimut": _load_multimut(),
+        "numbering": json.loads(NUMBERING.read_text(encoding="utf-8")) if NUMBERING.exists() else None,
         "generated": date.today().isoformat(),
         "figures": sorted(p.name for p in (ROOT / "reports" / "figures").glob("*.png")),
     }
