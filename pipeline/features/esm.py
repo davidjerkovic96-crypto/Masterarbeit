@@ -30,6 +30,21 @@ def _mut_label(wt_aa: str, position: int, mut_aa: str) -> str:
     return f"{wt_aa}{int(position)}{mut_aa}"
 
 
+def multi_mut_label(muts) -> str:
+    """Kanonisches Label fuer eine Mutationsmenge: nach Position sortiert, mit '_'.
+
+        [("D",362,"A"), ("R",276,"K")]  ->  "R276K_D362A"
+
+    Bei k=1 identisch zu _mut_label, bei leerer Menge "WT". Diese Funktion ist die
+    EINZIGE Quelle fuer Embedding-Dateinamen -- scripts/precompute_esm.py muss sie
+    benutzen, sonst entstehen wieder fehlende Embeddings (CLAUDE.md Fallstrick 2).
+    """
+    muts = list(muts or [])
+    if not muts:
+        return "WT"
+    return "_".join(_mut_label(w, p, m) for w, p, m in sorted(muts, key=lambda t: t[1]))
+
+
 @lru_cache(maxsize=None)
 def _load_pt(path: str) -> dict:
     """Load a single .pt embedding file (cached)."""
@@ -141,6 +156,73 @@ def compute_esm_features(pairs_df: pd.DataFrame, emb_dir: str) -> pd.DataFrame:
     pairs_df["esm_delta_tok"] = delta_tok_list
     pairs_df["esm_cosine_sim"] = cosine_sim_list
 
+    return pairs_df
+
+
+def compute_esm_features_multi(
+    pairs_df: pd.DataFrame, emb_dir: str, strict: bool = True
+) -> pd.DataFrame:
+    """ESM-Merkmale fuer Paare von Mutationsmengen (Spalten muts_a / muts_b).
+
+    ESM braucht keine Aggregation ueber Mutationsstellen: eingebettet wird die ganze
+    Mutantensequenz. Nur esm_delta_tok haengt an Positionen -- dort wird ueber die
+    GEAENDERTEN Positionen SUMMIERT, nicht gemittelt. Begruendung wie bei allen anderen
+    Merkmalen: additiv, reihenfolgeunabhaengig, und bei k=1 exakt der heutige Wert.
+
+    strict=True (Standard) laesst bei fehlendem Embedding einen Fehler zu, statt
+    stillschweigend Nullvektoren einzufuellen. ESM traegt ~88 % der Feature-Importance;
+    Nullvektoren verfaelschen das Ergebnis unbemerkt (CLAUDE.md Fallstrick 2).
+    """
+    emb_dir = pathlib.Path(emb_dir)
+    delta_mean_list, delta_tok_list, cosine_list = [], [], []
+    missing, missing_labels = 0, []
+
+    for _, row in pairs_df.iterrows():
+        uid = row["UniprotID"]
+        muts_a = list(row["muts_a"] or [])
+        muts_b = list(row["muts_b"] or [])
+        label_a = multi_mut_label(muts_a)
+        label_b = multi_mut_label(muts_b)
+
+        sa, sb = set(muts_a), set(muts_b)
+        changed = sorted({p for _, p, _ in (sa ^ sb)}) or sorted({p for _, p, _ in sb})
+
+        try:
+            mean_a = _get_mean(emb_dir, uid, label_a)
+            mean_b = _get_mean(emb_dir, uid, label_b)
+
+            tok_delta = np.zeros_like(mean_a)
+            for pos in changed:
+                tok_delta += (_get_tok_at_pos(emb_dir, uid, label_b, pos)
+                              - _get_tok_at_pos(emb_dir, uid, label_a, pos))
+
+            delta_mean = mean_b - mean_a
+            cosine = float(np.dot(mean_a, mean_b)
+                           / (np.linalg.norm(mean_a) * np.linalg.norm(mean_b) + 1e-12))
+        except (FileNotFoundError, IndexError) as e:
+            missing += 1
+            if len(missing_labels) < 10:
+                missing_labels.append(f"{uid}: {label_a} / {label_b} ({type(e).__name__})")
+            delta_mean = np.zeros(1280)
+            tok_delta = np.zeros(1280)
+            cosine = 0.0
+
+        delta_mean_list.append(delta_mean)
+        delta_tok_list.append(tok_delta)
+        cosine_list.append(cosine)
+
+    if missing:
+        msg = (f"{missing}/{len(pairs_df)} Paare ohne Embedding. Beispiele:\n  "
+               + "\n  ".join(missing_labels)
+               + "\n  -> scripts/precompute_esm.py erneut laufen lassen.")
+        if strict:
+            raise FileNotFoundError(msg)
+        print(f"  WARNING: {msg}")
+
+    pairs_df = pairs_df.copy()
+    pairs_df["esm_delta_mean"] = delta_mean_list
+    pairs_df["esm_delta_tok"] = delta_tok_list
+    pairs_df["esm_cosine_sim"] = cosine_list
     return pairs_df
 
 

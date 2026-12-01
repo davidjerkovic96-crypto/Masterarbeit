@@ -33,7 +33,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from pipeline.config import CONFIG
 from pipeline.data import load_dataset, parse_and_validate_kcat
 from pipeline.features.classification import classify_entries
-from pipeline.features.numbering import correct_numbering
+from pipeline.features.numbering import infer_position_offsets, apply_position_offsets
+from pipeline.features.multimut import classify_multimut, apply_offsets_to_muts, MAX_K
+from pipeline.features.esm import multi_mut_label
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -72,36 +74,40 @@ def collect_unique_sequences(df: pd.DataFrame) -> dict:
     for uid, seq in wt_sequences.items():
         sequences[f"{uid}__WT"] = seq
 
-    # Reconstruct and add mutant sequences
-    mutants = df[df["is_single_point_mutation"]].copy()
+    # Reconstruct and add mutant sequences — for mutation SETS (k = 1..MAX_K).
+    # Labels kommen aus multi_mut_label, derselben Funktion, die pipeline/features/esm.py
+    # beim Lesen benutzt. Jede Abweichung hier erzeugt stillschweigend Nullvektoren
+    # (CLAUDE.md Fallstrick 2).
+    mutants = df[(~df["is_wildtype"]) & df["n_mut"].between(1, MAX_K)
+                 & df["multimut_reject"].isna()]
+    multi_count = 0
     for _, row in mutants.iterrows():
         uid = row["UniprotID"]
-        wt_aa = row["wt_aa"]
-        pos = row["position"]
-        mut_aa = row["mut_aa"]
-
-        if pd.isna(wt_aa) or pd.isna(pos) or pd.isna(mut_aa):
-            skipped += 1
-            continue
-        if uid not in wt_sequences:
+        muts = list(row["muts"] or [])
+        if not muts or uid not in wt_sequences:
             skipped += 1
             continue
 
-        mut_label = f"{uid}__{wt_aa}{int(pos)}{mut_aa}"
+        mut_label = f"{uid}__{multi_mut_label(muts)}"
         if mut_label in sequences:
-            continue  # already added
+            continue
 
         wt_seq = wt_sequences[uid]
         try:
-            mut_seq = apply_mutation(wt_seq, int(pos), mut_aa)
+            mut_seq = wt_seq
+            for _, pos, mut_aa in muts:
+                mut_seq = apply_mutation(mut_seq, int(pos), mut_aa)
         except ValueError:
             skipped += 1
             continue
 
         sequences[mut_label] = mut_seq
+        if len(muts) > 1:
+            multi_count += 1
 
     print(f"Collected {len(sequences)} unique sequences ({len(wt_sequences)} WT, "
-          f"{len(sequences) - len(wt_sequences)} mutants, {skipped} skipped)")
+          f"{len(sequences) - len(wt_sequences)} mutants, davon {multi_count} "
+          f"Mehrfachmutanten, {skipped} skipped)")
     return sequences
 
 
@@ -237,8 +243,19 @@ def main():
     df = load_dataset(str(data_path))
     df = parse_and_validate_kcat(df)
     df = classify_entries(df)
+
+    # Offsets EINMAL schaetzen und auf beides anwenden: die Einzelmutations-Spalte
+    # `position` und die Mutationsmengen `muts`. Wuerde man erst correct_numbering()
+    # laufen lassen und danach neu schaetzen, faende die zweite Schaetzung nur noch
+    # Nullen -- die Mengen blieben unkorrigiert und die Labels falsch.
+    offsets = {}
     if CONFIG.get("correct_numbering"):
-        df = correct_numbering(df)
+        offsets = infer_position_offsets(df)
+    df = apply_position_offsets(df, offsets)
+
+    # Mutationsmengen (k = 1..4) ergaenzen, mit denselben Offsets je Stelle
+    df = classify_multimut(df, max_k=MAX_K)
+    df = apply_offsets_to_muts(df, offsets)
 
     # 2. Collect unique sequences
     sequences = collect_unique_sequences(df)
