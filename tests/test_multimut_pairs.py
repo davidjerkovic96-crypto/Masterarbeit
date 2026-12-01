@@ -43,10 +43,17 @@ def test_paarzahlen_entsprechen_der_messung(pairs):
 
     Beweist zugleich, dass die bestehenden 5 437 WT-Paare und 24 256 mut-mut-Paare
     unveraendert reproduziert werden.
-    Die k>=2-Zahlen liegen unter der Rohzaehlung der Spec (699 / 4 786), weil die zwei
-    Eintraege mit widerspruechlicher Annotation verworfen werden: P43387 traegt V18A
-    *und* V18T, Q43445 traegt Y83L und Y83F -- zwei verschiedene Substitutionen an
-    derselben Position. Das ist gewollt (Pruef-Schwerpunkt 2).
+    Die k>=2-Zahlen liegen unter der Rohzaehlung der Spec (699 / 4 786), weil drei
+    Eintraege mit fehlerhafter Annotation verworfen werden (Pruef-Schwerpunkte 2 und 4):
+
+      * P43387 traegt V18A *und* V18T, Q43445 traegt Y83L und Y83F -- zwei
+        verschiedene Substitutionen an derselben Position, das kann nicht beides
+        stimmen (conflicting_positions).
+      * P03962 traegt Q215A/Y271F, hat aber nur 267 Aminosaeuren -- Position 271
+        existiert nicht (off_sequence). Fuer so eine Zeile laesst sich keine
+        Mutantensequenz und damit kein ESM-Embedding bilden.
+
+    Alle drei haben k>=2, weshalb die Bestandszahlen unberuehrt bleiben.
     """
     multi = pairs["n_mut_a"].gt(1) | pairs["n_mut_b"].gt(1)
     counts = pairs.groupby(["pair_type", multi]).size()
@@ -55,17 +62,17 @@ def test_paarzahlen_entsprechen_der_messung(pairs):
     assert counts[("wt_mut", False)] == 5437
     assert counts[("mut_mut", False)] == 24256
     # Neu, nach Abzug der widerspruechlichen Eintraege
-    assert counts[("wt_mut", True)] == 697
-    assert counts[("mut_mut", True)] == 4781
+    assert counts[("wt_mut", True)] == 696
+    assert counts[("mut_mut", True)] == 4773
 
 
 def test_nesting_verteilung_entspricht_der_messung(pairs):
     multi = pairs["n_mut_a"].gt(1) | pairs["n_mut_b"].gt(1)
     neu = pairs[multi & pairs["pair_type"].eq("mut_mut")]
     v = neu["nesting_type"].value_counts()
-    assert v["disjoint"] == 3422
+    assert v["disjoint"] == 3415
     assert v["nested"] == 938
-    assert v["overlap"] == 421
+    assert v["overlap"] == 420
 
 
 def test_wt_mut_paare_haben_leere_a_seite(pairs):

@@ -147,12 +147,19 @@ def build_pairs_multi(
 ) -> pd.DataFrame:
     """Baue WT->Mutant- und Mutant->Mutant-Paare fuer k = 1..max_k.
 
-    Ausgeschlossen werden nur Eintraege mit `too_many` (k > max_k) und
-    `conflicting_positions` (zwei Mutationen an derselben Position). Eintraege, deren
-    Annotation nicht zur Sequenz passt (`off_sequence`), bleiben erhalten und werden
-    ueber `all_sites_match` markiert -- sonst wuerden Einzelmutations-Paare wegfallen,
-    die die bestehende Pipeline enthaelt, und der Referenzlauf waere nicht mehr
-    reproduzierbar (Anti-Ziel der Spec).
+    Ausgeschlossen werden Eintraege mit `too_many` (k > max_k),
+    `conflicting_positions` (zwei Mutationen an derselben Position) und
+    `off_sequence` (eine Position liegt ausserhalb der Sequenz).
+
+    Zu `off_sequence`: Liegt eine Position jenseits des Sequenzendes, laesst sich die
+    Mutantensequenz nicht bilden -- es kann also nie ein ESM-Embedding dafuer geben
+    (ESM traegt ~88 % der Importance), und die Merkmale an dieser Stelle sind ohnehin
+    NaN. Die Zeile tragt damit nichts bei. Im Datensatz betrifft das genau EINEN
+    Eintrag (P03962, Q215A/Y271F: Position 271 bei 267 Aminosaeuren, ein
+    Annotationsfehler), und der hat k=2 -- der Ausschluss kann also keinen
+    Einzelmutations-Pfad beruehren, womit die 5 437 bzw. 24 256 Bestandspaare
+    unberuehrt bleiben (Anti-Ziel der Spec). Die Tests in
+    tests/test_multimut_pairs.py fixieren das.
 
     Kanonische Ordnung mut->mut: kleinere Mutationsmenge = A; bei gleicher Groesse die
     nach Position sortiert lexikografisch kleinere.
@@ -172,9 +179,7 @@ def build_pairs_multi(
         offsets = infer_position_offsets(base, verbose=verbose)
     df = apply_offsets_to_muts(df, offsets)
 
-    # off_sequence bleibt drin (siehe Docstring): Merkmals-Lookups liefern dort NaN,
-    # und XGBoost verarbeitet NaN nativ.
-    excluded = df["multimut_reject"].isin(["too_many", "conflicting_positions"])
+    excluded = df["multimut_reject"].notna()
     usable = df[~excluded]
     rejected = df[excluded]
     if verbose and len(rejected):
