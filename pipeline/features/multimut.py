@@ -244,3 +244,215 @@ def build_pairs_multi(
         multi = out["n_mut_a"].gt(1) | out["n_mut_b"].gt(1)
         print(f"  Paare: {len(out)} gesamt, davon {int(multi.sum())} mit k>=2")
     return out
+
+
+# ------------------------------------------------- Merkmalsblock pro Mutationsstelle
+
+def site_features(seq, wt_aa: str, pos: int, mut_aa: str, uniprot: str) -> dict:
+    """Merkmale EINER Mutationsstelle, zusammengesetzt aus den bestehenden Modulen.
+
+    Vorzeichenkonvention der Delta-Merkmale wie in
+    physicochemical.compute_delta_features: prop(wt) - prop(mut).
+    Alles, was eine Struktur braucht, ist NaN wenn keine vorliegt.
+    """
+    wt_aa = str(wt_aa).upper()
+    mut_aa = str(mut_aa).upper()
+    pos = int(pos)
+    out = {}
+
+    for p in ["hydro", "volume", "charge", "polarity", "pI"]:
+        out[f"delta_{p}"] = (AA_PROPS.get(wt_aa, {}).get(p, np.nan)
+                             - AA_PROPS.get(mut_aa, {}).get(p, np.nan))
+    out["involves_gly_pro"] = float(wt_aa in GLY_PRO or mut_aa in GLY_PRO)
+    out["blosum62_score"] = _blosum62_score(wt_aa, mut_aa)
+
+    seq_ok = isinstance(seq, str) and len(seq) > 0
+    out["rel_position"] = pos / len(seq) if seq_ok else np.nan
+    out.update(_window_features_for_position(seq if seq_ok else None, pos))
+
+    sasa = _load_sasa(uniprot)
+    if sasa is None:
+        out["sasa_at_pos"] = np.nan
+        out["sasa_window_mean"] = np.nan
+        out["is_buried"] = np.nan
+    else:
+        rel = sasa.get(pos, np.nan)
+        out["sasa_at_pos"] = rel
+        out["is_buried"] = (np.nan if np.isnan(rel)
+                            else (1.0 if rel < BURIED_THRESHOLD else 0.0))
+        win = [sasa[p] for p in range(pos - WINDOW_SIZE, pos + WINDOW_SIZE + 1) if p in sasa]
+        out["sasa_window_mean"] = float(np.mean(win)) if win else np.nan
+
+    ss = _load_ss(uniprot)
+    ss_at = ss.get(pos) if ss is not None else None
+    if ss_at is None:
+        out["ss_helix"] = np.nan
+        out["ss_sheet"] = np.nan
+    else:
+        out["ss_helix"] = 1.0 if ss_at == "a" else 0.0
+        out["ss_sheet"] = 1.0 if ss_at == "b" else 0.0
+
+    return {k: out[k] for k in SITE_FEATURE_NAMES}
+
+
+def _blocks(muts, seq, uniprot) -> list:
+    return [site_features(seq, w, p, m, uniprot) for w, p, m in muts]
+
+
+def _lead_index(blocks: list) -> int:
+    """Leitmutation: niedrigster BLOSUM62-Score, Gleichstand -> kleinste SASA."""
+    def key(i):
+        b = blocks[i]
+        bl = b["blosum62_score"]
+        sa = b["sasa_at_pos"]
+        return (np.inf if np.isnan(bl) else bl, np.inf if np.isnan(sa) else sa)
+    return min(range(len(blocks)), key=key)
+
+
+# --------------------------------------------------------------- Kodierung A: Slots
+
+def encode_slots(muts_a, muts_b, seq, uniprot) -> dict:
+    """Feste Plaetze ueber die signierte symmetrische Differenz.
+
+    add{i}_<feat>  Mutationen in B aber nicht in A ("hinzugefuegt"), nach Position
+    rem{i}_<feat>  Mutationen in A aber nicht in B ("entfernt"), nach Position
+    Ungenutzte Slots sind NaN -- nie 0, weil 0 bei Delta-Merkmalen ein echter Wert ist.
+    """
+    sa, sb = set(muts_a or []), set(muts_b or [])
+    added = sorted(sb - sa, key=lambda t: t[1])
+    removed = sorted(sa - sb, key=lambda t: t[1])
+
+    out = {"n_mut_a": float(len(sa)), "n_mut_b": float(len(sb))}
+    for tag, muts in (("add", added), ("rem", removed)):
+        blocks = _blocks(muts, seq, uniprot)
+        for i in range(MAX_K):
+            b = blocks[i] if i < len(blocks) else None
+            for name in SITE_FEATURE_NAMES:
+                out[f"{tag}{i + 1}_{name}"] = b[name] if b is not None else np.nan
+    return out
+
+
+# --------------------------------------- Kodierung B: Statistiken + Leitmutation
+
+def _side_stats(muts, seq, uniprot) -> dict:
+    """Summe/Min/Max/Std je Merkmal plus Leitmutations-Block fuer EINE Seite.
+
+    Leere Seite (Wildtyp) -> durchgaengig 0. Fuer den Wildtyp IST 0 der korrekte
+    Bezugswert, kein Fuellwert: er unterscheidet sich von sich selbst um nichts.
+    Damit gilt bei WT->Mutant stat(B) - 0 = stat(B), und der Vektor entspricht exakt
+    dem bisherigen Einzelmutations-Verhalten.
+    """
+    blocks = _blocks(muts, seq, uniprot)
+    out = {}
+    if not blocks:
+        for name in SITE_FEATURE_NAMES:
+            for stat in ("sum", "min", "max", "std"):
+                out[f"{name}_{stat}"] = 0.0
+            out[f"lead_{name}"] = 0.0
+        return out
+
+    lead = blocks[_lead_index(blocks)]
+    for name in SITE_FEATURE_NAMES:
+        vals = np.array([b[name] for b in blocks], dtype=float)
+        finite = vals[~np.isnan(vals)]
+        if finite.size == 0:
+            out[f"{name}_sum"] = np.nan
+            out[f"{name}_min"] = np.nan
+            out[f"{name}_max"] = np.nan
+            out[f"{name}_std"] = np.nan
+        else:
+            out[f"{name}_sum"] = float(finite.sum())
+            out[f"{name}_min"] = float(finite.min())
+            out[f"{name}_max"] = float(finite.max())
+            out[f"{name}_std"] = float(finite.std()) if finite.size > 1 else 0.0
+        out[f"lead_{name}"] = lead[name]
+    return out
+
+
+def encode_stats(muts_a, muts_b, seq, uniprot) -> dict:
+    """Statistiken je Merkmal als Differenz B - A, plus Leitmutations-Block.
+
+    Die Summe ist der physikalisch richtige Operator: delta_log10kcat ist eine
+    Log-Groesse, unabhaengige Mutationen addieren sich darin. sum(B) - sum(A) ist
+    damit die Summe der hinzugefuegten minus die der entfernten Mutationen.
+    """
+    sa, sb = set(muts_a or []), set(muts_b or [])
+    stats_a = _side_stats(sorted(sa, key=lambda t: t[1]), seq, uniprot)
+    stats_b = _side_stats(sorted(sb, key=lambda t: t[1]), seq, uniprot)
+
+    out = {"n_mut_a": float(len(sa)), "n_mut_b": float(len(sb))}
+    for key in stats_b:
+        out[key] = stats_b[key] - stats_a[key]
+    return out
+
+
+# ------------------------------------------------------------------ Geometrieblock
+
+@lru_cache(maxsize=None)
+def load_residue_coords(uniprot: str):
+    """CB-Koordinaten je Residuum aus der AlphaFold-PDB, CA als Rueckfall.
+
+    Glycin hat kein CB-Atom, ebenso fehlt CB bei unvollstaendigen Residuen -- dort
+    tritt CA ein. Spaltenparsing wie scripts/precompute_plddt.py.
+    """
+    path = STRUCT_DIR / f"{uniprot}.pdb"
+    if not path.exists():
+        return None
+    cb, ca = {}, {}
+    try:
+        with open(path) as f:
+            for line in f:
+                if not line.startswith("ATOM"):
+                    continue
+                atom = line[12:16].strip()
+                if atom not in ("CB", "CA"):
+                    continue
+                res = int(line[22:26])
+                xyz = (float(line[30:38]), float(line[38:46]), float(line[46:54]))
+                (cb if atom == "CB" else ca)[res] = xyz
+    except (ValueError, OSError):
+        return None
+    if not cb and not ca:
+        return None
+    coords = dict(ca)
+    coords.update(cb)
+    return coords
+
+
+def geometry_features(muts, uniprot: str, prefix: str = "") -> dict:
+    """Raeumliche Beziehung der Mutationsstellen EINER Seite.
+
+    Nur ab 2 Stellen definiert, sonst NaN. Nicht zwischen den Seiten differenziert:
+    Abstaende voneinander abzuziehen ergibt keine sinnvolle Groesse, und beim
+    Differenzieren verloeren die WT->Mutant-Paare ihre Geometrie vollstaendig.
+    """
+    nan_out = {f"{prefix}{n}": np.nan for n in GEO_FEATURE_NAMES}
+    muts = list(muts or [])
+    if len(muts) < 2:
+        return nan_out
+
+    coords = load_residue_coords(uniprot)
+    if coords is None:
+        return nan_out
+
+    positions = sorted({int(p) for _, p, _ in muts})
+    known = [p for p in positions if p in coords]
+    if len(known) < 2:
+        return nan_out
+
+    dists, seps = [], []
+    for i, pi in enumerate(known):
+        for pj in known[i + 1:]:
+            a, b = coords[pi], coords[pj]
+            dists.append(float(np.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
+                                       + (a[2] - b[2]) ** 2)))
+            seps.append(abs(pj - pi))
+
+    return {
+        f"{prefix}geo_min_dist": float(np.min(dists)),
+        f"{prefix}geo_mean_dist": float(np.mean(dists)),
+        f"{prefix}geo_max_dist": float(np.max(dists)),
+        f"{prefix}geo_n_contacts": float(sum(1 for d in dists if d < CONTACT_ANGSTROM)),
+        f"{prefix}seq_min_sep": float(np.min(seps)),
+        f"{prefix}seq_mean_sep": float(np.mean(seps)),
+    }
