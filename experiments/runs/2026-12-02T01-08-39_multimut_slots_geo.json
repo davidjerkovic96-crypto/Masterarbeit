@@ -1,0 +1,227 @@
+{
+  "run_name": "multimut_slots_geo",
+  "encoding": "slots",
+  "geometry": true,
+  "esm": true,
+  "max_k": 4,
+  "n_pairs": 35162,
+  "n_features": 243,
+  "test_n": 8035,
+  "cv": {
+    "rmse_mean": 1.1161890803897057,
+    "rmse_std": 0.12809391988007643,
+    "per_fold": [
+      {
+        "rmse": 1.2653568824317931,
+        "mae": 0.8862207296009407,
+        "r2": 0.1903750086491176,
+        "n": 4003,
+        "fold": 0
+      },
+      {
+        "rmse": 0.9676667376041149,
+        "mae": 0.6836905358956122,
+        "r2": 0.16666761473645886,
+        "n": 6640,
+        "fold": 1
+      },
+      {
+        "rmse": 1.0886257957574559,
+        "mae": 0.7747779203090477,
+        "r2": 0.16350783094938448,
+        "n": 5055,
+        "fold": 2
+      },
+      {
+        "rmse": 0.9943551204688763,
+        "mae": 0.6890609471177551,
+        "r2": 0.16789724444542065,
+        "n": 4926,
+        "fold": 3
+      },
+      {
+        "rmse": 1.2649408656862884,
+        "mae": 0.9034461332928655,
+        "r2": 0.23754708625336074,
+        "n": 6503,
+        "fold": 4
+      }
+    ]
+  },
+  "test": {
+    "rmse": 1.4178042205270962,
+    "mae": 1.074701852242986,
+    "r2": 0.15992024217117096,
+    "n": 8035
+  },
+  "subsets": {
+    "gesamt": {
+      "rmse": 1.4178042205270962,
+      "mae": 1.074701852242986,
+      "r2": 0.15992024217117096,
+      "n": 8035
+    },
+    "k1": {
+      "rmse": 1.4246604978396524,
+      "mae": 1.0831364206598588,
+      "r2": 0.16044907310331058,
+      "n": 6786
+    },
+    "k2plus": {
+      "rmse": 1.3799578623984021,
+      "mae": 1.0288756062246522,
+      "r2": 0.12856772590463583,
+      "n": 1249
+    },
+    "k2plus_nested": {
+      "rmse": 0.8190472318933606,
+      "mae": 0.597755221994314,
+      "r2": 0.05113271153826049,
+      "n": 191
+    },
+    "k2plus_overlap": {
+      "rmse": 0.656324726599474,
+      "mae": 0.4500031538922354,
+      "r2": -0.06256117513876558,
+      "n": 80
+    },
+    "k2plus_disjoint": {
+      "rmse": 1.5570453772101294,
+      "mae": 1.213757944980974,
+      "r2": 0.10504567469320403,
+      "n": 837
+    },
+    "k2plus_wt_mut": {
+      "rmse": 1.1505304267008247,
+      "mae": 0.8438207979661192,
+      "r2": 0.25261121293902544,
+      "n": 141
+    },
+    "k1_wt_mut": {
+      "rmse": 1.3834248282141939,
+      "mae": 0.9618782182059448,
+      "r2": 0.051827394089799084,
+      "n": 938
+    },
+    "k2plus_mut_mut": {
+      "rmse": 1.406472206428853,
+      "mae": 1.0524249996943755,
+      "r2": 0.10446693278951003,
+      "n": 1108
+    },
+    "k1_mut_mut": {
+      "rmse": 1.4311640003341437,
+      "mae": 1.1025858382217213,
+      "r2": 0.10975022246948407,
+      "n": 5848
+    }
+  },
+  "importance_share": {
+    "esm": 0.3904264175443651,
+    "geometrie": 0.031333014500270394,
+    "n_mut": 0.2042404373308308
+  },
+  "params_file": "best_params_combined.json",
+  "top_features": [
+    {
+      "feature": "n_mut_a",
+      "importance": 0.1995563954114914
+    },
+    {
+      "feature": "esm_mean_pc1",
+      "importance": 0.015749920159578323
+    },
+    {
+      "feature": "add3_delta_charge",
+      "importance": 0.014109686948359013
+    },
+    {
+      "feature": "add3_rel_position",
+      "importance": 0.012860371731221676
+    },
+    {
+      "feature": "rem1_window_mean_hydrophobicity",
+      "importance": 0.010998839512467384
+    },
+    {
+      "feature": "rem1_delta_hydro",
+      "importance": 0.010474873706698418
+    },
+    {
+      "feature": "rem1_delta_volume",
+      "importance": 0.010356053709983826
+    },
+    {
+      "feature": "rem1_rel_position",
+      "importance": 0.009683907963335514
+    },
+    {
+      "feature": "rem1_delta_charge",
+      "importance": 0.009508603252470493
+    },
+    {
+      "feature": "rem1_is_buried",
+      "importance": 0.009060082957148552
+    },
+    {
+      "feature": "rem1_sasa_at_pos",
+      "importance": 0.008592620491981506
+    },
+    {
+      "feature": "esm_mean_pc2",
+      "importance": 0.008072632364928722
+    },
+    {
+      "feature": "rem1_blosum62_score",
+      "importance": 0.007816433906555176
+    },
+    {
+      "feature": "add3_delta_volume",
+      "importance": 0.007778887636959553
+    },
+    {
+      "feature": "add3_window_mean_charge",
+      "importance": 0.007711776532232761
+    },
+    {
+      "feature": "esm_tok_pc1",
+      "importance": 0.007589994929730892
+    },
+    {
+      "feature": "add3_delta_polarity",
+      "importance": 0.007478670682758093
+    },
+    {
+      "feature": "rem1_sasa_window_mean",
+      "importance": 0.007212316617369652
+    },
+    {
+      "feature": "rem1_delta_pI",
+      "importance": 0.006944137159734964
+    },
+    {
+      "feature": "rem1_ss_helix",
+      "importance": 0.006868294905871153
+    },
+    {
+      "feature": "add1_sasa_at_pos",
+      "importance": 0.006509239785373211
+    },
+    {
+      "feature": "esm_mean_pc0",
+      "importance": 0.006133002694696188
+    },
+    {
+      "feature": "add3_delta_hydro",
+      "importance": 0.006033390294760466
+    },
+    {
+      "feature": "rem1_ss_sheet",
+      "importance": 0.005901903845369816
+    },
+    {
+      "feature": "esm_tok_pc15",
+      "importance": 0.00582621106877923
+    }
+  ]
+}

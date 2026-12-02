@@ -1,0 +1,227 @@
+{
+  "run_name": "multimut_stats_geo_noesm",
+  "encoding": "stats",
+  "geometry": true,
+  "esm": false,
+  "max_k": 4,
+  "n_pairs": 35162,
+  "n_features": 94,
+  "test_n": 8035,
+  "cv": {
+    "rmse_mean": 1.1700368502877836,
+    "rmse_std": 0.15177450413756083,
+    "per_fold": [
+      {
+        "rmse": 1.327609439446014,
+        "mae": 0.9295674423421388,
+        "r2": 0.10875212892271446,
+        "n": 4003,
+        "fold": 0
+      },
+      {
+        "rmse": 0.9968592314306702,
+        "mae": 0.6960145782456696,
+        "r2": 0.11562938468613049,
+        "n": 6640,
+        "fold": 1
+      },
+      {
+        "rmse": 1.1416343258613704,
+        "mae": 0.806392274711435,
+        "r2": 0.08006175510913704,
+        "n": 5055,
+        "fold": 2
+      },
+      {
+        "rmse": 1.020893240282843,
+        "mae": 0.7021396359978752,
+        "r2": 0.12288893939992096,
+        "n": 4926,
+        "fold": 3
+      },
+      {
+        "rmse": 1.3631880144180197,
+        "mae": 0.9596151800314232,
+        "r2": 0.11450910525848712,
+        "n": 6503,
+        "fold": 4
+      }
+    ]
+  },
+  "test": {
+    "rmse": 1.4751412295973332,
+    "mae": 1.1126719187446126,
+    "r2": 0.09059948945029617,
+    "n": 8035
+  },
+  "subsets": {
+    "gesamt": {
+      "rmse": 1.4751412295973332,
+      "mae": 1.1126719187446126,
+      "r2": 0.09059948945029617,
+      "n": 8035
+    },
+    "k1": {
+      "rmse": 1.4837769299301227,
+      "mae": 1.1214865934690146,
+      "r2": 0.08932899582910914,
+      "n": 6786
+    },
+    "k2plus": {
+      "rmse": 1.4273093888871458,
+      "mae": 1.064780499465355,
+      "r2": 0.06773745742703918,
+      "n": 1249
+    },
+    "k2plus_nested": {
+      "rmse": 0.8157840008740033,
+      "mae": 0.5760152125250796,
+      "r2": 0.05867856431866836,
+      "n": 191
+    },
+    "k2plus_overlap": {
+      "rmse": 0.6583993055915995,
+      "mae": 0.45492666327270753,
+      "r2": -0.06928909775973513,
+      "n": 80
+    },
+    "k2plus_disjoint": {
+      "rmse": 1.6109211813490645,
+      "mae": 1.2602695345393728,
+      "r2": 0.04204101266080096,
+      "n": 837
+    },
+    "k2plus_wt_mut": {
+      "rmse": 1.2221839318364918,
+      "mae": 0.9124269841749397,
+      "r2": 0.1566196065547356,
+      "n": 141
+    },
+    "k1_wt_mut": {
+      "rmse": 1.4142417690641378,
+      "mae": 1.00120012165007,
+      "r2": 0.009114228945550584,
+      "n": 938
+    },
+    "k2plus_mut_mut": {
+      "rmse": 1.4513349606030275,
+      "mae": 1.0841684468082688,
+      "r2": 0.04642549384878736,
+      "n": 1108
+    },
+    "k1_mut_mut": {
+      "rmse": 1.4946291156315887,
+      "mae": 1.1407801486273887,
+      "r2": 0.029043120281480372,
+      "n": 5848
+    }
+  },
+  "importance_share": {
+    "esm": 0.0,
+    "geometrie": 0.06402698729652911,
+    "n_mut": 0.2531392239034176
+  },
+  "params_file": "best_params_combined.json",
+  "top_features": [
+    {
+      "feature": "n_mut_a",
+      "importance": 0.24661165475845337
+    },
+    {
+      "feature": "window_blosum_conservation_max",
+      "importance": 0.024178987368941307
+    },
+    {
+      "feature": "window_blosum_conservation_min",
+      "importance": 0.02163614146411419
+    },
+    {
+      "feature": "lead_window_blosum_conservation",
+      "importance": 0.017494525760412216
+    },
+    {
+      "feature": "is_buried_max",
+      "importance": 0.01732168160378933
+    },
+    {
+      "feature": "is_buried_sum",
+      "importance": 0.015748098492622375
+    },
+    {
+      "feature": "lead_is_buried",
+      "importance": 0.013202406466007233
+    },
+    {
+      "feature": "window_blosum_conservation_sum",
+      "importance": 0.011178292334079742
+    },
+    {
+      "feature": "ss_helix_max",
+      "importance": 0.011068015359342098
+    },
+    {
+      "feature": "delta_charge_min",
+      "importance": 0.010240455158054829
+    },
+    {
+      "feature": "ss_helix_min",
+      "importance": 0.009965045377612114
+    },
+    {
+      "feature": "delta_charge_std",
+      "importance": 0.00992573518306017
+    },
+    {
+      "feature": "delta_charge_max",
+      "importance": 0.009791931137442589
+    },
+    {
+      "feature": "b_geo_max_dist",
+      "importance": 0.009707141667604446
+    },
+    {
+      "feature": "lead_sasa_window_mean",
+      "importance": 0.009598148986697197
+    },
+    {
+      "feature": "ss_sheet_max",
+      "importance": 0.009589709341526031
+    },
+    {
+      "feature": "sasa_window_mean_min",
+      "importance": 0.009524627588689327
+    },
+    {
+      "feature": "lead_ss_helix",
+      "importance": 0.009445123374462128
+    },
+    {
+      "feature": "lead_delta_charge",
+      "importance": 0.009190083481371403
+    },
+    {
+      "feature": "sasa_at_pos_max",
+      "importance": 0.009096537716686726
+    },
+    {
+      "feature": "involves_gly_pro_sum",
+      "importance": 0.009024780243635178
+    },
+    {
+      "feature": "ss_sheet_sum",
+      "importance": 0.008812764659523964
+    },
+    {
+      "feature": "delta_charge_sum",
+      "importance": 0.008688884787261486
+    },
+    {
+      "feature": "b_geo_min_dist",
+      "importance": 0.008667759597301483
+    },
+    {
+      "feature": "sasa_at_pos_min",
+      "importance": 0.008645429275929928
+    }
+  ]
+}

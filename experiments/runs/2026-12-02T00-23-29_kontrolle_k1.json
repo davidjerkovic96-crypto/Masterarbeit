@@ -1,0 +1,179 @@
+{
+  "run_name": "kontrolle_k1",
+  "encoding": "stats",
+  "geometry": false,
+  "esm": true,
+  "max_k": 1,
+  "n_pairs": 29693,
+  "n_features": 183,
+  "test_n": 6786,
+  "cv": {
+    "rmse_mean": 1.1316184875164057,
+    "rmse_std": 0.12771740909654306,
+    "per_fold": [
+      {
+        "rmse": 1.2704559216356228,
+        "mae": 0.8974996515593695,
+        "r2": 0.19321103371856563,
+        "n": 3539,
+        "fold": 0
+      },
+      {
+        "rmse": 0.9773334997275601,
+        "mae": 0.6833835401488463,
+        "r2": 0.18529189103815746,
+        "n": 5467,
+        "fold": 1
+      },
+      {
+        "rmse": 1.065770566614645,
+        "mae": 0.7569465656163253,
+        "r2": 0.16999863177367502,
+        "n": 4153,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0480918180552217,
+        "mae": 0.731556320728082,
+        "r2": 0.1683132384070113,
+        "n": 4098,
+        "fold": 3
+      },
+      {
+        "rmse": 1.2964406315489783,
+        "mae": 0.9216163089986094,
+        "r2": 0.21726249410793697,
+        "n": 5650,
+        "fold": 4
+      }
+    ]
+  },
+  "test": {
+    "rmse": 1.4131366119388862,
+    "mae": 1.0760928579118492,
+    "r2": 0.17397616909566538,
+    "n": 6786
+  },
+  "subsets": {
+    "gesamt": {
+      "rmse": 1.4131366119388862,
+      "mae": 1.0760928579118492,
+      "r2": 0.17397616909566538,
+      "n": 6786
+    },
+    "k1": {
+      "rmse": 1.4131366119388862,
+      "mae": 1.0760928579118492,
+      "r2": 0.17397616909566538,
+      "n": 6786
+    }
+  },
+  "importance_share": {
+    "esm": 0.4234891376488887,
+    "geometrie": 0.0,
+    "n_mut": 0.16283800678479712
+  },
+  "params_file": "best_params_combined.json",
+  "top_features": [
+    {
+      "feature": "n_mut_a",
+      "importance": 0.16283799707889557
+    },
+    {
+      "feature": "window_blosum_conservation_max",
+      "importance": 0.028624556958675385
+    },
+    {
+      "feature": "lead_window_blosum_conservation",
+      "importance": 0.02351607196033001
+    },
+    {
+      "feature": "window_blosum_conservation_min",
+      "importance": 0.02253742143511772
+    },
+    {
+      "feature": "esm_mean_pc1",
+      "importance": 0.02016870118677616
+    },
+    {
+      "feature": "window_blosum_conservation_sum",
+      "importance": 0.018874086439609528
+    },
+    {
+      "feature": "ss_sheet_std",
+      "importance": 0.011602915823459625
+    },
+    {
+      "feature": "sasa_window_mean_std",
+      "importance": 0.011039533652365208
+    },
+    {
+      "feature": "esm_tok_pc1",
+      "importance": 0.010945551097393036
+    },
+    {
+      "feature": "esm_tok_pc5",
+      "importance": 0.008690079674124718
+    },
+    {
+      "feature": "lead_ss_helix",
+      "importance": 0.008195571601390839
+    },
+    {
+      "feature": "ss_helix_sum",
+      "importance": 0.00709152314811945
+    },
+    {
+      "feature": "is_buried_min",
+      "importance": 0.007070824038237333
+    },
+    {
+      "feature": "ss_helix_min",
+      "importance": 0.007002765312790871
+    },
+    {
+      "feature": "ss_helix_max",
+      "importance": 0.006748787593096495
+    },
+    {
+      "feature": "is_buried_max",
+      "importance": 0.0066492632031440735
+    },
+    {
+      "feature": "esm_mean_pc2",
+      "importance": 0.0063082012347877026
+    },
+    {
+      "feature": "sasa_window_mean_sum",
+      "importance": 0.006144429557025433
+    },
+    {
+      "feature": "sasa_at_pos_min",
+      "importance": 0.006073055788874626
+    },
+    {
+      "feature": "sasa_window_mean_max",
+      "importance": 0.006065669469535351
+    },
+    {
+      "feature": "sasa_at_pos_sum",
+      "importance": 0.005945408716797829
+    },
+    {
+      "feature": "lead_ss_sheet",
+      "importance": 0.005930575542151928
+    },
+    {
+      "feature": "esm_mean_pc0",
+      "importance": 0.005898259114474058
+    },
+    {
+      "feature": "esm_tok_pc15",
+      "importance": 0.005855122581124306
+    },
+    {
+      "feature": "ss_helix_std",
+      "importance": 0.00583099527284503
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "run_name": "kontrolle_k1_reffeat",
+  "encoding": "stats",
+  "geometry": false,
+  "esm": true,
+  "max_k": 1,
+  "n_pairs": 29693,
+  "n_features": 108,
+  "test_n": 6786,
+  "cv": {
+    "rmse_mean": 1.1346955002005426,
+    "rmse_std": 0.1294923002205745,
+    "per_fold": [
+      {
+        "rmse": 1.277250068018494,
+        "mae": 0.9028671822715868,
+        "r2": 0.18455886550583867,
+        "n": 3539,
+        "fold": 0
+      },
+      {
+        "rmse": 0.9788233733172566,
+        "mae": 0.6894038685880644,
+        "r2": 0.18280607165477047,
+        "n": 5467,
+        "fold": 1
+      },
+      {
+        "rmse": 1.0636819953583747,
+        "mae": 0.7558807727713797,
+        "r2": 0.1732485215410865,
+        "n": 4153,
+        "fold": 2
+      },
+      {
+        "rmse": 1.0531182095395248,
+        "mae": 0.7355080829522921,
+        "r2": 0.16031697847890558,
+        "n": 4098,
+        "fold": 3
+      },
+      {
+        "rmse": 1.3006038547690637,
+        "mae": 0.9240711892025852,
+        "r2": 0.2122272565758626,
+        "n": 5650,
+        "fold": 4
+      }
+    ]
+  },
+  "test": {
+    "rmse": 1.406259989110152,
+    "mae": 1.0714926435167198,
+    "r2": 0.18199582356207578,
+    "n": 6786
+  },
+  "subsets": {
+    "gesamt": {
+      "rmse": 1.406259989110152,
+      "mae": 1.0714926435167198,
+      "r2": 0.18199582356207578,
+      "n": 6786
+    },
+    "k1": {
+      "rmse": 1.406259989110152,
+      "mae": 1.0714926435167198,
+      "r2": 0.18199582356207578,
+      "n": 6786
+    },
+    "k1_wt_mut": {
+      "rmse": 1.3881677595677797,
+      "mae": 0.9632357771455698,
+      "r2": 0.045314822615752925,
+      "n": 938
+    },
+    "k1_mut_mut": {
+      "rmse": 1.4091403061716588,
+      "mae": 1.0888566894565521,
+      "r2": 0.13693890143762777,
+      "n": 5848
+    }
+  },
+  "importance_share": {
+    "esm": 0.878455117085136,
+    "geometrie": 0.0,
+    "n_mut": 0.0
+  },
+  "params_file": "best_params_combined.json",
+  "top_features": [
+    {
+      "feature": "window_blosum_conservation_sum",
+      "importance": 0.04985549673438072
+    },
+    {
+      "feature": "esm_mean_pc1",
+      "importance": 0.03851567953824997
+    },
+    {
+      "feature": "esm_tok_pc1",
+      "importance": 0.028261706233024597
+    },
+    {
+      "feature": "esm_tok_pc5",
+      "importance": 0.017808903008699417
+    },
+    {
+      "feature": "esm_mean_pc0",
+      "importance": 0.015490755438804626
+    },
+    {
+      "feature": "ss_helix_sum",
+      "importance": 0.014348498545587063
+    },
+    {
+      "feature": "sasa_at_pos_sum",
+      "importance": 0.013162371702492237
+    },
+    {
+      "feature": "esm_mean_pc2",
+      "importance": 0.012947666458785534
+    },
+    {
+      "feature": "sasa_window_mean_sum",
+      "importance": 0.012735476717352867
+    },
+    {
+      "feature": "rel_position_sum",
+      "importance": 0.012602688744664192
+    },
+    {
+      "feature": "esm_tok_pc15",
+      "importance": 0.012057304382324219
+    },
+    {
+      "feature": "esm_tok_pc0",
+      "importance": 0.01205681823194027
+    },
+    {
+      "feature": "esm_tok_pc8",
+      "importance": 0.011979004368185997
+    },
+    {
+      "feature": "esm_tok_pc2",
+      "importance": 0.010802214965224266
+    },
+    {
+      "feature": "esm_tok_pc21",
+      "importance": 0.010726874694228172
+    },
+    {
+      "feature": "esm_mean_pc9",
+      "importance": 0.010653856210410595
+    },
+    {
+      "feature": "esm_mean_pc5",
+      "importance": 0.01017918810248375
+    },
+    {
+      "feature": "window_mean_charge_sum",
+      "importance": 0.010047877207398415
+    },
+    {
+      "feature": "esm_tok_pc13",
+      "importance": 0.009880166500806808
+    },
+    {
+      "feature": "esm_tok_pc7",
+      "importance": 0.009729715995490551
+    },
+    {
+      "feature": "esm_mean_pc18",
+      "importance": 0.009179174900054932
+    },
+    {
+      "feature": "esm_mean_pc41",
+      "importance": 0.00915485993027687
+    },
+    {
+      "feature": "esm_mean_pc28",
+      "importance": 0.009146302007138729
+    },
+    {
+      "feature": "esm_tok_pc19",
+      "importance": 0.009137713350355625
+    },
+    {
+      "feature": "esm_mean_pc40",
+      "importance": 0.009102859534323215
+    }
+  ]
+}
