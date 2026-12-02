@@ -632,13 +632,15 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
         <h3><span class="no">9.2</span><span data-i18n="mm.idea"></span></h3>
         <div class="explain" data-i18n="mm.ideaText"></div>
         <div class="mm-flow" id="mm-flow"></div>
-        <div class="mm-vec" id="mm-vec"></div>
-        <div class="explain" id="mm-ex-intro" style="margin-top:4px"></div>
-        <div class="table-wrap"><table id="mm-table"></table></div>
-        <p class="tcap"><b data-i18n="mm.tNo"></b><span data-i18n="mm.tCap"></span></p>
+      </div>
+      <div class="sheet stack-v wide">
+        <h3><span class="no">9.3</span><span data-i18n="mm.res"></span></h3>
+        <div class="explain" id="mm-res-text"></div>
+        <div class="table-wrap"><table id="mm-res-table"></table></div>
+        <p class="tcap"><b data-i18n="mm.rtNo"></b><span data-i18n="mm.rtCap"></span></p>
       </div>
       <div class="sheet stack-v">
-        <h3><span class="no">9.3</span><span data-i18n="mm.open"></span></h3>
+        <h3><span class="no">9.4</span><span data-i18n="mm.open"></span></h3>
         <ul class="findings" id="mm-open"></ul>
       </div>
     </div>
@@ -875,8 +877,8 @@ const I18N = {
     "det.imp": n => `Feature-Importance (Top ${n})`, "det.esmShare": p => `ESM gesamt: ${p} %`, "det.esmComp": "ESM-Komponente",
     "det.physFeat": "Physikochemische und strukturelle Merkmale", "det.feat": "Merkmale", "det.esmCols": n => `${n} ESM-Komponenten`,
     "det.params": "Hyperparameter", "det.testFold": "Test-Fold", "det.share": "Anteil", "det.impTip": p => `${p} % der gesamten Importance`,
-    "mm.title": "Ausblick: Erweiterung auf 1–x Mutationen",
-    "mm.lede": "Bisher wird genau eine Substitution je Paar betrachtet. Dieser Abschnitt prüft, unter welchen Bedingungen Mehrfach-Mutanten einbezogen werden können, ohne dass der Merkmalsvektor mit der Zahl der Mutationen wächst. Vorschau auf echten Daten, kein Trainingslauf.",
+    "mm.title": "Mehrfachmutanten: 1 bis 4 Substitutionen",
+    "mm.lede": "Die Vorhersage umfasst jetzt Mutanten mit bis zu vier Substitutionen. Entscheidend ist der Aggregations-Operator: delta log₁₀kcat ist eine Log-Größe, unabhängig wirkende Mutationen addieren sich darin. Die Summe ist damit physikalisch richtig, der Mittelwert falsch — er macht eine Vierfachmutante mit vier mild destabilisierenden Substitutionen ununterscheidbar von einer einzelnen. Gemessen, nicht geschätzt.",
     "mm.data": "Datenlage und Paarwachstum",
     "mm.cLegend": ["mit Wildtyp in der Gruppe", "ohne Wildtyp"],
     "mm.cNo": "Abb. 9", "mm.cCap": "Mutanten-Einträge nach Anzahl Substitutionen k. Nutzbar nur mit Wildtyp in derselben (Protein, Reaktion)-Gruppe.",
@@ -887,30 +889,37 @@ const I18N = {
     "mm.pNo": "Abb. 10", "mm.pCap": "Paare nach Obergrenze k. Markierung: heutiger Stand (k ≤ 1).",
     "mm.pAria": "Paare je Obergrenze k, nach Paartyp",
     "mm.ptCols": ["Obergrenze", "WT→Mut", "Mut→Mut", "Paare gesamt", "vs. heute", "Proteine", "Test-Fold", "größtes Protein im Test"],
-    "mm.ptNo": "Tab. 5", "mm.ptCap": "Paarzahlen je Obergrenze k bei gleichem protein-level Split (Seed 42). Bei k ≤ 1 reproduziert die Rechnung die 29 693 Paare der Pipeline exakt. Die Spalten Test-Fold und größtes Protein zeigen, dass sich der Split mitverschiebt — siehe 9.3.",
+    "mm.ptNo": "Tab. 5", "mm.ptCap": "Paarzahlen je Obergrenze k bei gleichem protein-level Split (Seed 42). Bei k ≤ 1 reproduziert die Rechnung die 29 693 Paare der Pipeline exakt. Die Spalten Test-Fold und größtes Protein zeigten, dass sich der Split mitverschiebt — gelöst: run_multimut.py übernimmt die Fold-Zuordnung je UniprotID aus der Einzelmutations-Pipeline, wodurch die k = 1-Teilmenge exakt die 6 786 Referenz-Paare umfasst. Die realisierte Paarzahl liegt bei 35 162, drei Einträge mit fehlerhafter Annotation sind ausgeschlossen (siehe 9.4).",
     "mm.today": "heute",
-    "mm.idea": "Konstante Vektorgröße durch Pooling",
-    "mm.ideaText": "<p>Eine Konkatenation der sieben Merkmale über k Stellen ergäbe 7·k Werte und damit variable Vektorlängen, die XGBoost nicht verarbeitet; ein Auffüllen bis k = 15 ergäbe 105 weitgehend leere Werte.</p><p>Stattdessen werden die Merkmale je Stelle berechnet — was die Pipeline bereits tut — und anschließend aggregiert: <code>blosum62_score</code> als <b>Summe</b>, da sich ungünstige Substitutionen addieren, die übrigen sechs als <b>Mittelwert</b>, da sie Lage und Umgebung der Stellen beschreiben. Hinzu kommen <code>n_mutations</code> und <code>mut_span</code>.</p><p><b>Bei k = 1 sind Summe und Mittelwert identisch mit dem heutigen Einzelwert.</b> Die Erweiterung ist damit rein additiv, alle bisherigen Ergebnisse bleiben gültig. ESM-2 erfordert keine Änderung: Das Modell liest die vollständige mutierte Sequenz, sodass <code>esm_mean</code> unverändert bleibt; nur <code>esm_tok_at_pos</code> wird über die k Stellen gemittelt. Der Vektor wächst von 108 auf 110 — unabhängig von k.</p>",
-    "mm.flow": [["Eingabe", "1 Mutante", "k Stellen"], ["je Stelle", "7 Merkmale", "k × 7"], ["Pooling", "Summe / Mittel", "7"], ["+ Kontext", "k & Spannweite", "7 + 2"]],
-    "mm.vecRows": [["heute", "Einzelpunkt"], ["erweitert", "1–x Mutationen"]],
-    "mm.vecSeg": ["Physchem", "ESM-2", "neu"],
-    "mm.vecNote": "Die 101 ESM-Werte bleiben identisch; neu sind allein <code>n_mutations</code> und <code>mut_span</code>.",
-    "mm.exCols": ["Stelle", "Position"],
-    "mm.pooled": "gepoolt → Modell",
-    "mm.ruleRow": "Pooling-Regel",
-    "mm.exIntro": e => `<p><b>Rechenbeispiel.</b> Protein <code>${e.uniprot}</code> (${esc(e.organism || "")}, Reaktion <code>${e.kegg}</code>, ${num(e.seq_len)} Aminosäuren), Mutante <b>${esc(e.mutation)}</b>: log<sub>10</sub> kcat sinkt von ${dec(e.wt_log10kcat, 2)} auf ${dec(e.mut_log10kcat, 2)}, Zielgröße <b>${dec(e.target, 3)}</b> (Faktor ${Math.round(10 ** -e.target)} langsamer). <code>ss_helix</code> = ${dec(e.pooled.ss_helix, 2)} ist ein Zwischenwert, der bei Einzelpunkt-Mutationen nicht auftreten kann; <code>mut_span</code> = ${dec(e.extra.mut_span, 3)} zeigt, dass alle vier Stellen dieselbe Region betreffen.</p>`,
-    "mm.tNo": "Tab. 6", "mm.tCap": "Merkmale je Mutationsstelle und Pooling-Ergebnis, berechnet mit den unveränderten Pipeline-Funktionen (scripts/compute_multimut_preview.py).",
-    "mm.open": "Vorbedingungen für den Test",
-    "mm.openItems": m => { const p = m.pair_counts[3], r = m.pair_counts[0]; return [
-      ["b", `<b>Split festnageln.</b> <code>build_protein_level_cv_folds</code> permutiert <code>pairs_df["UniprotID"].unique()</code>. Mehrfach-Mutanten bringen ${p.new_proteins} neue Proteine mit (${num(r.proteins)} → ${num(p.proteins)}), wodurch sich die Permutation und damit die Fold-Zuordnung jedes Proteins ändert. Messbar in Tab. 4: Der Test-Fold schwankt zwischen ${num(Math.min(...m.pair_counts.map(x => x.test_pairs)))} und ${num(Math.max(...m.pair_counts.map(x => x.test_pairs)))} Paaren, das dominierende Test-Protein wechselt (${r.test_top_id} mit ${pct(r.test_top_share)} % → ${p.test_top_id} mit ${pct(p.test_top_share)} %). Die Zuordnung UniprotID → Fold ist zu speichern und wiederzuverwenden, sonst ist der Vergleich mit Abschnitt 5 wertlos. Nebenbefund: Die Schwankung belegt die Fragilität eines einzelnen Splits.`],
-      ["b", `<b>Nur WT→Mut erweitern</b> (<code>include_mut_mut = False</code>). Es bleiben ${num(p.d_wt_mut)} neue Paare statt ${num(p.d_total)} — weniger, aber ohne Verstärkung des Paartyp-Störsignals.`],
-      ["w", "<b>Nach k aufschlüsseln.</b> Sonst bleibt offen, ob ein Gewinn von den neuen Daten stammt oder davon, dass Mehrfach-Mutanten stärkere Effekte aufweisen."],
-      ["w", "<b><code>n_mutations</code> auf Störsignal prüfen.</b> Mehr Mutationen gehen mit stärkeren Effekten einher; die Diagnose aus 6.1 ist für dieses Merkmal zu wiederholen."],
-      ["", "<b>Nur Substitutionen.</b> Deletionen und Insertionen (109 Einträge) verschieben die Positionsnummern und passen nicht zu positionsbasierten Merkmalen."]]; },
+    "mm.idea": "Zwei Kodierungen, Summe statt Mittelwert",
+    "mm.ideaText": "<p>Eine Mutationsmenge ist unsortiert und variabel lang, der Merkmalsvektor muss aber feste Breite haben. Umgesetzt und gegeneinander gemessen wurden zwei Wege, beide mit Rückfall auf das bisherige Verhalten bei k = 1.</p><p><b>stats</b> — je Stellen-Merkmal <b>Summe, Minimum, Maximum und Standardabweichung</b>, jeweils als Differenz B − A. Die Summe trägt die Additivität, Min und Max fangen eine einzelne katastrophale Substitution, die Standardabweichung misst, ob sich gegenläufige Mutationen aufheben. Dazu ein vollständiger Block der <b>Leitmutation</b> (niedrigster BLOSUM62-Score, bei Gleichstand die vergrabenere Stelle), der die Kopplung der Merkmale einer Mutation erhält, die jede Aggregation sonst zerreißt. Reihenfolgeunabhängig, jede Spalte in allen Zeilen gefüllt.</p><p><b>slots</b> — feste Plätze über die signierte symmetrische Differenz: vier Slots für hinzugefügte, vier für entfernte Mutationen, ungenutzte mit <b>NaN</b> (nie 0 — bei Delta-Merkmalen ist 0 ein echter Wert, nämlich „keine Änderung\"). Hält die Mutationen einzeln, zahlt dafür mit Breite und vielen leeren Feldern.</p><p>Beide erhalten optional einen <b>Geometrieblock</b>: paarweise 3D-Abstände der Mutationsstellen aus den AlphaFold-Strukturen, Zahl der Stellenpaare unter 8 Å, Sequenzabstände. Begründung: Mutationen in Kontakt wirken nicht-additiv, weit entfernte eher additiv. Das ist die einzige Information, die keine Aggregation eines Einzelmerkmals liefern kann. ESM braucht keine Aggregation — eingebettet wird die ganze Mutantensequenz; nur das Token-Delta wird über die geänderten Positionen <b>summiert</b>, nicht gemittelt.</p>",
+    "mm.flow": [["Eingabe", "1 Mutante", "k ≤ 4 Stellen"], ["je Stelle", "16 Merkmale", "k × 16"], ["Kodierung", "stats / slots", "82 / 130"], ["+ Geometrie", "Abstände der Stellen", "+ 12"]],
+    "mm.res": "Gemessene Ergebnisse",
+    "mm.resNone": "<p>Noch keine Läufe vorhanden — <code>scripts/run_multimut.py</code> ausführen.</p>",
+    "mm.resText": d => { const b = d.base && d.base.subsets.k2plus, n = d.base && d.base.subsets.k2plus_nested, k = d.best.subsets.k2plus;
+      return `<p><b>Die Additivitäts-Annahme ist widerlegt — das ist der Kern des Kapitels.</b> Sagt man eine Mehrfachmutante als Summe unabhängiger Einzelvorhersagen voraus, ergibt das auf den ${num(k.n)} k ≥ 2-Paaren ein R² von <b>${dec(b.r2, 4)}</b>, also <i>schlechter als den Mittelwert zu raten</i>. Jede Mengen-Kodierung liegt deutlich darüber, die beste bei <b>${dec(k.r2, 4)}</b> (${esc(t("mm.encLabel")(d.best))}). Der Aufwand der Kodierung ist damit gerechtfertigt.</p>
+      <p>Am stärksten bricht die Baseline bei den <b>verschachtelten</b> Paaren ein (R² ${dec(n.r2, 4)}) — dort, wo dieselbe Mutation auf unterschiedlichem Hintergrund sitzt. Genau das ist Epistasie: die Wirkung einer Mutation hängt davon ab, welche anderen schon da sind. Nicht-Additivität ist real und bei geteiltem Hintergrund dominant.</p>
+      <p><b>Der Geometrieblock wirkt nur mit <code>slots</code></b> (k ≥ 2: 0,1095 → 0,1286; verschachtelt 0,0214 → 0,0511), bei <code>stats</code> schadet er (0,1101 → 0,0988). Deutung: Slots halten die Mutationen einzeln, die Geometrie lässt sich dort auf konkrete Stellen beziehen; in den Statistiken fehlt der Anknüpfungspunkt. <b>Vorbehalt:</b> bei n = ${num(k.n)} beziehungsweise n = ${num(n.n)} sind Unterschiede von 0,02 nicht sicher von Rauschen zu trennen — eine Spur, kein Beweis.</p>
+      <p><b>Mehrfachmutanten verbessern die Einzelmutations-Vorhersage nicht.</b> Der Kontrolllauf mit <code>max_k 1</code> erreicht auf derselben k = 1-Teilmenge R² ${dec(d.ctrl.subsets.k1.r2, 4)}, mit k ≤ 4 sind es ${dec(d.best.subsets.k1.r2, 4)} bis ${dec(Math.max(...d.runs.filter(r => r.esm).map(r => r.subsets.k1.r2)), 4)}. Ein leichter Rückgang — die Hoffnung, die neuen Daten würden als Stützdaten wirken, erfüllt sich nicht. Alle Läufe nutzen dieselben Hyperparameter des 108-Merkmal-Modells; getunt ist auf dieser Kodierung noch nichts.</p>`; },
+    "mm.rtCols": ["Lauf", "Merkmale", "CV RMSE", "Test R² gesamt", "R² k = 1", "R² k ≥ 2", "verschachtelt", "disjunkt"],
+    "mm.rtNo": "Tab. 6", "mm.rtCap": "Test-Fold 8 035 Paare (k = 1: 6 786 — exakt die Referenz-Teilmenge; k ≥ 2: 1 249). Alle Läufe mit identischen Hyperparametern aus models/best_params_combined.json, damit die Kodierungen vergleichbar sind. Die Baseline trainiert nur auf Einzelmutations-Paaren und summiert die Einzelvorhersagen; sie nutzt kein ESM, weil die Bestandteile einer Mehrfachmutante meist kein eigenes Embedding haben.",
+    "mm.encLabel": r => (r.encoding === "stats" ? "stats" : "slots") + (r.geometry ? " + Geometrie" : "") + (r.esm ? "" : ", ohne ESM"),
+    "mm.baseLabel": "Additivitäts-Baseline", "mm.refBase": "Maßstab",
+    "mm.ctrlLabel": "Kontrolle: nur k = 1", "mm.refCtrl": "Kontrolle",
+    "mm.runTip": r => `<b>${esc(t("mm.encLabel")(r))}</b><br>${r.n_features} Merkmale · ${num(r.n_pairs)} Paare<br>CV RMSE ${dec(r.cv_rmse, 4)} ± ${dec(r.cv_std, 4)}<br>Importance: ESM ${pct(r.share.esm)} % · Geometrie ${pct(r.share.geometrie)} % · n_mut ${pct(r.share.n_mut)} %`,
+    "mm.open": "Was offen bleibt",
+    "mm.openItems": m => [
+      ["b", "<b>Der Geometrie-Effekt braucht Wiederholungen.</b> Der Gewinn bei <code>slots</code> (k ≥ 2: 0,1095 → 0,1286) liegt auf 1 249 Paaren, der bei den verschachtelten Paaren auf 191. Mehrere Seeds müssen klären, ob das Signal oder Rauschen ist. Bis dahin keine Behauptung."],
+      ["b", "<b>Warum verschlechtern Mehrfachmutanten die k = 1-Vorhersage?</b> 0,1740 → 0,1697 auf derselben Teilmenge. Verdacht: die Zielverteilung der k ≥ 2-Paare zieht das Modell. Zu prüfen, bevor die Erweiterung als kostenlos gilt."],
+      ["w", "<b>Tuning steht aus.</b> Alle Läufe nutzen die Parameter des 108-Merkmal-Combined-Modells. Die Kodierungen haben 82 bis 243 Merkmale — die Rangfolge kann sich nach dem Tuning verschieben."],
+      ["w", "<b><code>n_mut</code> trägt 14–20 % der Importance</b> und ist bei WT→Mut 0, bei Mut→Mut 1 — also auch ein Paar-Typ-Indikator. Legitime Information, aber ein Störsignal beim Vergleich mit älteren Läufen, die sie nicht hatten."],
+      ["", "<b>Nur Substitutionen, k ≤ 4.</b> Oberhalb k = 4 bleiben rund 95 Einträge; Deletionen und Insertionen verschieben die Positionsnummern und passen nicht zu positionsbasierten Merkmalen."],
+      ["", `<b>Drei Einträge verworfen.</b> Zwei tragen zwei verschiedene Substitutionen an derselben Position (P43387: V18A und V18T; Q43445: Y83L und Y83F), einer eine Position jenseits des Sequenzendes (P03962: Y271F bei 267 Aminosäuren). Alle drei haben k ≥ 2, die ${num(m.pair_counts[0].total)} Bestandspaare bleiben unberührt.`]],
     "side.ausblick": c => [
-      ["key", "Warum Pooling?", "7 Merkmale × k Stellen ergäbe variable Vektorlängen. Pooling hält die Dimension fest, ohne auf das Maximum aufzufüllen, und ist bei k = 1 identisch mit dem heutigen Wert."],
-      ["bad", "Der Knackpunkt", "Mehr Einträge heißt überproportional mehr Paare, weil Mut→Mut quadratisch wächst. 87 % des Zugewinns landen dort, wo das Signal ohnehin sitzt."],
-      ["warn", "Status", "Vorschau auf echten Daten. Die Ergebnisse in Abschnitt 1–8 enthalten diese Mutanten nicht."]],
+      ["key", "Warum Summe, nicht Mittelwert?", "delta log₁₀kcat ist eine Log-Größe: unabhängige Mutationen addieren sich darin. Der Mittelwert macht vier mild destabilisierende Substitutionen ununterscheidbar von einer einzelnen."],
+      ["bad", "Der Befund", "Die Summe unabhängiger Einzelvorhersagen erreicht auf k ≥ 2 ein R² von −0,0925 — schlechter als den Mittelwert zu raten. Bei verschachtelten Paaren −0,5686. Epistasie ist real."],
+      ["warn", "Vorbehalt", "Die k ≥ 2-Teilmenge hat 1 249 Paare, die verschachtelte 191. Unterschiede von 0,02 zwischen den Kodierungen sind damit nicht von Rauschen zu trennen."],
+      ["", "Abgrenzung", "Eigener Test-Fold (8 035 Paare) — diese Läufe stehen deshalb nicht in der Rangliste der Abschnitte 1, 5 und 10."]],
     "s7.title": "Anhang: Abbildungen", "s7.lede": "Ergänzende Plots aus den Experimenten. Zum Vergrößern anklicken.",
     figPrefix: "Abb. A",
     figCap: {
@@ -1121,8 +1130,8 @@ const I18N = {
     "det.imp": n => `Feature importance (top ${n})`, "det.esmShare": p => `ESM total: ${p} %`, "det.esmComp": "ESM component",
     "det.physFeat": "Physicochemical and structural features", "det.feat": "Features", "det.esmCols": n => `${n} ESM components`,
     "det.params": "Hyperparameters", "det.testFold": "Test fold", "det.share": "Share", "det.impTip": p => `${p} % of total importance`,
-    "mm.title": "Outlook: extending to 1–x mutations",
-    "mm.lede": "So far exactly one substitution per pair is considered. This section examines under which conditions multi-point mutants can be included without the feature vector growing with the number of mutations. A preview on real data, not a training run.",
+    "mm.title": "Multi-point mutants: 1 to 4 substitutions",
+    "mm.lede": "The prediction now covers mutants with up to four substitutions. What matters is the aggregation operator: delta log₁₀kcat is a log quantity, so independently acting mutations add up in it. The sum is therefore physically right and the mean wrong — it makes a quadruple mutant with four mildly destabilising substitutions indistinguishable from a single one. Measured, not estimated.",
     "mm.data": "Data basis and pair growth",
     "mm.cLegend": ["with wild type in the group", "without wild type"],
     "mm.cNo": "Fig. 9", "mm.cCap": "Mutant entries by number of substitutions k. Usable only with a wild type in the same (protein, reaction) group.",
@@ -1133,30 +1142,37 @@ const I18N = {
     "mm.pNo": "Fig. 10", "mm.pCap": "Pairs by cap k. Marker: current state (k ≤ 1).",
     "mm.pAria": "Pairs by cap k, split by pair type",
     "mm.ptCols": ["Cap", "WT→mut", "mut→mut", "pairs total", "vs today", "proteins", "test fold", "largest protein in test"],
-    "mm.ptNo": "Tab. 5", "mm.ptCap": "Pair counts by cap k under the same protein-level split (seed 42). At k ≤ 1 the calculation reproduces the pipeline's 29,693 pairs exactly. The test-fold and largest-protein columns show that the split shifts along with it — see 9.3.",
+    "mm.ptNo": "Tab. 5", "mm.ptCap": "Pair counts by cap k under the same protein-level split (seed 42). At k ≤ 1 the calculation reproduces the pipeline's 29,693 pairs exactly. The test-fold and largest-protein columns showed that the split shifts along with it — solved: run_multimut.py carries the per-UniprotID fold assignment over from the single-mutation pipeline, so the k = 1 subset covers exactly the 6,786 reference pairs. The realised pair count is 35,162; three entries with faulty annotation are excluded (see 9.4).",
     "mm.today": "today",
-    "mm.idea": "Constant vector size through pooling",
-    "mm.ideaText": "<p>Concatenating the seven features across k sites would give 7·k values and thus variable vector lengths, which XGBoost cannot handle; padding up to k = 15 would give 105 largely empty values.</p><p>Instead the features are computed per site — which the pipeline already does — and then aggregated: <code>blosum62_score</code> as a <b>sum</b>, since unfavourable substitutions add up, the other six as a <b>mean</b>, since they describe where the sites sit and what surrounds them. <code>n_mutations</code> and <code>mut_span</code> are added.</p><p><b>At k = 1, sum and mean are identical to today's single value.</b> The extension is therefore purely additive and all existing results remain valid. ESM-2 requires no change: the model reads the full mutated sequence, so <code>esm_mean</code> stays as it is; only <code>esm_tok_at_pos</code> is averaged over the k sites. The vector grows from 108 to 110 — independent of k.</p>",
-    "mm.flow": [["input", "1 mutant", "k sites"], ["per site", "7 features", "k × 7"], ["pooling", "sum / mean", "7"], ["+ context", "k & span", "7 + 2"]],
-    "mm.vecRows": [["today", "single point"], ["extended", "1–x mutations"]],
-    "mm.vecSeg": ["physchem", "ESM-2", "new"],
-    "mm.vecNote": "The 101 ESM values stay identical; only <code>n_mutations</code> and <code>mut_span</code> are new.",
-    "mm.exCols": ["Site", "Position"],
-    "mm.pooled": "pooled → model",
-    "mm.ruleRow": "pooling rule",
-    "mm.exIntro": e => `<p><b>Worked example.</b> Protein <code>${e.uniprot}</code> (${esc(e.organism || "")}, reaction <code>${e.kegg}</code>, ${num(e.seq_len)} amino acids), mutant <b>${esc(e.mutation)}</b>: log<sub>10</sub> kcat drops from ${dec(e.wt_log10kcat, 2)} to ${dec(e.mut_log10kcat, 2)}, target <b>${dec(e.target, 3)}</b> (${Math.round(10 ** -e.target)}× slower). <code>ss_helix</code> = ${dec(e.pooled.ss_helix, 2)} is an intermediate value that cannot occur for single-point mutations; <code>mut_span</code> = ${dec(e.extra.mut_span, 3)} shows all four sites affect the same region.</p>`,
-    "mm.tNo": "Tab. 6", "mm.tCap": "Features per mutation site and the pooling result, computed with the unchanged pipeline functions (scripts/compute_multimut_preview.py).",
-    "mm.open": "Preconditions for the test",
-    "mm.openItems": m => { const p = m.pair_counts[3], r = m.pair_counts[0]; return [
-      ["b", `<b>Pin the split.</b> <code>build_protein_level_cv_folds</code> permutes <code>pairs_df["UniprotID"].unique()</code>. Multi-point mutants bring in ${p.new_proteins} new proteins (${num(r.proteins)} → ${num(p.proteins)}), changing the permutation and hence every protein's fold. Measurable in Tab. 4: the test fold swings between ${num(Math.min(...m.pair_counts.map(x => x.test_pairs)))} and ${num(Math.max(...m.pair_counts.map(x => x.test_pairs)))} pairs, and the dominant test protein changes (${r.test_top_id} at ${pct(r.test_top_share)} % → ${p.test_top_id} at ${pct(p.test_top_share)} %). The UniprotID → fold mapping must be stored and reused, otherwise the comparison with section 5 is worthless. Side finding: the swing demonstrates the fragility of a single split.`],
-      ["b", `<b>Extend WT→mut only</b> (<code>include_mut_mut = False</code>). That leaves ${num(p.d_wt_mut)} new pairs instead of ${num(p.d_total)} — fewer, but without reinforcing the pair-type confounder.`],
-      ["w", "<b>Break results down by k.</b> Otherwise it stays open whether a gain comes from the new data or from multi-point mutants having stronger effects."],
-      ["w", "<b>Check <code>n_mutations</code> for confounding.</b> More mutations go with stronger effects; the diagnosis from 6.1 should be repeated for this feature."],
-      ["", "<b>Substitutions only.</b> Deletions and insertions (109 entries) shift the position numbering and do not fit position-based features."]]; },
+    "mm.idea": "Two encodings, sum instead of mean",
+    "mm.ideaText": "<p>A mutation set is unordered and of variable length, yet the feature vector must have fixed width. Two routes were implemented and measured against each other, both falling back to the previous behaviour at k = 1.</p><p><b>stats</b> — per site feature, the <b>sum, minimum, maximum and standard deviation</b>, each as the difference B − A. The sum carries additivity, min and max catch a single catastrophic substitution, the standard deviation measures whether opposing mutations cancel out. Added to that is a full block for the <b>lead mutation</b> (lowest BLOSUM62 score, ties broken by the more buried site), which preserves the coupling between one mutation's features that any aggregation would otherwise tear apart. Order-independent, every column populated in every row.</p><p><b>slots</b> — fixed places over the signed symmetric difference: four slots for added mutations, four for removed ones, unused slots set to <b>NaN</b> (never 0 — for delta features 0 is a real value, namely \"no change\"). Keeps the mutations separate, paying for it in width and many empty fields.</p><p>Both optionally receive a <b>geometry block</b>: pairwise 3D distances between the mutation sites from the AlphaFold structures, the number of site pairs within 8 Å, and sequence separations. The rationale: mutations in contact act non-additively, distant ones more additively. This is the only information that no aggregation of a single-site feature can supply. ESM needs no aggregation — the full mutant sequence is embedded; only the token delta is <b>summed</b> over the changed positions rather than averaged.</p>",
+    "mm.flow": [["input", "1 mutant", "k ≤ 4 sites"], ["per site", "16 features", "k × 16"], ["encoding", "stats / slots", "82 / 130"], ["+ geometry", "distances between sites", "+ 12"]],
+    "mm.res": "Measured results",
+    "mm.resNone": "<p>No runs yet — execute <code>scripts/run_multimut.py</code>.</p>",
+    "mm.resText": d => { const b = d.base && d.base.subsets.k2plus, n = d.base && d.base.subsets.k2plus_nested, k = d.best.subsets.k2plus;
+      return `<p><b>The additivity assumption is refuted — that is the core of this chapter.</b> Predicting a multi-point mutant as the sum of independent single-mutation predictions yields an R² of <b>${dec(b.r2, 4)}</b> across the ${num(k.n)} k ≥ 2 pairs, i.e. <i>worse than guessing the mean</i>. Every set encoding sits well above that, the best at <b>${dec(k.r2, 4)}</b> (${esc(t("mm.encLabel")(d.best))}). The effort of the encoding is thereby justified.</p>
+      <p>The baseline collapses hardest on the <b>nested</b> pairs (R² ${dec(n.r2, 4)}) — exactly where the same mutation sits on a different background. That is epistasis: a mutation's effect depends on which others are already present. Non-additivity is real and dominant once a background is shared.</p>
+      <p><b>The geometry block only helps with <code>slots</code></b> (k ≥ 2: 0.1095 → 0.1286; nested 0.0214 → 0.0511), while it hurts <code>stats</code> (0.1101 → 0.0988). Reading: slots keep the mutations separate, so geometry can be tied to concrete sites; in the statistics there is nothing to attach it to. <b>Caveat:</b> at n = ${num(k.n)} and n = ${num(n.n)} respectively, differences of 0.02 cannot be separated from noise — a lead, not a proof.</p>
+      <p><b>Multi-point mutants do not improve single-mutation prediction.</b> The control run with <code>max_k 1</code> reaches R² ${dec(d.ctrl.subsets.k1.r2, 4)} on the same k = 1 subset; with k ≤ 4 it is ${dec(d.best.subsets.k1.r2, 4)} to ${dec(Math.max(...d.runs.filter(r => r.esm).map(r => r.subsets.k1.r2)), 4)}. A slight decline — the hope that the new data would act as supporting evidence does not materialise. All runs use the same hyperparameters as the 108-feature model; nothing has been tuned on these encodings yet.</p>`; },
+    "mm.rtCols": ["Run", "Features", "CV RMSE", "Test R² overall", "R² k = 1", "R² k ≥ 2", "nested", "disjoint"],
+    "mm.rtNo": "Tab. 6", "mm.rtCap": "Test fold 8,035 pairs (k = 1: 6,786 — exactly the reference subset; k ≥ 2: 1,249). All runs use identical hyperparameters from models/best_params_combined.json so the encodings stay comparable. The baseline trains on single-mutation pairs only and sums the individual predictions; it uses no ESM, because the constituents of a multi-point mutant usually have no embedding of their own.",
+    "mm.encLabel": r => (r.encoding === "stats" ? "stats" : "slots") + (r.geometry ? " + geometry" : "") + (r.esm ? "" : ", without ESM"),
+    "mm.baseLabel": "Additivity baseline", "mm.refBase": "yardstick",
+    "mm.ctrlLabel": "Control: k = 1 only", "mm.refCtrl": "control",
+    "mm.runTip": r => `<b>${esc(t("mm.encLabel")(r))}</b><br>${r.n_features} features · ${num(r.n_pairs)} pairs<br>CV RMSE ${dec(r.cv_rmse, 4)} ± ${dec(r.cv_std, 4)}<br>Importance: ESM ${pct(r.share.esm)} % · geometry ${pct(r.share.geometrie)} % · n_mut ${pct(r.share.n_mut)} %`,
+    "mm.open": "What remains open",
+    "mm.openItems": m => [
+      ["b", "<b>The geometry effect needs repetitions.</b> The gain for <code>slots</code> (k ≥ 2: 0.1095 → 0.1286) rests on 1,249 pairs, the one for nested pairs on 191. Several seeds must settle whether that is signal or noise. No claim until then."],
+      ["b", "<b>Why do multi-point mutants degrade the k = 1 prediction?</b> 0.1740 → 0.1697 on the same subset. Suspicion: the target distribution of the k ≥ 2 pairs pulls the model. To be checked before the extension counts as free."],
+      ["w", "<b>Tuning is outstanding.</b> All runs use the parameters of the 108-feature combined model. The encodings have 82 to 243 features — the ranking may shift after tuning."],
+      ["w", "<b><code>n_mut</code> carries 14–20 % of the importance</b> and is 0 for WT→mut, 1 for mut→mut — so it also acts as a pair-type indicator. Legitimate information, but a confounder when comparing with older runs that did not have it."],
+      ["", "<b>Substitutions only, k ≤ 4.</b> Above k = 4 roughly 95 entries remain; deletions and insertions shift the position numbering and do not fit position-based features."],
+      ["", `<b>Three entries discarded.</b> Two carry two different substitutions at the same position (P43387: V18A and V18T; Q43445: Y83L and Y83F), one a position beyond the end of the sequence (P03962: Y271F with 267 amino acids). All three have k ≥ 2, so the ${num(m.pair_counts[0].total)} existing pairs are untouched.`]],
     "side.ausblick": c => [
-      ["key", "Why pooling?", "7 features × k sites would give variable vector lengths. Pooling fixes the dimension without padding to the maximum, and at k = 1 it is identical to today's value."],
-      ["bad", "The catch", "More entries means disproportionately more pairs, because mut→mut grows quadratically. 87 % of the gain lands where the signal already sits."],
-      ["warn", "Status", "A preview on real data. The results in sections 1–8 do not include these mutants."]],
+      ["key", "Why sum, not mean?", "delta log₁₀kcat is a log quantity: independent mutations add up in it. The mean makes four mildly destabilising substitutions indistinguishable from a single one."],
+      ["bad", "The finding", "The sum of independent single predictions reaches an R² of −0.0925 on k ≥ 2 — worse than guessing the mean. On nested pairs, −0.5686. Epistasis is real."],
+      ["warn", "Caveat", "The k ≥ 2 subset has 1,249 pairs, the nested one 191. Differences of 0.02 between encodings cannot be separated from noise."],
+      ["", "Scope", "Separate test fold (8,035 pairs) — these runs therefore do not appear in the ranking of sections 1, 5 and 10."]],
     "s7.title": "Appendix: figures", "s7.lede": "Supplementary plots from the experiments. Click to enlarge.",
     figPrefix: "Fig. A",
     figCap: {
@@ -1787,36 +1803,52 @@ function renderMultimut() {
     <td class="num">${c.kmax === 1 ? "–" : "+" + dec(c.growth_pct, 1) + " %"}</td><td class="num">${num(c.proteins)}</td>
     <td class="num">${num(c.test_pairs)}</td><td class="num">${c.test_top_id} · ${pct(c.test_top_share)} %</td></tr>`).join("")}</tbody>`;
 
-  // Ablauf + Vektorgröße
+  // Die zwei umgesetzten Kodierungen
   $("mm-flow").innerHTML = t("mm.flow").map(([a, b, c], i) =>
     `<div><span class="st">${String(i + 1).padStart(2, "0")} · ${a}</span><b>${b}</b><span class="dim">${c}</span></div>`).join("");
-  const V = M.vector, RL = t("mm.vecRows"), SG = t("mm.vecSeg"), tot = V.pooled.total;
-  const seg = (n, c, lbl, cls = "") => `<span style="flex:${n};background:${c}" class="${cls}">${lbl}</span>`;
-  $("mm-vec").innerHTML = `
-    <div class="r"><span class="rl">${RL[0][0]}<br><span class="pm">${RL[0][1]}</span></span>
-      <div class="rt">${seg(V.today.physchem, "var(--s-physchem)", `${V.today.physchem} ${SG[0]}`)}${seg(V.today.esm, "var(--s-esm)", `${V.today.esm} ${SG[1]}`)}${seg(tot - V.today.total, "transparent", "")}</div>
-      <span class="rv">${V.today.total}</span></div>
-    <div class="r"><span class="rl">${RL[1][0]}<br><span class="pm">${RL[1][1]}</span></span>
-      <div class="rt">${seg(V.pooled.physchem, "var(--s-physchem)", `${V.pooled.physchem} ${SG[0]}`)}${seg(V.pooled.extra, "var(--good)", `+${V.pooled.extra}`, "new")}${seg(V.pooled.esm, "var(--s-esm)", `${V.pooled.esm} ${SG[1]}`)}</div>
-      <span class="rv">${tot}</span></div>
-    <p class="note" style="max-width:none">${t("mm.vecNote")}</p>`;
 
-  // Rechenbeispiel: Merkmale je Stelle + Pooling
-  const e = M.example;
-  if (e) {
-    $("mm-ex-intro").innerHTML = t("mm.exIntro")(e);
-    const F = S.config.feature_cols, EC = t("mm.exCols"), dg = n => n === "rel_position" || n === "mut_span" ? 3 : 2;
-    $("mm-table").innerHTML = `<thead><tr><th>${EC[0]}</th><th class="num">${EC[1]}</th>${F.map(f =>
-        `<th class="num"><span class="mono">${esc(f)}</span></th>`).join("")}<th class="num mono">n_mut</th><th class="num mono">mut_span</th></tr></thead><tbody>
-      ${e.sites.map(s => `<tr class="site-row"><td>${esc(s.label)}</td><td class="num">${s.position}</td>${F.map(f =>
-        `<td class="num">${dec(s.features[f], dg(f))}</td>`).join("")}<td class="num pm">–</td><td class="num pm">–</td></tr>`).join("")}
-      <tr class="rule-row"><td>${t("mm.ruleRow")}</td><td></td>${F.map(f =>
-        `<td class="num">${e.pool_rule[f] === "sum" ? "Σ" : "Ø"}</td>`).join("")}<td class="num">k</td><td class="num">max−min</td></tr>
-      <tr><td colspan="2"><b>${t("mm.pooled")}</b></td>${F.map(f =>
-        `<td class="num pool">${dec(e.pooled[f], dg(f))}</td>`).join("")}<td class="num pool">${e.extra.n_mutations}</td><td class="num pool">${dec(e.extra.mut_span, 3)}</td></tr>
-      </tbody>`;
-  }
+  renderMultimutResults();
   $("mm-open").innerHTML = t("mm.openItems")(M).map(([cls, html]) => `<li class="${cls}">${html}</li>`).join("");
+}
+
+/* ---------- Kapitel 9.3: gemessene Ergebnisse ---------- */
+function renderMultimutResults() {
+  const R = DATA.mmruns;
+  if (!R) { $("mm-res-text").innerHTML = t("mm.resNone"); $("mm-res-table").innerHTML = ""; return; }
+
+  const RC = t("mm.rtCols"), base = R.baseline, ctrl = R.control["kontrolle_k1"];
+  // Bester Lauf auf der k>=2-Teilmenge — das ist die Zahl, um die es geht
+  const withK2 = R.runs.filter(r => r.subsets.k2plus);
+  const best = withK2.reduce((a, b) => (b.subsets.k2plus.r2 > a.subsets.k2plus.r2 ? b : a), withK2[0]);
+  $("mm-res-text").innerHTML = t("mm.resText")({ runs: R.runs, base, ctrl, best });
+
+  const cell = (v, d = 4) => v === undefined || v === null ? '<td class="num pm">–</td>' : `<td class="num">${dec(v, d)}</td>`;
+  const r2 = s => s ? s.r2 : null;
+  const rows = [];
+
+  if (base) rows.push(`<tr class="is-ref" data-ref="${t("mm.refBase")}"><td>${t("mm.baseLabel")}</td>
+    <td class="num pm">–</td><td class="num pm">–</td><td class="num pm">–</td><td class="num pm">–</td>
+    ${cell(r2(base.subsets.k2plus))}${cell(r2(base.subsets.k2plus_nested))}${cell(r2(base.subsets.k2plus_disjoint))}</tr>`);
+
+  if (ctrl) rows.push(`<tr class="is-ref" data-ref="${t("mm.refCtrl")}"><td>${t("mm.ctrlLabel")}</td>
+    <td class="num">${ctrl.n_features}</td>${cell(ctrl.cv_rmse)}${cell(ctrl.test.r2)}${cell(r2(ctrl.subsets.k1))}
+    <td class="num pm">–</td><td class="num pm">–</td><td class="num pm">–</td></tr>`);
+
+  R.runs.forEach(r => {
+    const isBest = r.name === best.name;
+    rows.push(`<tr class="${isBest ? "is-best" : ""}" data-name="${esc(r.name)}">
+      <td>${esc(t("mm.encLabel")(r))}</td><td class="num">${r.n_features}</td>${cell(r.cv_rmse)}
+      ${cell(r.test.r2)}${cell(r2(r.subsets.k1))}${cell(r2(r.subsets.k2plus))}
+      ${cell(r2(r.subsets.k2plus_nested))}${cell(r2(r.subsets.k2plus_disjoint))}</tr>`);
+  });
+
+  $("mm-res-table").innerHTML = `<thead><tr>${RC.map((c, i) =>
+    `<th class="${i ? "num" : ""}">${c}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody>`;
+
+  $("mm-res-table").querySelectorAll("tbody tr[data-name]").forEach(row => {
+    const r = R.runs.find(x => x.name === row.dataset.name);
+    bindTip(row, t("mm.runTip")(r));
+  });
 }
 
 function renderFigures() {

@@ -76,10 +76,24 @@ def _feature_set(cols):
     return "esm" if len(esm) == len(cols) else "combined"
 
 
+# Läufe der Mehrfachmutations-Erweiterung (Kapitel 9). Sie haben ein eigenes
+# JSON-Schema und — wichtiger — einen anderen Test-Fold (8 035 statt 6 786 Paare),
+# weil die k>=2-Paare auch im Test-Fold landen. In der Rangliste der Kapitel 1, 5
+# und 10 hätten sie daher nichts zu suchen: der Vergleich wäre falsch.
+MM_PREFIXES = ("multimut_", "additivity_", "kontrolle_")
+
+
+def _is_mm(stem: str, run_name: str) -> bool:
+    return any(stem.split("_", 1)[-1].startswith(p) or run_name.startswith(p)
+               for p in MM_PREFIXES)
+
+
 def _load_runs():
     runs = []
     for f in sorted(RUNS_DIR.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
+        if _is_mm(f.stem, d.get("run_name", "")):
+            continue
         cfg = d["config"]
         cols = cfg["feature_cols"]
         fs = _feature_set(cols)
@@ -117,6 +131,44 @@ def _load_runs():
     return runs
 
 
+def _load_multimut_runs():
+    """Läufe der Mehrfachmutations-Erweiterung für Kapitel 9 (None, falls keine da)."""
+    runs, baseline, control = [], None, {}
+
+    for f in sorted(RUNS_DIR.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        name = d.get("run_name", f.stem)
+        if "additivity_baseline" in f.stem:
+            baseline = {"subsets": {k: v for k, v in d.items() if isinstance(v, dict)},
+                        "n_train": d.get("n_train_einzelpaare")}
+        elif name.startswith("kontrolle_"):
+            control[name] = {
+                "test": d["test"], "subsets": d["subsets"],
+                "n_features": d["n_features"], "cv_rmse": d["cv"]["rmse_mean"],
+            }
+        elif name.startswith("multimut_"):
+            runs.append({
+                "name": name,
+                "encoding": d["encoding"],
+                "geometry": bool(d["geometry"]),
+                "esm": bool(d["esm"]),
+                "n_features": d["n_features"],
+                "n_pairs": d["n_pairs"],
+                "test_n": d["test_n"],
+                "cv_rmse": d["cv"]["rmse_mean"],
+                "cv_std": d["cv"]["rmse_std"],
+                "test": d["test"],
+                "subsets": d["subsets"],
+                "share": d["importance_share"],
+            })
+
+    if not runs:
+        return None
+    # Reihenfolge: mit ESM zuerst (stats, stats+geo, slots, slots+geo), dann ohne ESM
+    runs.sort(key=lambda r: (not r["esm"], r["encoding"], r["geometry"]))
+    return {"runs": runs, "baseline": baseline, "control": control}
+
+
 def _load_stats():
     """Datensatz-/Fold-Statistiken aus scripts/compute_dashboard_stats.py (None, falls noch nicht erzeugt)."""
     if not STATS.exists():
@@ -140,6 +192,7 @@ def build():
         "leakage": LEAKAGE,
         "stats": _load_stats(),
         "multimut": _load_multimut(),
+        "mmruns": _load_multimut_runs(),
         "numbering": json.loads(NUMBERING.read_text(encoding="utf-8")) if NUMBERING.exists() else None,
         "generated": date.today().isoformat(),
         "figures": sorted(p.name for p in (ROOT / "reports" / "figures").glob("*.png")),
